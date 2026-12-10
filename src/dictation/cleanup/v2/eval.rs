@@ -200,7 +200,7 @@ pub(crate) fn try_run() -> Option<color_eyre::eyre::Result<()>> {
         return None;
     }
     #[derive(Parser)]
-    #[command(name = "hex dev cleanup-eval")]
+    #[command(name = "voinc dev cleanup-eval")]
     struct Cli {
         #[command(flatten)]
         args: Args,

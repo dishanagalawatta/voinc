@@ -29,6 +29,16 @@ say() { printf '%s\n' "$*"; }
 say "== file renames =="
 renamed=0
 
+# The fork ships desktop only (macOS, Windows, Linux): upstream's Android
+# tree (added in Hex 3.5) is not carried. Its only references outside the
+# tree are in crates/hex-typing and tools/typing-lm, which stay pristine
+# (excluded below) and are not built by the desktop workspace. iOS stays:
+# desktop code include_str!s two of its Swift files (cleanup tests).
+if [ -d android ]; then
+  git rm -rq android
+  say "  (deleted android/: the fork ships desktop only)"
+fi
+
 # anomaly.hex* -> io.voinc.voinc* (desktop entries, icons, service units, ...)
 while IFS= read -r -d '' f; do
   d="${f//anomaly.hex/io.voinc.voinc}"
@@ -87,10 +97,15 @@ EOF
 while IFS= read -r -d '' f; do
   case "$f" in
     crates/capture/*) continue ;;
+    crates/hex-typing/*) continue ;;
     docs/plans/rune-ui/*) continue ;;
+    docs/releases/*) continue ;;
+    docs/specs/hex-words.md) continue ;;
     .voinc/*) continue ;;
     site/*) continue ;;
     sdk/*) continue ;;
+    ios/*) continue ;;
+    tools/*) continue ;;
     release-notes/*) continue ;;
   esac
   d=$(printf '%s' "$f" | sed -E 's#(^|/)hex([.-])#\1voinc\2#g')
@@ -109,12 +124,18 @@ say "  ($renamed files renamed)"
 # ---------------------------------------------------------------------------
 say "== content transforms =="
 
-# Exclusions: upstream's site, release history, published SDK, locks, licenses.
+# Exclusions: upstream's site, release history, published SDK, locks, licenses,
+# the pristine mobile/typing trees (ios/, tools/, crates/hex-typing/), and
+# published release notes (docs/releases/ -- historical records upstream
+# forbids rewriting; docs/specs/hex-words.md defines the mobile .hexwords
+# format the pristine iOS tree still speaks).
 # .github IS in scope so env names (HEX_* -> VOINC_*) stay consistent between
 # workflows and build scripts; our sync patches replace workflows wholesale.
 mapfile -d '' FILES < <(
   git ls-files -z |
-    grep -zZv -E '(^|/)(site|release-notes|sdk|\.voinc)(/|$)' |
+    grep -zZv -E '(^|/)(site|release-notes|sdk|\.voinc|ios|tools)(/|$)' |
+    grep -zZv -E '^(crates/hex-typing|docs/releases)/' |
+    grep -zZv -E '^docs/specs/hex-words\.md$' |
     grep -zZv -E '^(Cargo\.lock|flake\.lock|LICENSE|LICENSE\.*)$' |
     grep -zZv -E '^THIRD_PARTY_NOTICES\.md$' |
     grep -zZv -E '\.(png|PNG|icns|ico|jpg|jpeg|webp|gif|svgz|woff2?|ttf|otf|eot|mp3|wav|ogg|flac|m4a|mp4|mov|heic|bin|dat|der|node|so|dylib|a|rlib|pdf|zip|gz|tgz|br|7z|jar|cur|ani|psd|blend)$' || true
@@ -221,7 +242,8 @@ fi
 # ---------------------------------------------------------------------------
 cp .voinc/README.md README.md
 cp .voinc/NOTICE.md NOTICE.md
-say "== copied .voinc/README.md and .voinc/NOTICE.md =="
+cp .voinc/CONTRIBUTING.md CONTRIBUTING.md
+say "== copied .voinc/README.md, .voinc/NOTICE.md and .voinc/CONTRIBUTING.md =="
 
 # Fork banner at the top of AGENTS.md (idempotent). The markers delimit the
 # block and the content transforms mask it, so a later run never rewrites the
@@ -238,6 +260,14 @@ if [ -f AGENTS.md ] && ! grep -q 'voinc-fork-banner start' AGENTS.md; then
     printf '> sections below describe the inherited codebase and still apply; sections about\n'
     printf '> Hex'"'"'s own development process (PRs to `dev`, signing, the release service,\n'
     printf '> goldens policy) describe upstream, not this fork.\n'
+    printf '>\n'
+    printf '> Fork essentials: `scripts/check` (fmt, clippy, code-shape, nextest) is the\n'
+    printf '> local gate; window changes regenerate goldens with\n'
+    printf '> `VOINC_UPDATE_GOLDENS=1 cargo test --locked --bin voinc rune_ui` on Linux\n'
+    printf '> in the same change. Releases are tagged `v<upstream>-voinc.<n>` on the\n'
+    printf '> `voinc` branch and built by `.github/workflows/release.yml` (P3); the\n'
+    printf '> daily sync lives in `sync-upstream.yml` (P2) + `.voinc/patches/`.\n'
+    printf '> New or user-requested features land in Labs, off by default.\n'
     printf '<!-- voinc-fork-banner end -->\n\n'
     cat AGENTS.md
   } > "$tmp"
@@ -262,7 +292,7 @@ for size in 16x16 24x24 32x32 48x48 64x64 128x128 256x256 512x512; do
   cp .voinc/assets/icons/hicolor/$size/apps/io.voinc.voinc.png \
     "packaging/linux/icons/hicolor/$size/apps/io.voinc.voinc.png"
 done
-for f in voinc.ico icon-32.png icon-64.png icon-128.png tray-32.rgba; do
+for f in voinc.ico tray-32.rgba; do
   cp .voinc/assets/windows/$f "resources/windows/$f"
 done
 cp .voinc/assets/logo/logo.svg assets/logo/logo.svg
@@ -275,8 +305,8 @@ say "  (copied the logo and icon set from .voinc/assets/)"
 # 4. Residual report (review input; not a hard gate).
 # ---------------------------------------------------------------------------
 say "== residual brand tokens in scope (should be explainable) =="
-git grep -n 'anomaly\.hex' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' || true
-git grep -nE '\bHex\b' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' | head -20 || true
-git grep -nE '\bhex\b' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' | grep -vE 'hex_|hex::|Hexagon|kitlangton|x-hex-|X-Hex-|mod hex|use crate::hex' | head -30 || true
+git grep -n 'anomaly\.hex' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' ':!ios' ':!tools' ':!crates/hex-typing' ':!docs/releases' || true
+git grep -nE '\bHex\b' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' ':!ios' ':!tools' ':!crates/hex-typing' ':!docs/releases' | head -20 || true
+git grep -nE '\bhex\b' -- ':!site' ':!release-notes' ':!sdk' ':!.voinc' ':!Cargo.lock' ':!ios' ':!tools' ':!crates/hex-typing' ':!docs/releases' | grep -vE 'hex_|hex::|Hexagon|kitlangton|x-hex-|X-Hex-|mod hex|use crate::hex' | head -30 || true
 
 say "== rebrand complete =="

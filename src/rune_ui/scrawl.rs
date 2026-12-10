@@ -1,9 +1,9 @@
 //! The Annotate pane (macOS, Linux, and Windows): Scrawl's captures inside
-//! Hex. The opt-in with Screen Recording while it's missing and the capture
+//! Voinc. The opt-in with Screen Recording while it's missing and the capture
 //! shortcut, How it works in three steps, what happens after an annotation
 //! (how long it's kept and its folder), optional Agents setup, and Advanced
 //! for the transcriber, demos, and the replay Lab. Scrawl's own app keeps the
-//! shortcut while it runs until "Use Hex for annotations" asks it to quit.
+//! shortcut while it runs until "Use Voinc for annotations" asks it to quit.
 
 #[cfg(not(target_os = "macos"))]
 pub(super) mod folder;
@@ -87,7 +87,7 @@ pub(super) fn toggle(ui: &mut Ui) {
 
 fn transcriber_description(transcriber: CaptureTranscriber) -> &'static str {
     match transcriber {
-        CaptureTranscriber::Parakeet => tr("Uses Hex's dictation model"),
+        CaptureTranscriber::Parakeet => tr("Uses Voinc's dictation model"),
         CaptureTranscriber::Apple => tr("Apple's speech recognizer"),
     }
 }
@@ -123,7 +123,7 @@ fn retention_description(policy: Policy) -> Option<String> {
 /// draw. The Shortcut row above them shows its keys. `brief` keeps each
 /// step to what fits one line of the setup screen's narrow card.
 fn how_it_works_steps(p: Paint, brief: bool) -> Vec<El> {
-    // Wayland tells Hex nothing of Shift outside its own windows.
+    // Wayland tells Voinc nothing of Shift outside its own windows.
     let draw_how = if cfg!(not(target_os = "linux")) && !brief {
         tr(
             "While it records, hold the shortcut and move the pointer. No click needed. Shift draws too.",
@@ -178,7 +178,7 @@ fn scrawl_running(p: Paint, view: &ScrawlView) -> El {
     let description = if view.quitting_scrawl {
         tr("Waiting for Scrawl to quit…")
     } else {
-        tr("Hex leaves the Annotate shortcut to Scrawl until you switch")
+        tr("Voinc leaves the Annotate shortcut to Scrawl until you switch")
     };
     card(
         p,
@@ -190,8 +190,8 @@ fn scrawl_running(p: Paint, view: &ScrawlView) -> El {
             Some(description),
             row_button(
                 p,
-                "use-hex-for-captures",
-                tr("Use Hex for annotations"),
+                "use-voinc-for-captures",
+                tr("Use Voinc for annotations"),
                 ButtonKind::Primary,
                 |ui: &mut Ui, _| scrawl_request(ui, ScrawlRequest::QuitScrawl),
             ),
@@ -250,7 +250,7 @@ fn top_rows(ui: &Ui, p: Paint, view: &ScrawlView) -> Vec<CardRow> {
                     "capture-command",
                     tr("Annotate"),
                     tr("Start and stop an annotation"),
-                    &["hex annotate toggle"],
+                    &["voinc annotate toggle"],
                 )
                 .into(),
             );
@@ -284,11 +284,11 @@ fn screen_recording_row(ui: &Ui, p: Paint, view: &ScrawlView) -> Option<El> {
             p,
             "screen-recording",
             tr("Screen Recording"),
-            Some(tr("Turns on when Hex restarts")),
+            Some(tr("Turns on when Voinc restarts")),
             row_button(
                 p,
                 "screen-recording-restart",
-                tr("Restart Hex"),
+                tr("Restart Voinc"),
                 ButtonKind::Secondary,
                 |ui: &mut Ui, _| ui.ask(PlatformRequest::Permission(PermissionAction::Restart)),
             ),
@@ -303,9 +303,9 @@ fn screen_recording_row(ui: &Ui, p: Paint, view: &ScrawlView) -> Option<El> {
         "screen-recording",
         tr("Screen Recording"),
         Some(if stale {
-            tr("An older Hex entry can keep this off")
+            tr("An older Voinc entry can keep this off")
         } else {
-            tr("Hex can't see your screen yet")
+            tr("Voinc can't see your screen yet")
         }),
         permission_control(
             p,
@@ -406,7 +406,7 @@ fn after_rows(ui: &Ui, p: Paint, view: &ScrawlView, layer: &mut Vec<El>) -> Vec<
     rows
 }
 
-/// The transcriber, showing Hex in screen recordings for demos, and the
+/// The transcriber, showing Voinc in screen recordings for demos, and the
 /// replay Lab: settings most people never change. macOS only.
 fn more_rows(ui: &Ui, p: Paint) -> Vec<El> {
     #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
@@ -445,13 +445,13 @@ fn more_rows(ui: &Ui, p: Paint) -> Vec<El> {
     rows
 }
 
-/// Lets screen recordings, captures included, show Hex's overlays.
+/// Lets screen recordings, captures included, show Voinc's overlays.
 fn recordings_row(ui: &Ui, p: Paint) -> El {
     icon_toggle_row(
         p,
         "capture-show-in-recordings",
         &rune_kit::glyphs::EYE,
-        tr("Show Hex in screen recordings"),
+        tr("Show Voinc in screen recordings"),
         tr("Include the capsule, ink, and HUD"),
         ui.settings.capture.show_overlays_in_recordings,
         |ui: &mut Ui| {
@@ -491,10 +491,10 @@ fn transcriber_row(ui: &Ui, p: Paint) -> El {
 }
 
 /// The command the copy row hands to people who manage skills themselves.
-const SKILLS_COMMAND: &str = "npx skills add anomalyco/hex --skill hex-annotate";
+const SKILLS_COMMAND: &str = "npx skills add dishanagalawatta/voinc --skill voinc-annotate";
 
 /// The Annotate pane's Agents section (Labs › Install agent skill from
-/// Annotate): each coding agent's skill folder and, on macOS, the hex link.
+/// Annotate): each coding agent's skill folder and, on macOS, the voinc link.
 /// The folders are read when the pane opens and after an install, never
 /// while drawing.
 #[derive(Default)]
@@ -511,8 +511,8 @@ pub(super) struct Agents {
 }
 
 impl Agents {
-    /// Reads every agent's folder and the hex link, and checks each found
-    /// agent that cannot read this Hex's skill.
+    /// Reads every agent's folder and the voinc link, and checks each found
+    /// agent that cannot read this Voinc's skill.
     pub(super) fn refresh(&mut self) {
         self.paths = agent_install::Paths::current();
         self.read();
@@ -587,7 +587,7 @@ impl Agents {
         match agent_install::cli::install(&agent_install::cli::Environment::current()) {
             Ok(status) => self.cli = Some(status),
             Err(LinkError::Translocation) => {
-                self.cli_error = Some(tr("Move Hex to Applications first").to_string());
+                self.cli_error = Some(tr("Move Voinc to Applications first").to_string());
             }
             Err(LinkError::Io(error)) => self.cli_error = Some(error),
         }
@@ -603,35 +603,35 @@ impl Agents {
                     agent: Agent::ClaudeCode,
                     found: true,
                     skill: SkillState::Missing,
-                    path: home.join(".claude/skills/hex-annotate/SKILL.md"),
+                    path: home.join(".claude/skills/voinc-annotate/SKILL.md"),
                     linked: false,
                 },
                 AgentStatus {
                     agent: Agent::Codex,
                     found: true,
                     skill: SkillState::Outdated,
-                    path: home.join(".agents/skills/hex-annotate/SKILL.md"),
+                    path: home.join(".agents/skills/voinc-annotate/SKILL.md"),
                     linked: false,
                 },
                 AgentStatus {
                     agent: Agent::OpenCode,
                     found: true,
                     skill: SkillState::Current,
-                    path: home.join(".config/opencode/skills/hex-annotate/SKILL.md"),
+                    path: home.join(".config/opencode/skills/voinc-annotate/SKILL.md"),
                     linked: false,
                 },
                 AgentStatus {
                     agent: Agent::Pi,
                     found: false,
                     skill: SkillState::Missing,
-                    path: home.join(".pi/agent/skills/hex-annotate/SKILL.md"),
+                    path: home.join(".pi/agent/skills/voinc-annotate/SKILL.md"),
                     linked: false,
                 },
             ],
             selected: vec![true, true, false, false],
             cli: Some(agent_install::cli::Status {
                 state: agent_install::cli::State::Installed,
-                path: std::path::PathBuf::from("/opt/homebrew/bin/hex"),
+                path: std::path::PathBuf::from("/opt/homebrew/bin/voinc"),
                 off_path: false,
             }),
             ..Self::default()
@@ -639,13 +639,13 @@ impl Agents {
     }
 }
 
-/// One agent's row: its name, whether it is found and has this Hex's skill,
+/// One agent's row: its name, whether it is found and has this Voinc's skill,
 /// and a switch that checks it for Install. A not-found agent, and a skill
 /// someone else manages through a symlink, has no switch: it is read by
 /// content and never written here.
 fn agent_row(ui: &Ui, p: Paint, status: &AgentStatus) -> El {
     // A symlinked skill or folder is someone else's to update; the row says
-    // so rather than offering a state Hex can't change.
+    // so rather than offering a state Voinc can't change.
     let label = if status.linked {
         tr("Managed elsewhere")
     } else {
@@ -766,7 +766,7 @@ fn cli_rows(ui: &Ui, p: Paint) -> Vec<El> {
 fn agents_section(ui: &Ui, p: Paint) -> El {
     let mut rows = vec![note(
         "agents-intro",
-        tr("Let coding agents read your captures with the hex-annotate skill"),
+        tr("Let coding agents read your captures with the voinc-annotate skill"),
         p.muted(),
     )];
     for status in &ui.agents.statuses {
@@ -912,8 +912,8 @@ pub(super) fn pane(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
     if ui.settings.labs.annotate_agent_install {
         content = content.child(agents_section(ui, p));
     }
-    // Apple's speech recognizer, keeping Hex out of recordings, and replay
-    // are macOS's; Linux and Windows transcribe with Hex's model.
+    // Apple's speech recognizer, keeping Voinc out of recordings, and replay
+    // are macOS's; Linux and Windows transcribe with Voinc's model.
     if cfg!(target_os = "macos") {
         content = content.child(section(p, "advanced", tr("Advanced"), more_rows(ui, p)));
     }
@@ -1015,7 +1015,7 @@ mod tests {
             static SEQUENCE: AtomicU32 = AtomicU32::new(0);
             let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
             let path = std::env::temp_dir().join(format!(
-                "hex-scrawl-agents-{}-{name}-{sequence}",
+                "voinc-scrawl-agents-{}-{name}-{sequence}",
                 std::process::id()
             ));
             let _ = std::fs::remove_dir_all(&path);
@@ -1231,7 +1231,7 @@ mod tests {
             !texts(&off)
                 .iter()
                 .any(|text| text
-                    == "Let coding agents read your captures with the hex-annotate skill")
+                    == "Let coding agents read your captures with the voinc-annotate skill")
         );
 
         let on = pane("mac-scrawl-agents");
@@ -1263,7 +1263,7 @@ mod tests {
             assert!(
                 shown
                     .iter()
-                    .any(|text| text == "Installed at /opt/homebrew/bin/hex")
+                    .any(|text| text == "Installed at /opt/homebrew/bin/voinc")
             );
         }
     }
@@ -1284,16 +1284,16 @@ mod tests {
         );
         tap(&mut rt, "agents-install");
         assert_eq!(
-            std::fs::read(home.join(".claude/skills/hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read(home.join(".claude/skills/voinc-annotate/SKILL.md")).unwrap(),
             agent_install::SKILL.as_bytes()
         );
         assert_eq!(
-            std::fs::read(home.join(".agents/skills/hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read(home.join(".agents/skills/voinc-annotate/SKILL.md")).unwrap(),
             agent_install::SKILL.as_bytes(),
             "Codex reads the shared copy"
         );
         assert!(
-            std::fs::read(home.join(".pi/agent/skills/hex-annotate/SKILL.md")).is_err(),
+            std::fs::read(home.join(".pi/agent/skills/voinc-annotate/SKILL.md")).is_err(),
             "Pi was not found, so nothing was written for it"
         );
         assert_eq!(
@@ -1343,11 +1343,11 @@ mod tests {
         let home = temp.path().join("home");
         let outside = temp.path().join("outside");
         std::fs::create_dir_all(home.join(".claude/skills")).unwrap();
-        std::fs::create_dir_all(outside.join("hex-annotate")).unwrap();
-        std::fs::write(outside.join("hex-annotate/SKILL.md"), "an older skill").unwrap();
+        std::fs::create_dir_all(outside.join("voinc-annotate")).unwrap();
+        std::fs::write(outside.join("voinc-annotate/SKILL.md"), "an older skill").unwrap();
         std::os::unix::fs::symlink(
-            outside.join("hex-annotate"),
-            home.join(".claude/skills/hex-annotate"),
+            outside.join("voinc-annotate"),
+            home.join(".claude/skills/voinc-annotate"),
         )
         .unwrap();
         let mut rt = agents_pane(&home);
@@ -1367,7 +1367,7 @@ mod tests {
         assert_eq!(rt.state.agents.selected, vec![false; 4]);
         tap(&mut rt, "agents-install");
         assert_eq!(
-            std::fs::read_to_string(outside.join("hex-annotate/SKILL.md")).unwrap(),
+            std::fs::read_to_string(outside.join("voinc-annotate/SKILL.md")).unwrap(),
             "an older skill",
             "nothing was written through the link"
         );

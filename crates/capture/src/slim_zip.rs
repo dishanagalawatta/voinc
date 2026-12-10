@@ -160,7 +160,7 @@ fn collect(root: &Path, relative: &Path, out: &mut Vec<Entry>) -> Result<()> {
 fn excluded(name: &str) -> bool {
     HEAVY_MEDIA.contains(&name)
         || name == "frames-clean"
-        || name == ".hex-annotate-v1"
+        || name == ".voinc-annotate-v1"
         || name.starts_with(".annotation.json.")
         || name.starts_with("..deliver.json.")
         || name == crate::recover::PARTIAL_AUDIO
@@ -567,7 +567,7 @@ mod tests {
         for name in [
             "recording.mp4",
             "audio.wav",
-            ".hex-annotate-v1",
+            ".voinc-annotate-v1",
             "contact-sheet.png",
         ] {
             fs::write(dir.join(name), name).unwrap();
@@ -619,7 +619,7 @@ mod tests {
         let text = std::str::from_utf8(&summary.data).unwrap();
         let absolute = bundle.canonicalize().unwrap().display().to_string();
         assert!(!text.contains(&absolute), "{text}");
-        assert!(text.contains("[hex-annotate 0:02 · Display · .]"), "{text}");
+        assert!(text.contains("[voinc-annotate 0:02 · Display · .]"), "{text}");
         // The bundle keeps the summary it wrote.
         assert_eq!(
             fs::read_to_string(bundle.join("summary.md")).unwrap(),

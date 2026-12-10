@@ -7,7 +7,7 @@ pub(super) const HEADER_CHARS: usize = 200;
 pub(super) const URL_CHARS: usize = 512;
 
 /// An app-provided string on one line, with `[` and `]` escaped so a window title, app name, or
-/// page address can't forge the summary's trusted `[hex-annotate …]` header (or the line under
+/// page address can't forge the summary's trusted `[voinc-annotate …]` header (or the line under
 /// it) with a newline, a bracket, or a control character.
 pub(super) fn header_value(raw: &str, max: usize) -> String {
     let line: String = raw

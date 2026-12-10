@@ -80,7 +80,7 @@ impl OpenCode for Local {
     }
 }
 
-/// Outbound HTTPS POST for Jev gateway requests through Hex's [`crate::net`]
+/// Outbound HTTPS POST for Jev gateway requests through Voinc's [`crate::net`]
 /// client (platform TLS verifier + OS proxy configuration).
 pub(super) fn https_post(
     url: &str,

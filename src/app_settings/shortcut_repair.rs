@@ -391,7 +391,7 @@ mod tests {
         let sequence = crate::app_settings::SETTINGS_TEMP_SEQUENCE
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "hex-caps-lock-settings-{}-{sequence}",
+            "voinc-caps-lock-settings-{}-{sequence}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();

@@ -200,7 +200,7 @@ pub(crate) fn is_known_short_tech_term(word: &str) -> bool {
 ///   the active window qualifies;
 /// - when `on_screen` is false (saved vocabulary alone), requires an explicit
 ///   technical shape: a known short tech token, mixed case (`NaN`, `iOS`,
-///   `gRPC`), an all-caps acronym (`SQL`, `SSH`, `JWT`), or a non-hex/non-unit
+///   `gRPC`), an all-caps acronym (`SQL`, `SSH`, `JWT`), or a non-voinc/non-unit
 ///   identifier mixing letters and digits (`GPT4`, `B2B`, `utf8`).
 pub(crate) fn is_corroborated_short_identifier(term: &str, on_screen: bool) -> bool {
     let trimmed = term.trim();
@@ -224,7 +224,7 @@ pub(crate) fn is_corroborated_short_identifier(term: &str, on_screen: bool) -> b
         return true;
     }
     // Identifiers mixing letters and digits (GPT4, B2B, utf8, sha2, h264),
-    // excluding pure hex tokens, ordinals, clock times, and unit suffixes.
+    // excluding pure voinc tokens, ordinals, clock times, and unit suffixes.
     if trimmed.chars().any(|ch| ch.is_ascii_digit()) {
         return plausible_short_alnum(&letters);
     }

@@ -96,7 +96,7 @@ fn a_capture_logs_only_keys_that_reach_the_app() {
         callback_input_with(
             true,
             &[
-                // Hex takes Escape (the capsule's picker): it consumes it.
+                // Voinc takes Escape (the capsule's picker): it consumes it.
                 (
                     now,
                     InputEvent::Key {
@@ -3060,7 +3060,7 @@ fn a_held_capture_claims_the_cancel_key_whatever_modifiers_are_down() {
     let mut suppression = ShortcutSuppression::default();
     assert!(
         !suppression.process_all(held, exact_only, true, false),
-        "without a held capture, only the exact binding is Hex's"
+        "without a held capture, only the exact binding is Voinc's"
     );
 }
 
@@ -3935,7 +3935,7 @@ fn locked_and_toggle_captures_break_the_chord_only_for_presses_hex_owns() {
     locked.process(InputEvent::Flags(NO_FLAGS), at(300));
     assert!(locked.is_locked());
     assert!(!locked.take_chord_break(at(2_000)));
-    // The press that finishes the lock is Hex's.
+    // The press that finishes the lock is Voinc's.
     assert_eq!(
         locked.process(InputEvent::Flags(OPTION_KEY_MASK), at(3_000)),
         Some(HotkeyAction::Finish)
@@ -3949,7 +3949,7 @@ fn locked_and_toggle_captures_break_the_chord_only_for_presses_hex_owns() {
     programmatic.process(InputEvent::Flags(NO_FLAGS), at(1_060));
     assert!(!programmatic.take_chord_break(at(1_060)));
 
-    // Toggle: the starting press is Hex's once past the chord grace.
+    // Toggle: the starting press is Voinc's once past the chord grace.
     let grace = crate::feedback::CHORD_GRACE;
     let mut toggle = test_hotkey(false, now);
     toggle.set_toggle(true);
@@ -3975,7 +3975,7 @@ fn locked_and_toggle_captures_break_the_chord_only_for_presses_hex_owns() {
 
 /// The chord breaker is posted through both taps; its mark keeps it from
 /// becoming the user's chord or HID chord evidence, and the key tap drops
-/// it so the focused app never beeps at it. Hex's other synthetic keys,
+/// it so the focused app never beeps at it. Voinc's other synthetic keys,
 /// such as the paste shortcut, still reach the app.
 #[test]
 fn marked_chord_breaker_never_reaches_the_shortcut_machines_or_the_app() {
@@ -4195,7 +4195,7 @@ fn the_dictation_tap_queues_a_recording_press_for_the_recorder() {
     assert!(!captured[0].repeat);
 }
 
-/// Hex's own synthetic events are not the user's key, even when it is bound.
+/// Voinc's own synthetic events are not the user's key, even when it is bound.
 #[test]
 fn the_dictation_tap_passes_hexs_own_synthetic_microphone_key_through() {
     let test = MicrophoneKeyTest::new(true);
@@ -4809,7 +4809,7 @@ fn hold_through_keys_keeps_a_long_hold_through_a_joining_key() {
 }
 
 /// Return pressed while dictating (the session event and its HID echo) keeps
-/// the capture once the hold made the press Hex's; inside the threshold it is
+/// the capture once the hold made the press Voinc's; inside the threshold it is
 /// still Option-Return, a chord.
 #[test]
 fn return_after_the_hold_threshold_keeps_a_held_capture() {
@@ -5088,7 +5088,7 @@ fn escape_is_suppressed_only_while_hex_takes_it() {
     assert!(!suppression.process_all(down, hotkeys, false, true));
     assert!(!suppression.process_all(up, hotkeys, false, true));
 
-    // Hex can stop taking Escape before the key lifts;
+    // Voinc can stop taking Escape before the key lifts;
     // the repeat and release keep the press's suppression decision.
     assert!(suppression.process_all(down, hotkeys, true, true));
     assert!(suppression.process_all(down, hotkeys, true, false));

@@ -75,7 +75,7 @@ impl AppWindows {
         self
     }
 
-    /// The app's windows now. Nothing at all while Hex may not use
+    /// The app's windows now. Nothing at all while Voinc may not use
     /// Accessibility or the app is not running.
     pub(crate) fn snapshot(&mut self) -> Snapshot {
         if !live::trusted() {
@@ -197,7 +197,7 @@ mod tests {
             max_depth: 2,
             deadline: Duration::from_millis(50),
         };
-        let mut windows = AppWindows::of_web_app("invalid.hex.no-such-call-app", budgets)
+        let mut windows = AppWindows::of_web_app("invalid.voinc.no-such-call-app", budgets)
             .caching_tiles(Some(|_| true));
         for _ in 0..2 {
             assert_eq!(windows.snapshot(), Snapshot::default());

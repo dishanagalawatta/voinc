@@ -8,7 +8,7 @@
 #[rustfmt::skip]
 pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("Meeting radar", ["Radar spotkań", "会议雷达", "会議レーダー", "Meeting-Radar", "Radar de reuniones", "Радар зустрічей"]),
-    ("Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics", ["Wycisz dźwięk rozmowy w słuchawkach, podczas gdy Hex dalej zapisuje tekst, i daj znać, gdy ktoś wspomni obserwowane imiona lub tematy", "将通话声音对双耳静音而 Hex 继续转写，并在有人提到关注的姓名或话题时轻拍提醒", "通話の再生音だけを消したまま Hex で文字起こしを続け、見守る名前や話題が出たら静かに知らせます", "Schaltet den Anrufton für deine Ohren stumm, während Hex weiter transkribiert, und tippt dich an, wenn beobachtete Namen oder Themen fallen", "Silencia el audio de la llamada para tus oídos mientras Hex sigue transcribiendo y avísame cuando alguien mencione tus nombres o temas vigilados", "Вимикає звук дзвінка для ваших вух, поки Hex продовжує транскрибувати, і тихо сповіщає, коли хтось згадує відстежувані імена чи теми"]),
+    ("Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics", ["Wycisz dźwięk rozmowy w słuchawkach, podczas gdy Voinc dalej zapisuje tekst, i daj znać, gdy ktoś wspomni obserwowane imiona lub tematy", "将通话声音对双耳静音而 Voinc 继续转写，并在有人提到关注的姓名或话题时轻拍提醒", "通話の再生音だけを消したまま Voinc で文字起こしを続け、見守る名前や話題が出たら静かに知らせます", "Schaltet den Anrufton für deine Ohren stumm, während Voinc weiter transkribiert, und tippt dich an, wenn beobachtete Namen oder Themen fallen", "Silencia el audio de la llamada para tus oídos mientras Voinc sigue transcribiendo y avísame cuando alguien mencione tus nombres o temas vigilados", "Вимикає звук дзвінка для ваших вух, поки Voinc продовжує транскрибувати, і тихо сповіщає, коли хтось згадує відстежувані імена чи теми"]),
     ("Watch terms", ["Obserwowane hasła", "关注词", "見守る語句", "Suchbegriffe", "Términos vigilados", "Відстежувані слова"]),
     ("Comma-separated names or topics to alert on in remote speech", ["Oddzielone przecinkami imiona lub tematy do wykrywania u rozmówców", "用逗号分隔的姓名或话题，对方提及即提醒", "相手の発言で見守る名前や話題（カンマ区切り）", "Kommagetrennte Namen oder Themen für Hinweise bei anderen Teilnehmenden", "Nombres o temas separados por comas para avisar cuando otros hablen", "Імена або теми через кому для сповіщень у мовленні співрозмовників"]),
     ("Alex, Phoenix", ["Alex, Phoenix", "Alex, Phoenix", "Alex, Phoenix", "Alex, Phoenix", "Alex, Phoenix", "Alex, Phoenix"]),
@@ -24,8 +24,8 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
 pub(super) const FRENCH: &[(&str, &str)] = &[
     ("Meeting radar", "Radar de réunion"),
     (
-        "Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
-        "Coupe le son de l’appel pour vos oreilles pendant que Hex continue de transcrire, et vous prévient discrètement quand quelqu’un mentionne vos noms ou sujets suivis",
+        "Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
+        "Coupe le son de l’appel pour vos oreilles pendant que Voinc continue de transcrire, et vous prévient discrètement quand quelqu’un mentionne vos noms ou sujets suivis",
     ),
     ("Watch terms", "Termes suivis"),
     (
@@ -48,8 +48,8 @@ pub(super) const FRENCH: &[(&str, &str)] = &[
 pub(super) const PORTUGUESE: &[(&str, &str)] = &[
     ("Meeting radar", "Radar de reunião"),
     (
-        "Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
-        "Silencia o áudio da chamada para seus ouvidos enquanto o Hex continua transcrevendo e avisa discretamente quando alguém menciona seus nomes ou tópicos monitorados",
+        "Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
+        "Silencia o áudio da chamada para seus ouvidos enquanto o Voinc continua transcrevendo e avisa discretamente quando alguém menciona seus nomes ou tópicos monitorados",
     ),
     ("Watch terms", "Termos monitorados"),
     (
@@ -72,8 +72,8 @@ pub(super) const PORTUGUESE: &[(&str, &str)] = &[
 pub(super) const RUSSIAN: &[(&str, &str)] = &[
     ("Meeting radar", "Радар встреч"),
     (
-        "Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
-        "Выключает звук звонка для ваших ушей, пока Hex продолжает расшифровку, и тихо уведомляет, когда кто-то упоминает отслеживаемые имена или темы",
+        "Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
+        "Выключает звук звонка для ваших ушей, пока Voinc продолжает расшифровку, и тихо уведомляет, когда кто-то упоминает отслеживаемые имена или темы",
     ),
     ("Watch terms", "Отслеживаемые слова"),
     (
@@ -96,8 +96,8 @@ pub(super) const RUSSIAN: &[(&str, &str)] = &[
 pub(super) const HUNGARIAN: &[(&str, &str)] = &[
     ("Meeting radar", "Megbeszélés-radar"),
     (
-        "Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
-        "Lenémítja a hívás hangját a fülének, miközben a Hex tovább írja át a beszédet, és finoman jelez, ha valaki megemlíti a figyelt neveket vagy témákat",
+        "Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
+        "Lenémítja a hívás hangját a fülének, miközben a Voinc tovább írja át a beszédet, és finoman jelez, ha valaki megemlíti a figyelt neveket vagy témákat",
     ),
     ("Watch terms", "Figyelt kifejezések"),
     (
@@ -120,8 +120,8 @@ pub(super) const HUNGARIAN: &[(&str, &str)] = &[
 pub(super) const TURKISH: &[(&str, &str)] = &[
     ("Meeting radar", "Toplantı radarı"),
     (
-        "Mute call audio to your ears while Hex keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
-        "Hex yazıya dökmeye devam ederken aramanın sesini kulağınıza kapatır ve izlenen isimler veya konular geçtiğinde sessizce haber verir",
+        "Mute call audio to your ears while Voinc keeps transcribing, and tap your shoulder when someone mentions your watched names or topics",
+        "Voinc yazıya dökmeye devam ederken aramanın sesini kulağınıza kapatır ve izlenen isimler veya konular geçtiğinde sessizce haber verir",
     ),
     ("Watch terms", "İzlenen ifadeler"),
     (

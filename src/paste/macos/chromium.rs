@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 // Chromium 155 and 156 on macOS can drop a ⌘V that races its own pasteboard
-// change notification, however long Hex waits first (#136, #212). The bug
+// change notification, however long Voinc waits first (#136, #212). The bug
 // arrived with Chromium CL 8217390 and is fixed by CL 8503629 in 157.
 const CLIPBOARD_RACE_CHROMIUM: RangeInclusive<u32> = 155..=156;
 
@@ -92,7 +92,7 @@ mod tests {
 
     #[test]
     fn detects_the_chromium_major_version_from_the_bundle_framework() {
-        let root = std::env::temp_dir().join(format!("hex-chromium-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-chromium-{}", std::process::id()));
         let bundle = |name: &str, frameworks: &[(&str, &[&str])]| {
             let bundle = root.join(name);
             for (framework, versions) in frameworks {

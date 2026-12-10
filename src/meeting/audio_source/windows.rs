@@ -9,7 +9,7 @@ use super::SourceEntry;
 /// process that owns it: a WebView2 helper is its host app, and a browser's
 /// own children share its executable, so the new Teams plays a call's audio
 /// from `msedgewebview2.exe` but is listed as `ms-teams.exe` and captured
-/// with its whole tree. Any other child, such as an app Chrome or Hex
+/// with its whole tree. Any other child, such as an app Chrome or Voinc
 /// launched, is its own app. A WebView2 helper with no host in the snapshot
 /// is not listed at all: capturing `msedgewebview2.exe` would record every
 /// app that uses WebView2. The id is that app's lowercase executable file

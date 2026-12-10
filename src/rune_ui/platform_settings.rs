@@ -1,6 +1,6 @@
 //! Rows only some OSes show, chosen by
 //! [`Capabilities`](super::platform::Capabilities): macOS's permission
-//! warnings, Meetings › Settings, Show Dock icon, and the Hex Microphone
+//! warnings, Meetings › Settings, Show Dock icon, and the Voinc Microphone
 //! driver row Voice Filter shows; Launch at login on macOS and Windows. Their
 //! state is [`PlatformState`](super::platform::PlatformState)
 //! data and their actions are [`PlatformRequest`]s.
@@ -29,7 +29,7 @@ use crate::desktop::onboarding::{PermissionAction, PermissionKind, PermissionWar
 use crate::labs::Feature;
 
 /// A permission's row key, its name as System Settings lists it, and what
-/// Hex cannot do without it.
+/// Voinc cannot do without it.
 fn permission_copy(
     kind: PermissionKind,
     accessibility_renamed: bool,
@@ -39,12 +39,12 @@ fn permission_copy(
         PermissionKind::Microphone => (
             "permission-microphone",
             tr("Microphone"),
-            tr("Hex cannot record dictation until microphone access is restored."),
+            tr("Voinc cannot record dictation until microphone access is restored."),
         ),
         PermissionKind::Accessibility => (
             "permission-accessibility",
             accessibility_name(accessibility_renamed, accessibility_drag),
-            tr("Hex cannot recognize the dictation shortcut or paste into other apps."),
+            tr("Voinc cannot recognize the dictation shortcut or paste into other apps."),
         ),
         PermissionKind::SystemAudio => (
             "permission-system-audio",
@@ -61,7 +61,7 @@ fn permission_copy(
 
 /// What System Settings calls the Accessibility list: macOS 27 renamed it to
 /// Device Control and Data Access, and 27.3 renamed it and stopped taking a
-/// dragged tile, so the newer name goes with the copy that adds Hex with +.
+/// dragged tile, so the newer name goes with the copy that adds Voinc with +.
 pub(super) fn accessibility_name(renamed: bool, drag_supported: bool) -> &'static str {
     if renamed && !drag_supported {
         tr("System & App Protection Override")
@@ -105,11 +105,11 @@ pub(super) fn permissions_section(ui: &Ui, p: Paint) -> Option<El> {
                     p,
                     key,
                     name,
-                    Some(tr("Turns on when Hex restarts")),
+                    Some(tr("Turns on when Voinc restarts")),
                     row_button(
                         p,
                         &format!("{key}-restart"),
-                        tr("Restart Hex"),
+                        tr("Restart Voinc"),
                         ButtonKind::Secondary,
                         |ui: &mut Ui, _| {
                             ui.ask(PlatformRequest::Permission(PermissionAction::Restart))
@@ -119,15 +119,15 @@ pub(super) fn permissions_section(ui: &Ui, p: Paint) -> Option<El> {
             }
             let stale =
                 warning.kind == PermissionKind::Accessibility && ui.platform.stale(warning.kind);
-            // macOS 27.3's post-event preflight reads stale until Hex restarts,
+            // macOS 27.3's post-event preflight reads stale until Voinc restarts,
             // so a TCC reset there would drop a grant that is already on: only
             // a restart can settle the row.
             let restart =
                 stale && ui.platform.accessibility_split && !ui.platform.accessibility_restart_done;
             let description = if restart {
-                tr("Turns on when Hex restarts")
+                tr("Turns on when Voinc restarts")
             } else if stale {
-                tr("An older Hex entry can keep this off")
+                tr("An older Voinc entry can keep this off")
             } else {
                 description
             };
@@ -167,9 +167,9 @@ fn paste_permission(ui: &Ui, p: Paint) -> Option<El> {
         .paste
         .filter(|paste| *paste != PasteAccess::Allowed)?;
     let description = if paste == PasteAccess::Declined {
-        tr("Without it, Hex copies your words and you press Ctrl+V.")
+        tr("Without it, Voinc copies your words and you press Ctrl+V.")
     } else {
-        tr("Hex only sends the paste keystroke. It never sees your screen.")
+        tr("Voinc only sends the paste keystroke. It never sees your screen.")
     };
     let control = permission_control(
         p,
@@ -192,7 +192,7 @@ fn paste_permission(ui: &Ui, p: Paint) -> Option<El> {
 }
 
 /// Records which untrusted permission rows are currently visible in the window
-/// so the macOS host clears retired Hex bundle IDs' stale TCC rows once in the
+/// so the macOS host clears retired Voinc bundle IDs' stale TCC rows once in the
 /// background when a row appears.
 pub(super) fn update_shown_permissions(ui: &mut Ui) {
     use crate::desktop::onboarding::PermissionState;
@@ -483,7 +483,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
     let meetings = &ui.settings.meetings;
     let mut rows: Vec<CardRow> = vec![meetings_toggle(ui, p).into()];
     let mut more = Vec::new();
-    // Only macOS asks before Hex may hear the other participants.
+    // Only macOS asks before Voinc may hear the other participants.
     if meetings.enabled && ui.platform.caps.permissions {
         let permitted = ui.platform.system_audio;
         let stale = !permitted && ui.platform.stale(PermissionKind::SystemAudio);
@@ -495,7 +495,7 @@ pub(super) fn meetings_settings(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<E
             Some(if permitted {
                 tr("Captures the other participants' audio")
             } else if stale {
-                tr("An older Hex entry can keep this off")
+                tr("An older Voinc entry can keep this off")
             } else {
                 tr("Required to hear the other participants")
             }),
@@ -708,11 +708,11 @@ fn retention_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
         tr("Keep meetings"),
         match chosen {
             None => Some(tr(
-                "Moves new meetings in Hex to the Trash. Exported Markdown stays.",
+                "Moves new meetings in Voinc to the Trash. Exported Markdown stays.",
             )),
             Some(MeetingRetention::Forever) => None,
             Some(_) => Some(tr(
-                "Moves meetings in Hex to the Trash. Exported Markdown stays.",
+                "Moves meetings in Voinc to the Trash. Exported Markdown stays.",
             )),
         },
         control,
@@ -839,40 +839,40 @@ pub(super) fn summary_model_shown(ui: &Ui) -> bool {
 }
 
 /// What the summary model row says about a saved `provider/model` it can't
-/// use, such as one typed with `hex settings`; `None` when it can.
+/// use, such as one typed with `voinc settings`; `None` when it can.
 pub(super) fn summary_model_problem(saved: &str) -> Option<&'static str> {
     (!saved.trim().is_empty() && crate::meeting::generator::parse_model(saved).is_none()).then(|| {
-        tr("Write it as provider/model, such as openai/gpt-5.4-mini. Until then, Hex uses OpenCode's default model")
+        tr("Write it as provider/model, such as openai/gpt-5.4-mini. Until then, Voinc uses OpenCode's default model")
     })
 }
 
 static ZOOM_ICON: Icon = Icon {
-    name: "hex-provider-zoom",
+    name: "voinc-provider-zoom",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/zoom.svg"),
 };
 static MEET_ICON: Icon = Icon {
-    name: "hex-provider-meet",
+    name: "voinc-provider-meet",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/meet.svg"),
 };
 static TEAMS_ICON: Icon = Icon {
-    name: "hex-provider-teams",
+    name: "voinc-provider-teams",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/teams.svg"),
 };
 static SLACK_ICON: Icon = Icon {
-    name: "hex-provider-slack",
+    name: "voinc-provider-slack",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/slack.svg"),
 };
 static WEBEX_ICON: Icon = Icon {
-    name: "hex-provider-webex",
+    name: "voinc-provider-webex",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/webex.svg"),
 };
 static CALL_ICON: Icon = Icon {
-    name: "hex-provider-call",
+    name: "voinc-provider-call",
     view: 16.0,
     body: include_str!("../../assets/icons/providers/call.svg"),
 };
@@ -917,7 +917,7 @@ fn calendar_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>, rows: &mut Vec<El>) {
             &icons::CALENDAR,
             tr("Calendar access is off"),
             Some(tr(
-                "Allow Hex under Privacy & Security › Calendars to get meeting reminders",
+                "Allow Voinc under Privacy & Security › Calendars to get meeting reminders",
             )),
             row_button(
                 p,
@@ -1146,11 +1146,11 @@ fn calendars_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
 
 /// The virtual microphone driver's row: install, update, or uninstall it.
 pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
-    let title = tr("Hex Microphone");
+    let title = tr("Voinc Microphone");
     let Some(status) = &ui.platform.hex_microphone else {
         return setting_row(
             p,
-            "hex-mic-driver",
+            "voinc-mic-driver",
             title,
             Some(tr("Checking…")),
             row().key("none"),
@@ -1172,9 +1172,9 @@ pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
     } else if in_use {
         tr("In use").into()
     } else if status.driver_loaded {
-        tr("Select Hex Microphone as the input in your call app").into()
+        tr("Select Voinc Microphone as the input in your call app").into()
     } else if status.driver_bundle_installed {
-        tr("Hex Microphone is installed but unavailable").into()
+        tr("Voinc Microphone is installed but unavailable").into()
     } else {
         tr("Installation briefly restarts system audio").into()
     };
@@ -1212,13 +1212,13 @@ pub(super) fn driver_row(ui: &Ui, p: Paint) -> El {
             } else {
                 controls = controls.child(action(
                     "install",
-                    tr("Install Hex Microphone"),
+                    tr("Install Voinc Microphone"),
                     PlatformRequest::InstallHexMicrophone,
                 ));
             }
         }
     }
-    setting_row(p, "hex-mic-driver", title, Some(&description), controls)
+    setting_row(p, "voinc-mic-driver", title, Some(&description), controls)
 }
 
 /// `target`'s modifier-only shortcut moved to `side`, unless that collides

@@ -133,7 +133,7 @@ pub(super) fn collect(
             };
             let (give_look, look) = mpsc::sync_channel(1);
             // Starts are refused while the queue is full, so it has room
-            // unless Hex is stopping.
+            // unless Voinc is stopping.
             let job = FinishJob {
                 bundle: bundle.clone(),
                 capture,

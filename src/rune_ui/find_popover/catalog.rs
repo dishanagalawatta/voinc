@@ -92,7 +92,7 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
             "raw-dictation",
             false,
             tr("Dictate without processing"),
-            tr("Pastes your words as Hex heard them"),
+            tr("Pastes your words as Voinc heard them"),
         );
     }
     add(
@@ -156,7 +156,7 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
             "screen-vocabulary",
             true,
             tr("Words on screen"),
-            tr("Names in the window you're dictating into help Hex spell them. Never saved"),
+            tr("Names in the window you're dictating into help Voinc spell them. Never saved"),
         );
     }
     if caps.learn_from_corrections {
@@ -166,7 +166,7 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
             true,
             tr("Learn from corrections"),
             tr(
-                "When you fix a name in text Hex just pasted, Hex adds the corrected spelling to Vocabulary",
+                "When you fix a name in text Voinc just pasted, Voinc adds the corrected spelling to Vocabulary",
             ),
         );
     }
@@ -206,7 +206,7 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
         "sound-set",
         true,
         tr("Sounds"),
-        tr("Preview the tones Hex plays when you dictate."),
+        tr("Preview the tones Voinc plays when you dictate."),
     );
     add(g, "interface-language", true, tr("Interface language"), "");
     if settings::updates_itself(ui) {

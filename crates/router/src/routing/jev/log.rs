@@ -152,9 +152,9 @@ pub fn log_decision(dir: &Path, decision: &Decision, record: &Record, app: Optio
 /// How Kit corrected a route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-    /// Not sent after all (Esc or ✕ during the countdown; Hex's cancel).
+    /// Not sent after all (Esc or ✕ during the countdown; Voinc's cancel).
     Cancel,
-    /// Sent somewhere else (a chip, `scrawl send --reroute`, Hex's picker).
+    /// Sent somewhere else (a chip, `scrawl send --reroute`, Voinc's picker).
     Redirect,
     /// Pasted instead.
     Paste,

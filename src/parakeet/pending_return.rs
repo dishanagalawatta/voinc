@@ -417,7 +417,7 @@ mod tests {
         use crate::history::{HistoryDraft, HistoryKind, HistoryRetention, HistoryStore};
         static ESCAPES: AtomicU64 = AtomicU64::new(0);
         let directory =
-            std::env::temp_dir().join(format!("hex-pending-return-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-pending-return-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("history.json");

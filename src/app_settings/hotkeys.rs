@@ -491,7 +491,7 @@ pub(super) fn key_label(name: &str) -> String {
     if HotkeyKey::caps_lock_name(name) {
         return "Caps Lock".into();
     }
-    // `section`, as `hex settings` may name the § key.
+    // `section`, as `voinc settings` may name the § key.
     if name.eq_ignore_ascii_case("section") {
         return "§".into();
     }
@@ -760,7 +760,7 @@ impl HotkeyBinding {
 
     /// Option-Shift-S, Scrawl's capture shortcut; F9 on Linux. Annotate's
     /// one key is held to draw while the other hand moves the mouse, so on
-    /// Linux it's a single key one hand holds easily: F9 is free in Hex's
+    /// Linux it's a single key one hand holds easily: F9 is free in Voinc's
     /// defaults (Alt+Space, Ctrl+Alt+V) and in the common desktops', where
     /// F10 opens GTK's menu bar, F11 is full screen and F12 is often a
     /// dropdown terminal.
@@ -1316,7 +1316,7 @@ pub struct RuntimeHotkeys {
     /// trigger.
     pub extra_dictation_modes: [ExtraDictationMode; MAX_EXTRA_DICTATION_SHORTCUTS],
     /// Toggle mode's cancel shortcut. Not among [`RuntimeHotkeys::all`]:
-    /// Hex takes it only while a toggled recording runs, and with
+    /// Voinc takes it only while a toggled recording runs, and with
     /// [`Self::cancel_any_mode`] while any recording runs.
     pub cancel: Option<RuntimeHotkey>,
     /// Whether that cancel shortcut applies in every trigger mode (Labs ›
@@ -1328,7 +1328,7 @@ impl RuntimeHotkeys {
     /// The shortcuts [`Self::all`] lists by name, before the extra rows.
     const NAMED: usize = 9;
 
-    /// Every shortcut Hex matches, for suppression and chord evidence.
+    /// Every shortcut Voinc matches, for suppression and chord evidence.
     pub fn all(self) -> [Option<RuntimeHotkey>; Self::NAMED + MAX_EXTRA_DICTATION_SHORTCUTS] {
         let named: [_; Self::NAMED] = [
             Some(self.dictation),
@@ -1539,7 +1539,7 @@ mod tests {
     #[test]
     fn a_custom_cancel_key_and_its_lab_survive_save_and_load() {
         let directory = std::env::temp_dir().join(format!(
-            "hex-cancel-any-mode-{}-{}",
+            "voinc-cancel-any-mode-{}-{}",
             std::process::id(),
             SETTINGS_TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed)
         ));

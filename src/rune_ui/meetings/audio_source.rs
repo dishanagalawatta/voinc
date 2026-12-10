@@ -88,7 +88,7 @@ pub(in crate::rune_ui) fn refresh(ui: &mut Ui) {
     let (sender, receiver) = channel();
     let waker = ui.modes.waker.clone();
     let spawned = std::thread::Builder::new()
-        .name("hex-meeting-audio".into())
+        .name("voinc-meeting-audio".into())
         .spawn(move || {
             let _ = sender.send(Sources {
                 outputs: audio_source::output_devices(),

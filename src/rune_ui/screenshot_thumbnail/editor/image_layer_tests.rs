@@ -83,7 +83,7 @@ fn paste_clipboard_image_inserts_centered_aspect_clamped_layer() {
 
 #[test]
 fn drop_image_files_places_layer_at_drop_point_and_ignores_non_images() {
-    let dir = std::env::temp_dir().join(format!("hex-drop-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("voinc-drop-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let img_path = dir.join("sticker.png");
     let txt_path = dir.join("notes.txt");
@@ -414,7 +414,7 @@ fn initial_rect_clamps_huge_images_and_grows_tiny_ones_while_keeping_aspect() {
 
 #[test]
 fn open_in_preview_command_targets_preview_on_macos_and_viewer_elsewhere() {
-    let path = PathBuf::from("/tmp/Hex Screenshot 2026-11-27 at 10.00.00.png");
+    let path = PathBuf::from("/tmp/Voinc Screenshot 2026-11-27 at 10.00.00.png");
     let cmd = super::super::files::open_in_preview_command(&path);
     #[cfg(not(target_os = "windows"))]
     let args: Vec<_> = cmd

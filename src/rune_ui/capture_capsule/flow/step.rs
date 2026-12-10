@@ -219,10 +219,10 @@ impl Flow {
                 Phase::Selecting(mode)
             }
             // Closed before the router answered (dismissed, or the answer
-            // came after the hold): it stays closed, and `hex capture list`
-            // and `hex capture send` still offer the capture.
+            // came after the hold): it stays closed, and `voinc capture list`
+            // and `voinc capture send` still offer the capture.
             (Phase::Dismissed, Input::Routed(_) | Input::Delivered(_)) => Phase::Dismissed,
-            // A queued send went on a retry: Hex can't take it back.
+            // A queued send went on a retry: Voinc can't take it back.
             (prev, Input::Delivered(delivered)) => match delivered {
                 Delivered::Sent { to } => Phase::Sent(Sent {
                     undoable: false,

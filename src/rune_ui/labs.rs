@@ -37,7 +37,7 @@ use crate::labs::{Feature, Group};
 use keys::row_key;
 
 pub(super) static LABS_ICON: Icon = Icon {
-    name: "hex-labs",
+    name: "voinc-labs",
     view: 16.0,
     body: r#"<path d="M6.25 2.5h3.5M6.75 2.5v4L3.2 12.3a.8.8 0 0 0 .7 1.2h8.2a.8.8 0 0 0 .7-1.2L9.25 6.5v-4M4.8 10h6.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>"#,
 };
@@ -148,7 +148,7 @@ pub(super) enum Lab {
 }
 
 impl Lab {
-    /// Its stable id, in `hex://labs/<id>`.
+    /// Its stable id, in `voinc://labs/<id>`.
     pub(super) fn id(self) -> &'static str {
         match self {
             Self::Feature(feature) => feature.name(),
@@ -225,7 +225,7 @@ pub(super) struct Store {
     /// before release saves it.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub(super) hud_gap: Option<u16>,
-    /// The lab a `hex://labs/<feature>` link named and when, so its card
+    /// The lab a `voinc://labs/<feature>` link named and when, so its card
     /// shows a focus border for [`FLASH`].
     pub(super) flash: Option<(&'static str, std::time::Instant)>,
 }
@@ -484,7 +484,7 @@ fn rebase_field(field: &mut TextEdit, before: &str, after: &str) {
     }
 }
 
-/// What a `hex://labs` link asks the store to show.
+/// What a `voinc://labs` link asks the store to show.
 #[cfg_attr(
     not(any(target_os = "macos", all(test, target_os = "linux"))),
     allow(dead_code)
@@ -538,7 +538,7 @@ pub(super) fn reveal(ui: &mut Ui, link: &LabsLink, tx: &mut Tx) {
             tx.scroll_into_view(format!("lab-card-{id}"));
             tx.wake_after(FLASH);
         }
-        None => tracing::warn!(feature = %id, "a Labs link named no feature this Hex has"),
+        None => tracing::warn!(feature = %id, "a Labs link named no feature this Voinc has"),
     }
 }
 
@@ -575,7 +575,7 @@ struct Row {
     /// typing card explaining this desktop has no input method it can use).
     note: Option<String>,
     on: bool,
-    /// Can't be switched: on while an installed Hex Microphone driver or
+    /// Can't be switched: on while an installed Voinc Microphone driver or
     /// the dictation model needs it, off under an organization's lock, or off
     /// because this desktop offers no input method Live typing uses.
     locked: bool,
@@ -667,7 +667,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
             on: super::fun::running(ui),
             locked,
             about: if locked {
-                tr("On while the Hex Microphone driver is installed. Uninstall the driver in Voice Filter to turn it off.").into()
+                tr("On while the Voinc Microphone driver is installed. Uninstall the driver in Voice Filter to turn it off.").into()
             } else {
                 voice_filter.about.clone()
             },
@@ -800,13 +800,13 @@ fn rows(ui: &Ui) -> Vec<Row> {
             rows.push(row(Feature::HideMenuBarIcon, None));
             // A launch that is set up leaves the window closed (macOS).
             rows.push(row(Feature::StartInMenuBar, None));
-            // macOS's status item offers Pause Hex while its keyboard
+            // macOS's status item offers Pause Voinc while its keyboard
             // listener stays up.
             rows.push(row(Feature::PauseMenu, None));
             // macOS's status item offers Start Dictation through the
             // listener's own toggle.
             rows.push(row(Feature::DictationMenu, None));
-            // macOS's app menu Quit Hex closes the window instead.
+            // macOS's app menu Quit Voinc closes the window instead.
             // macOS's HUD reads the screen's notch from NSScreen.
             rows.push(row(Feature::NotchIndicator, Some(&WAVE)));
             // macOS's HUD reads its bottom gap from the saved setting.
@@ -819,7 +819,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
             // macOS's AppKit URL opener and CoreGraphics pixel scroll wheel
             // drive silent navigation with a companion HUD echo.
             rows.push(row(Feature::VoiceRemote, Some(&WAVE)));
-            // Hex's session tap takes the shortcut; ScreenCaptureKit shoots.
+            // Voinc's session tap takes the shortcut; ScreenCaptureKit shoots.
             #[cfg(hex_capture)]
             rows.push(row(Feature::Screenshots, Some(&CAMERA)));
             // The screenshot cards' own poll closes a card left alone.
@@ -833,11 +833,11 @@ fn rows(ui: &Ui) -> Vec<Row> {
             if Feature::AnnotateReplay.on_this_os() {
                 rows.push(row(Feature::AnnotateReplay, Some(Pane::Annotate.icon())));
             }
-            // Hex's session tap hands a finished capsule the capture shortcut.
+            // Voinc's session tap hands a finished capsule the capture shortcut.
             #[cfg(hex_capture)]
             if ui.platform.scrawl.is_some() {
                 rows.push(row(Feature::AnnotateShortcutPastes, Some(&KEYBOARD)));
-                // Hex's session tap hands the open suggestions their arrow keys.
+                // Voinc's session tap hands the open suggestions their arrow keys.
                 rows.push(row(Feature::AnnotateArrowSuggestions, Some(&KEYBOARD)));
             }
         }
@@ -969,7 +969,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
         Some(_) => drop,
         None => Row {
             about: tr_fill(
-                "Drop a {} file on the Hex window to save its transcript as a text file next to it",
+                "Drop a {} file on the Voinc window to save its transcript as a text file next to it",
                 super::drop_transcribe::formats(),
             )
             .into(),
@@ -1168,7 +1168,7 @@ fn flip(ui: &mut Ui, lab: Lab) {
             let saved = ui.settings.labs.clipboard_phrase_text.clone();
             ui.lab_store.sync_clipboard_phrase(&saved);
         }
-        // Hex hears the browser through System Audio Recording.
+        // Voinc hears the browser through System Audio Recording.
         Feature::PauseBrowser if on && !ui.platform.system_audio => {
             ui.ask(super::platform::PlatformRequest::SystemAudio);
         }

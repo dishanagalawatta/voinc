@@ -62,7 +62,7 @@ impl MeetingsPane {
         ];
         conversation[8].pause_before_ms = Some(55_000);
         fn preview_folder(id: &str) -> std::path::PathBuf {
-            format!("~/Library/Application Support/hex/meetings/{id}").into()
+            format!("~/Library/Application Support/voinc/meetings/{id}").into()
         }
         let meeting =
             |id: &str, title: &str, status, day: &str, clock: &str, minutes: u64| Meeting {
@@ -91,7 +91,7 @@ impl MeetingsPane {
                 imported: false,
                 kept_for: Some("7 days"),
             };
-        // Clock times as real Hex shows them in the scene's language.
+        // Clock times as real Voinc shows them in the scene's language.
         let clock = crate::desktop::i18n::clock_time;
         let live_clock = clock(14, 5);
         let mut live = meeting(
@@ -114,7 +114,7 @@ impl MeetingsPane {
         );
         notes.app = Some("Zoom".into());
         notes.reveal = crate::meeting::RevealTarget::Markdown(
-            "~/Documents/Hex Meetings/Arcade launch plan.md".into(),
+            "~/Documents/Voinc Meetings/Arcade launch plan.md".into(),
         );
         notes.summary = Some(
             "One login for every Anomaly Arcade game, aiming for twenty to thirty games over the next couple of months. The build screen needs a proposal before more polish."

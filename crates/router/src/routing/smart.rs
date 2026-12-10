@@ -152,7 +152,7 @@ pub enum Source {
     Title,
     /// Words that were said.
     Speech,
-    /// Where the last capture of the same site, terminal folder or app was sent by hand (Hex's
+    /// Where the last capture of the same site, terminal folder or app was sent by hand (Voinc's
     /// Labs › Suggest the last session). Weighed, never obeyed: a suggestion on its own.
     LastPick,
 }

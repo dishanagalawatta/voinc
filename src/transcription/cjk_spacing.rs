@@ -198,13 +198,13 @@ mod tests {
 
     #[test]
     fn latin_words_and_numbers_keep_their_spaces() {
-        assert_eq!(tidy("我 用 Hex 写 代 码"), "我用 Hex 写代码");
+        assert_eq!(tidy("我 用 Voinc 写 代 码"), "我用 Voinc 写代码");
         assert_eq!(tidy("版 本 3.5 很 好"), "版本 3.5 很好");
         assert_eq!(
             tidy("Hello, world. Use v3.5 now!"),
             "Hello, world. Use v3.5 now!"
         );
-        assert_eq!(tidy("Hex 很 好, ok"), "Hex 很好，ok");
+        assert_eq!(tidy("Voinc 很 好, ok"), "Voinc 很好，ok");
     }
 
     #[test]

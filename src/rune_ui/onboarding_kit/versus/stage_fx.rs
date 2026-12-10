@@ -1,6 +1,6 @@
 //! What happens to the whole stage at once: the camera pushing in and
 //! shaking on autocorrect's hit, the autocorrect title slamming on, and the
-//! `"Voice-first mode"` call as `"With Hex"` takes over.
+//! `"Voice-first mode"` call as `"With Voinc"` takes over.
 
 use rune::icon;
 use rune_kit::glyphs;
@@ -167,8 +167,8 @@ const INTO_HUD: f64 = 0.24;
 const _: () = assert!(VOICE_CALL_AT + CALL_IN < HUD_RISES);
 const _: () = assert!(VOICE_CALL_AT + VOICE_CALL_HOLD < BEFORE_KEY);
 
-/// `"Voice-first mode"` blooming in across the keyboard as `"With Hex"`
-/// rewinds, then shrinking into the HUD. `"Without Hex"` has no call: the
+/// `"Voice-first mode"` blooming in across the keyboard as `"With Voinc"`
+/// rewinds, then shrinking into the HUD. `"Without Voinc"` has no call: the
 /// heading's chip already names the keyboard. Reduce Motion fades it in and
 /// out where it sits.
 pub(super) fn mode_call(p: Paint, s: &Onboard) -> Option<El> {
@@ -227,7 +227,7 @@ pub(super) fn mode_call(p: Paint, s: &Onboard) -> Option<El> {
 }
 
 /// The mode the heading names beside its title: the keyboard while
-/// `"Without Hex"` plays, the voice once `"With Hex"` takes over.
+/// `"Without Voinc"` plays, the voice once `"With Voinc"` takes over.
 pub(super) fn mode_chip(p: Paint, voice: bool) -> El {
     let k = p.k;
     let (glyph, copy, fill, ink) = if voice {
@@ -330,7 +330,7 @@ mod tests {
     /// A small scene with one autocorrect, for the camera's slow motion: the
     /// shipping scene fixes its typos by hand instead.
     fn autocorrected() -> Onboard {
-        const SRC: &str = "title Room\nboss Jay coral\nJay: so?\nstart\ncareful So sorry for the inconvience\nautocorrect inconvience -> inconvenience\nsend\nend removed\nwith\nhex Yes, on my way.\nscore {hex}\ntyped {secs}\n";
+        const SRC: &str = "title Room\nboss Jay coral\nJay: so?\nstart\ncareful So sorry for the inconvience\nautocorrect inconvience -> inconvenience\nsend\nend removed\nwith\nhex Yes, on my way.\nscore {voinc}\ntyped {secs}\n";
         let script: &'static Script = Box::leak(Box::new(scene_script::parse(SRC).unwrap()));
         let mut s = Onboard::new(Flow::Versus);
         s.scene = Scene::play(&s.timing, script);

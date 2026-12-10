@@ -1,13 +1,13 @@
 [package]
-name = "hex"
+name = "voinc"
 version = "3.8.0"
 edition = "2024"
-default-run = "hex"
+default-run = "voinc"
 license = "MIT"
-repository = "https://github.com/anomalyco/hex"
+repository = "https://github.com/dishanagalawatta/voinc"
 
 # Crates imported from Scrawl live under `crates/`. Plain `cargo build` and
-# `cargo test` still select only Hex; pass `--workspace` or `-p` for the others.
+# `cargo test` still select only Voinc; pass `--workspace` or `-p` for the others.
 # `crates/capture` and `crates/capture-core` are excluded so `--workspace`
 # never builds them: they compile only as the macOS, Linux, and Windows dependencies
 # of Annotate, and `-p scrawl-capture` / `-p capture-core` test and lint
@@ -43,7 +43,7 @@ debug = false
 [profile.release]
 strip = true
 
-# transcribe.cpp 0.6.0 (branch hex/0.6.0-cohere-v2) plus four Hex patches:
+# transcribe.cpp 0.6.0 (branch voinc/0.6.0-cohere-v2) plus four Voinc patches:
 # - ggml-vulkan optional shader subset (GGML_VULKAN_SHADER_TYPES,
 #   GGML_VULKAN_MUL_MAT_ID; see `CMAKE_ARGS` in .cargo/config.toml)
 # - ggml-metal residency heartbeat that sleeps once its keep-alive runs out
@@ -58,7 +58,7 @@ transcribe-cpp-sys = { git = "https://github.com/anomalyco/transcribe.cpp", rev 
 transcribe-cpp-types = { git = "https://github.com/anomalyco/transcribe.cpp", rev = "48a100638f108a5c65ebce08658fb05a08cdf000" }
 # The crates Rune patches in its own workspace (Rune's README, "Depending on
 # Rune"): a dependency's `[patch]` never reaches the workspace that depends on
-# it, and without these Hex builds against stock winit, sctk-adwaita,
+# it, and without these Voinc builds against stock winit, sctk-adwaita,
 # parley_engine, wgpu-hal, naga, accesskit_windows, accesskit_atspi_common,
 # accesskit_unix and accesskit_macos. Patch winit and sctk-adwaita together
 # (Rune's winit calls the vendored frame's `AdwaitaFrame::content_corner_radius`),
@@ -105,7 +105,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["unbounded_depth"] }
 serde_path_to_error = "0.1"
 sha2 = "0.11.0"
-# `hex transcribe`'s media reader. Opus decodes through `opuscule`.
+# `voinc transcribe`'s media reader. Opus decodes through `opuscule`.
 symphonia = { version = "0.5.5", default-features = false, features = ["wav", "aiff", "caf", "mp3", "flac", "ogg", "vorbis", "mkv", "isomp4", "aac", "alac", "pcm"] }
 tract-onnx = { version = "=0.23.11", default-features = false }
 tract-linalg = { version = "=0.23.11", features = ["multithread-mm"] }
@@ -116,7 +116,7 @@ transcribe-rs = { git = "https://github.com/cjpais/transcribe-rs", rev = "e37c66
 unicode-normalization = "0.1.25"
 url = "2.5.8"
 zeroize = "1.9.0"
-# Hex's HTTPS (`net`): model downloads, update checks, and transformation
+# Voinc's HTTPS (`net`): model downloads, update checks, and transformation
 # scripts' `fetch`, over the platform's TLS and trusted roots.
 # `native-tls`, not `native-tls-no-default`: ureq 3.4 checks the former's
 # name and panics on any https request without it.
@@ -165,7 +165,7 @@ zbus = { version = "6.1.0", default-features = false, features = ["tokio", "prox
 # The desktop UI, and Annotate (Scrawl's capture engine), compiled into
 # every desktop build (`capture.enabled`).
 [target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
-# `hex mcp`.
+# `voinc mcp`.
 rmcp = { version = "3.5.1", default-features = false, features = ["server", "macros", "transport-io"] }
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time", "io-std"] }
 anyhow = "1.0.104"

@@ -1,7 +1,7 @@
 //! Where a written capture goes among OpenCode sessions: Scrawl's router
-//! (`crates/router`) run in Hex's process with `capture.routing` and
+//! (`crates/router`) run in Voinc's process with `capture.routing` and
 //! Scrawl's own router folders, so `scrawl router undo`, Scrawl's rule
-//! offers, and its evals see Hex's sends as Scrawl's.
+//! offers, and its evals see Voinc's sends as Scrawl's.
 //!
 //! The collector starts a [`Look`] at the tab, terminal, and sessions the
 //! moment a capture stops, beside its writing. Once it is written, the
@@ -183,7 +183,7 @@ pub enum RouteDelivery {
 // ---------------------------------------------------------------------------
 // The router.
 
-/// The router with Hex's `capture.routing` and private annotation-router folder.
+/// The router with Voinc's `capture.routing` and private annotation-router folder.
 /// Never reads `~/.config/scrawl/config.json`.
 pub fn router() -> Router {
     let settings = crate::app_settings::capture_settings();
@@ -221,8 +221,8 @@ pub fn router() -> Router {
     }
 }
 
-/// `hex annotate route --url`: what routing sees for a page, without a capture. Runs here
-/// so saved `routing.sites` rules and the `~/.portless` route table are read as Hex reads
+/// `voinc annotate route --url`: what routing sees for a page, without a capture. Runs here
+/// so saved `routing.sites` rules and the `~/.portless` route table are read as Voinc reads
 /// them.
 pub fn explain_url(url: &str) -> anyhow::Result<routing::UrlExplanation> {
     router().run(|| routing::explain_url(url))
@@ -239,7 +239,7 @@ pub(super) fn opencode_managed() -> bool {
 
 fn opencode_disabled() -> bool {
     opencode_managed()
-        || std::env::var_os("HEX_NO_OPENCODE").is_some()
+        || std::env::var_os("VOINC_NO_OPENCODE").is_some()
         || std::env::var_os("SCRAWL_NO_OPENCODE").is_some()
 }
 
@@ -395,7 +395,7 @@ pub(super) enum Job {
     Stop,
 }
 
-/// The running host's route queue, for `hex capture send`, with the
+/// The running host's route queue, for `voinc capture send`, with the
 /// [`Routes`] it belongs to.
 static JOBS: Mutex<Option<(u64, SyncSender<Job>)>> = Mutex::new(None);
 static NEXT_ROUTES: AtomicU64 = AtomicU64::new(0);
@@ -427,7 +427,7 @@ pub(super) fn send_bundle(
     }
     answer
         .recv_timeout(CLI_WAIT)
-        .unwrap_or_else(|_| Ok("Still sending; `hex capture show` tells how it went".into()))
+        .unwrap_or_else(|_| Ok("Still sending; `voinc capture show` tells how it went".into()))
 }
 
 /// The `capture-route` thread and its queue.
@@ -720,7 +720,7 @@ impl Worker {
         let _ = reply.try_send(self.send_bundle(bundle, to.as_deref(), always));
     }
 
-    /// `hex capture send`: the newest capture as the capsule's pick, any
+    /// `voinc capture send`: the newest capture as the capsule's pick, any
     /// other straight to `to` or where it last went.
     fn send_bundle(
         &mut self,
@@ -1897,8 +1897,8 @@ mod tests {
         assert_eq!(unreachable_why(spent), "didn't answer in time");
         let down = "couldn't list sessions: Could not reach server at http://127.0.0.1:4096";
         assert_eq!(unreachable_why(down), "it isn't running");
-        // A service that wants a password Hex doesn't have (#1131: OpenCode
-        // in WSL, Hex on Windows) says so rather than a bare status.
+        // A service that wants a password Voinc doesn't have (#1131: OpenCode
+        // in WSL, Voinc on Windows) says so rather than a bare status.
         assert_eq!(
             unreachable_why("couldn't list sessions: 401 Unauthorized"),
             AUTH_REFUSED
@@ -2069,7 +2069,7 @@ mod tests {
 
         fn temp(name: &str) -> PathBuf {
             let dir = std::env::temp_dir().join(format!(
-                "hex-route-{name}-{}-{}",
+                "voinc-route-{name}-{}-{}",
                 std::process::id(),
                 NEXT_ROUTES.fetch_add(1, Ordering::Relaxed)
             ));
@@ -2770,7 +2770,7 @@ mod tests {
                     live(vec![
                         candidate("ses_board", "BOARD", 30),
                         candidate("ses_home", "HOME", 20),
-                        candidate("ses_hex", "HEX", 10),
+                        candidate("ses_hex", "VOINC", 10),
                     ]),
                     smart::Judgement {
                         decision: smart::Decision::Keep {
@@ -2782,18 +2782,18 @@ mod tests {
                 .unwrap();
             worker.prepared();
             assert_eq!(rows(&worker), ["ses_board", "ses_home", "ses_hex"]);
-            // The model picks the last row; meanwhile HEX moved and a new
+            // The model picks the last row; meanwhile VOINC moved and a new
             // session opened.
             let pick = scored_by(
                 "ses_hex",
-                "HEX",
+                "VOINC",
                 smart::Basis::Clue(smart::Source::Named),
                 "mentioned",
             );
             updates
                 .send(preparation::Update::judged(
                     live(vec![
-                        candidate("ses_hex", "HEX", 40),
+                        candidate("ses_hex", "VOINC", 40),
                         candidate("ses_board", "BOARD", 30),
                         candidate("ses_home", "HOME", 20),
                         candidate("ses_new", "NEW", 50),
@@ -3065,7 +3065,7 @@ mod tests {
             let base = std::env::temp_dir()
                 .canonicalize()
                 .unwrap()
-                .join(format!("hex-rule-worktree-{}", std::process::id()));
+                .join(format!("voinc-rule-worktree-{}", std::process::id()));
             let (main, worktree) = (base.join("seer"), base.join("worktrees/rune"));
             let gitdir = main.join(".git/worktrees/rune");
             std::fs::create_dir_all(&gitdir).unwrap();
@@ -3296,7 +3296,7 @@ mod tests {
             }
         }
 
-        /// With smart routing, a capture of an app (Hex's own Settings among them) suggests the
+        /// With smart routing, a capture of an app (Voinc's own Settings among them) suggests the
         /// open session whose checkout is named like the app, and sends nothing until it's
         /// picked, however confident sends may be. The port ladder doesn't read the app.
         #[test]
@@ -3483,7 +3483,7 @@ mod tests {
             fn offline(_: &Path, _: &str) -> anyhow::Result<scrawl_capture::handoff::Posted> {
                 anyhow::bail!("Could not reach server")
             }
-            let dir = temp("hex-bundle").join("note.hexannotation");
+            let dir = temp("voinc-bundle").join("note.hexannotation");
             std::fs::create_dir(&dir).unwrap();
             let b: ScrawlBundle = serde_json::from_slice(include_bytes!(
                 "../../tests/fixtures/annotations/marked-v1.json"
@@ -3523,7 +3523,7 @@ mod tests {
                         .context("OpenCode API failed: HTTP 404 Not Found"),
                 )
             }
-            let dir = temp("hex-refused").join("note.hexannotation");
+            let dir = temp("voinc-refused").join("note.hexannotation");
             std::fs::create_dir(&dir).unwrap();
             let b: ScrawlBundle = serde_json::from_slice(include_bytes!(
                 "../../tests/fixtures/annotations/marked-v1.json"

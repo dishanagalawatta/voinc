@@ -449,7 +449,7 @@ impl Runtime {
         true
     }
 
-    /// Feeds one foreground read to the app switcher. Hex's own window and a
+    /// Feeds one foreground read to the app switcher. Voinc's own window and a
     /// moment with no application in front carry no mode, so they leave the
     /// last match and any switch it scheduled alone. A dictation that records
     /// or transcribes, or a meeting that records, holds a due switch until it
@@ -515,7 +515,7 @@ impl Runtime {
             changed = true;
         }
         changed |= self.switch_with_keyboard(now);
-        // Read the frontmost application only while the lab is on. Hex's own
+        // Read the frontmost application only while the lab is on. Voinc's own
         // window names no mode and is ignored.
         if self.settings.labs.app_model_switching {
             let (application, bundle_name) =
@@ -538,7 +538,7 @@ impl Runtime {
                 .flatten();
             let result = result.and_then(|selection| {
                 crate::transcription::models::validate(&selection).map_err(|e| e.to_string())?;
-                // Only a preparation that changes what Hex runs replaces the
+                // Only a preparation that changes what Voinc runs replaces the
                 // saved choice: a check of that same model, or of a lost
                 // import's fallback, leaves the saved selection alone.
                 let effective =

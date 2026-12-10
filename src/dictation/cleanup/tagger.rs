@@ -141,7 +141,7 @@ impl<R: Runtime> Tagger<R> {
         let runtime = self.runtime.clone();
         let marks = loaded.clone();
         std::thread::Builder::new()
-            .name("hex-cleanup-tagger".into())
+            .name("voinc-cleanup-tagger".into())
             .spawn(move || serve(&runtime, &inbox, &marks))
             .map_err(|error| Skip::Failed(format!("the cleanup model could not start: {error}")))?;
         let sent = jobs.send(job);

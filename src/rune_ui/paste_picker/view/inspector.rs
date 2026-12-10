@@ -211,7 +211,7 @@ fn cancelled(p: Paint) -> El {
     row()
         .key("paste-cancelled")
         .role("status")
-        .label(tr("Cancelled, so never pasted. Hex kept the words."))
+        .label(tr("Cancelled, so never pasted. Voinc kept the words."))
         .w_full()
         .px(12.0)
         .py(8.0)
@@ -225,7 +225,7 @@ fn cancelled(p: Paint) -> El {
                 .a11y_hidden(),
         )
         .child(
-            text(tr("Cancelled, so never pasted. Hex kept the words."))
+            text(tr("Cancelled, so never pasted. Voinc kept the words."))
                 .font(p.description())
                 .color(p.text())
                 .wrap()

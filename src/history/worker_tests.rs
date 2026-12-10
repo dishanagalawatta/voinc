@@ -20,7 +20,7 @@ fn draft(text: &str, audio: bool) -> HistoryDraft {
 
 fn store(name: &str) -> HistoryStore {
     let path = std::env::temp_dir()
-        .join(format!("hex-history-worker-{}-{name}", std::process::id()))
+        .join(format!("voinc-history-worker-{}-{name}", std::process::id()))
         .join("history.json");
     let _ = fs::remove_dir_all(path.parent().unwrap());
     HistoryStore::open(path, HistoryRetention::Forever, now_ms())

@@ -12,11 +12,11 @@ use crate::audio::voice_filter::{
     DictationSpan, HexMicEngine, ModeSpec, StageSpec, VoiceFilterMode,
 };
 
-const HEX_MICROPHONE_NAME: &str = "Hex Microphone";
-const HEX_MICROPHONE_UID: &str = "anomaly.hex.microphone";
-const HEX_MICROPHONE_SINK_NAME: &str = "Hex Microphone (Internal Sink)";
-const HEX_MICROPHONE_SINK_UID: &str = "anomaly.hex.microphone.sink";
-const HEX_MICROPHONE_SAMPLE_RATE: u32 = 48_000;
+const VOINC_MICROPHONE_NAME: &str = "Voinc Microphone";
+const VOINC_MICROPHONE_UID: &str = "io.voinc.voinc.microphone";
+const VOINC_MICROPHONE_SINK_NAME: &str = "Voinc Microphone (Internal Sink)";
+const VOINC_MICROPHONE_SINK_UID: &str = "io.voinc.voinc.microphone.sink";
+const VOINC_MICROPHONE_SAMPLE_RATE: u32 = 48_000;
 
 /// Capacity of the lock-free capture-to-sink ring buffer in 48 kHz mono samples (~341 ms).
 const RING_CAPACITY: usize = 16_384;
@@ -32,9 +32,9 @@ const BURST_DECAY_CALLBACKS: usize = 32;
 
 pub fn is_hex_virtual_device_name(name: &str) -> bool {
     let trimmed = name.trim();
-    trimmed.eq_ignore_ascii_case(HEX_MICROPHONE_NAME)
-        || trimmed.eq_ignore_ascii_case(HEX_MICROPHONE_SINK_NAME)
-        || trimmed.to_ascii_lowercase().starts_with("hex microphone")
+    trimmed.eq_ignore_ascii_case(VOINC_MICROPHONE_NAME)
+        || trimmed.eq_ignore_ascii_case(VOINC_MICROPHONE_SINK_NAME)
+        || trimmed.to_ascii_lowercase().starts_with("voinc microphone")
 }
 
 /// Lock-free single-producer single-consumer ring buffer for real-time audio handoff.
@@ -281,7 +281,7 @@ impl TunedFilterConfig {
 
     fn build_engine(&self) -> HexMicEngine {
         let spec = self.build_mode_spec();
-        let mut engine = HexMicEngine::new(f64::from(HEX_MICROPHONE_SAMPLE_RATE), &spec);
+        let mut engine = HexMicEngine::new(f64::from(VOINC_MICROPHONE_SAMPLE_RATE), &spec);
         engine.set_strength(f64::from(self.strength));
         engine
     }
@@ -366,7 +366,7 @@ impl Drop for Dictation {
     }
 }
 
-/// Fills `out` with the next Hex Microphone audio, from the sink's
+/// Fills `out` with the next Voinc Microphone audio, from the sink's
 /// real-time callback: adopts a retuned engine, follows the dictation, and
 /// filters the microphone audio queued in the ring.
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -385,7 +385,7 @@ fn render(engine: &mut HexMicEngine, out: &mut [f32]) {
     engine.process_in_place(out);
 }
 
-/// One microphone stream's connection to Hex Microphone. Every capture stream
+/// One microphone stream's connection to Voinc Microphone. Every capture stream
 /// has one, but only the dictation listener's current stream switches it on
 /// (`CaptureFeedSwitch`): the ring has a single producer, and a second stream
 /// on the same microphone, such as a meeting recording's, would interleave a
@@ -418,7 +418,7 @@ pub fn capture_feed(sample_rate: u32) -> (CaptureFeed, CaptureFeedSwitch) {
     let enabled = Arc::new(AtomicBool::new(false));
     let feed = CaptureFeed {
         enabled: enabled.clone(),
-        resampler: (sample_rate != HEX_MICROPHONE_SAMPLE_RATE && sample_rate > 0)
+        resampler: (sample_rate != VOINC_MICROPHONE_SAMPLE_RATE && sample_rate > 0)
             .then(|| LinearResampler::new(sample_rate)),
         burst: 0,
     };
@@ -487,7 +487,7 @@ struct LinearResampler {
 impl LinearResampler {
     fn new(sample_rate: u32) -> Self {
         Self {
-            step: f64::from(sample_rate) / f64::from(HEX_MICROPHONE_SAMPLE_RATE),
+            step: f64::from(sample_rate) / f64::from(VOINC_MICROPHONE_SAMPLE_RATE),
             position: 0.0,
             previous: 0.0,
             primed: false,
@@ -544,12 +544,12 @@ impl LinearResampler {
 // ── Status, Bundled Driver Discovery, and Privileged Install/Uninstall ──────
 
 const INSTALLED_DRIVER_PATH: &str = "/Library/Audio/Plug-Ins/HAL/HexMicrophone.driver";
-const EXPECTED_DRIVER_BUNDLE_ID: &str = "anomaly.hex.microphone.driver";
+const EXPECTED_DRIVER_BUNDLE_ID: &str = "io.voinc.voinc.microphone.driver";
 /// A Developer ID application from Anomaly's team (`5NZ4Q7NXJ4`) named
-/// `anomaly.hex.microphone.driver`: what `app/update-requirement.txt`
-/// requires of `Hex.app`, minus `notarized`, since notarization is the
+/// `io.voinc.voinc.microphone.driver`: what `app/update-requirement.txt`
+/// requires of `Voinc.app`, minus `notarized`, since notarization is the
 /// app's and a nested plug-in has no ticket of its own. The release build
-/// signs the driver with the same identity it signs `Hex.app` with.
+/// signs the driver with the same identity it signs `Voinc.app` with.
 const DRIVER_REQUIREMENT: &str = include_str!("../../app/driver-requirement.txt");
 
 /// Fixed AppleScript for driver installation. Nothing from the machine is
@@ -679,9 +679,9 @@ fn validate_driver_bundle(bundle_dir: &std::path::Path) -> Result<String, String
 /// Where an installable `HexMicrophone.driver` is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DriverLocation {
-    /// A copy inside an `Hex.app` bundle.
+    /// A copy inside an `Voinc.app` bundle.
     Bundle,
-    /// `scripts/build-hex-microphone-driver.sh`'s output in the user's cache,
+    /// `scripts/build-voinc-microphone-driver.sh`'s output in the user's cache,
     /// which any process running as this user may replace.
     Cache,
 }
@@ -690,7 +690,7 @@ enum DriverLocation {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum DriverCandidate {
     Missing,
-    /// Present, but Hex will not install it, and why.
+    /// Present, but Voinc will not install it, and why.
     Invalid(String),
     Installable,
 }
@@ -698,8 +698,8 @@ enum DriverCandidate {
 /// Whether this build was published to a channel (stable or dev) rather than
 /// made on this machine. A published build requires the driver to carry
 /// Anomaly's Developer ID signature, and never installs the build script's
-/// cache output; a local build (debug, test, `HEX_LOCAL_BUILD`,
-/// `HEX_TEST_BUILD`, or an unmarked `-dev` checkout) keeps installing
+/// cache output; a local build (debug, test, `VOINC_LOCAL_BUILD`,
+/// `VOINC_TEST_BUILD`, or an unmarked `-dev` checkout) keeps installing
 /// whatever the script produced, ad-hoc signed or another team's included.
 /// The dev channel is published and signed, so it is not local.
 fn shipped_build() -> bool {
@@ -718,7 +718,7 @@ fn driver_signature_requirement() -> &'static str {
     }
 }
 
-/// Checks the bundle the way the updater checks a downloaded `Hex.app`
+/// Checks the bundle the way the updater checks a downloaded `Voinc.app`
 /// (`codesign --verify --deep --strict -R`), before the admin prompt copies
 /// it into the HAL folder.
 #[cfg(target_os = "macos")]
@@ -788,17 +788,17 @@ fn driver_candidate_paths() -> Vec<(DriverLocation, PathBuf)> {
     if let Some(home) = crate::app_paths::home_dir() {
         paths.push((
             DriverLocation::Cache,
-            home.join("Library/Caches/hex-mic/HexMicrophone.driver"),
+            home.join("Library/Caches/voinc-mic/HexMicrophone.driver"),
         ));
     }
     paths.push((
         DriverLocation::Bundle,
-        PathBuf::from("/Applications/Hex.app/Contents/Library/HexMicrophone.driver"),
+        PathBuf::from("/Applications/Voinc.app/Contents/Library/HexMicrophone.driver"),
     ));
     paths
 }
 
-/// The `Contents` folder of the `Hex.app` this executable runs from, if it
+/// The `Contents` folder of the `Voinc.app` this executable runs from, if it
 /// runs from one: a `.app` bundle with an `Info.plist`, never just any two
 /// folders up from the executable.
 fn running_bundle_contents() -> Option<PathBuf> {
@@ -817,7 +817,7 @@ fn running_bundle_contents() -> Option<PathBuf> {
 ///
 /// A bundle copy that is present but unusable fails the install instead of
 /// falling through: the cache is user-writable, so a damaged or tampered
-/// in-bundle driver must never make Hex install a different one with
+/// in-bundle driver must never make Voinc install a different one with
 /// administrator privileges. A shipped (stable or dev channel) build never
 /// installs the cache at all.
 fn select_driver_candidate(
@@ -845,9 +845,9 @@ fn select_driver_candidate(
         Some(reason) => Err(format!(
             "The cached HexMicrophone.driver is not installable: {reason}"
         )),
-        None if shipped => Err("Bundled HexMicrophone.driver was not found in Hex.app".into()),
+        None if shipped => Err("Bundled HexMicrophone.driver was not found in Voinc.app".into()),
         None => {
-            Err("HexMicrophone.driver was not found in Hex.app or ~/Library/Caches/hex-mic".into())
+            Err("HexMicrophone.driver was not found in Voinc.app or ~/Library/Caches/voinc-mic".into())
         }
     }
 }
@@ -867,7 +867,7 @@ fn driver_candidates(
 }
 
 /// The driver bundle `install_driver_async` copies into the HAL folder, or why
-/// there is none Hex will install. This is the one path that checks code
+/// there is none Voinc will install. This is the one path that checks code
 /// signatures, on the install worker and before the admin prompt.
 fn bundled_driver_path() -> Result<PathBuf, String> {
     let shipped = shipped_build();
@@ -954,14 +954,14 @@ pub fn install_driver_async() {
         }
         set_driver_action_state(DriverActionState::Installing);
         let _ = thread::Builder::new()
-            .name("hex-mic-install".into())
+            .name("voinc-mic-install".into())
             .spawn(|| {
                 let src_bundle = match bundled_driver_path() {
                     Ok(path) => path,
                     Err(reason) => {
                         tracing::warn!(
                             error = %reason,
-                            "refusing to install the Hex Microphone driver"
+                            "refusing to install the Voinc Microphone driver"
                         );
                         set_driver_action_state(DriverActionState::Failed(reason));
                         return;
@@ -1002,7 +1002,7 @@ pub fn uninstall_driver_async() {
         }
         set_driver_action_state(DriverActionState::Uninstalling);
         let _ = thread::Builder::new()
-            .name("hex-mic-uninstall".into())
+            .name("voinc-mic-uninstall".into())
             .spawn(|| {
                 let state = run_driver_osascript(
                     UNINSTALL_DRIVER_APPLESCRIPT,
@@ -1017,8 +1017,8 @@ pub fn uninstall_driver_async() {
 
 #[cfg(target_os = "macos")]
 pub fn status() -> HexMicrophoneStatus {
-    let mic_id = macos_hal::translate_uid_to_device(HEX_MICROPHONE_UID);
-    let sink_id = macos_hal::translate_uid_to_device(HEX_MICROPHONE_SINK_UID);
+    let mic_id = macos_hal::translate_uid_to_device(VOINC_MICROPHONE_UID);
+    let sink_id = macos_hal::translate_uid_to_device(VOINC_MICROPHONE_SINK_UID);
     let driver_loaded = mic_id.is_some() && sink_id.is_some();
     let mic_in_use = mic_id.is_some_and(macos_hal::device_is_running_somewhere);
     let my_pid = std::process::id() as i32;
@@ -1027,7 +1027,7 @@ pub fn status() -> HexMicrophoneStatus {
         .and_then(|id| crate::microphone_activity::applications_using_input(id).ok())
         .unwrap_or_default()
         .into_iter()
-        .filter(|proc| proc.pid != my_pid && !proc.name.eq_ignore_ascii_case("hex"))
+        .filter(|proc| proc.pid != my_pid && !proc.name.eq_ignore_ascii_case("voinc"))
         .map(|proc| proc.name)
         .collect();
 
@@ -1043,7 +1043,7 @@ pub fn status() -> HexMicrophoneStatus {
     }
 }
 
-/// Linux has no driver: Hex Microphone exists while the Voice Filter runs
+/// Linux has no driver: Voinc Microphone exists while the Voice Filter runs
 /// (`pipewire_source`).
 #[cfg(target_os = "linux")]
 pub fn status() -> HexMicrophoneStatus {
@@ -1074,7 +1074,7 @@ pub fn status() -> HexMicrophoneStatus {
     }
 }
 
-/// Makes this process the Hex Microphone host, starting the sink whenever
+/// Makes this process the Voinc Microphone host, starting the sink whenever
 /// the Voice Filter is on (`app_settings::hex_microphone_enabled`). Only the listener hosts it, so CLI commands that load
 /// settings never start the pipeline.
 pub fn host_service() {
@@ -1097,14 +1097,14 @@ fn ensure_service_started() {
         #[cfg(target_os = "linux")]
         let supervisor = pipewire_source::run_supervisor;
         let _ = thread::Builder::new()
-            .name("hex-mic-sink".to_string())
+            .name("voinc-mic-sink".to_string())
             .spawn(supervisor);
     }
 }
 
 // ── "Try it" Demo Recording & Playback (in-memory only) ──────────────────────
 
-const DEMO_RECORD_MAX_SAMPLES: usize = (HEX_MICROPHONE_SAMPLE_RATE as usize) * 5; // 5.0 seconds
+const DEMO_RECORD_MAX_SAMPLES: usize = (VOINC_MICROPHONE_SAMPLE_RATE as usize) * 5; // 5.0 seconds
 const WAVEFORM_BARS: usize = 48;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1159,7 +1159,7 @@ fn schedule_demo_recompute() {
         return;
     }
     let _ = thread::Builder::new()
-        .name("hex-mic-demo-dsp".into())
+        .name("voinc-mic-demo-dsp".into())
         .spawn(|| {
             while DEMO_RECOMPUTE_DIRTY.swap(false, Ordering::AcqRel) {
                 let cfg = current_tuned_config();
@@ -1181,7 +1181,7 @@ fn schedule_demo_recompute() {
                 let spec = cfg.build_mode_spec();
                 let processed_samples = crate::audio::voice_filter::render(
                     &active_samples,
-                    f64::from(HEX_MICROPHONE_SAMPLE_RATE),
+                    f64::from(VOINC_MICROPHONE_SAMPLE_RATE),
                     &spec,
                     &[span],
                     f64::from(cfg.strength),
@@ -1247,7 +1247,7 @@ fn decode_bundled_example() -> Vec<f32> {
         "/resources/audio/funDemo.mp3"
     ));
     let Ok(decoder) = rodio::Decoder::new(Cursor::new(bytes.as_slice())) else {
-        return vec![0.0; HEX_MICROPHONE_SAMPLE_RATE as usize * 5];
+        return vec![0.0; VOINC_MICROPHONE_SAMPLE_RATE as usize * 5];
     };
     let channels = usize::from(decoder.channels().get()).max(1);
     let sr = decoder.sample_rate().get();
@@ -1257,10 +1257,10 @@ fn decode_bundled_example() -> Vec<f32> {
         let sum: f32 = frame.iter().copied().sum();
         mono.push(sum / (channels as f32));
     }
-    if sr == HEX_MICROPHONE_SAMPLE_RATE || mono.is_empty() {
+    if sr == VOINC_MICROPHONE_SAMPLE_RATE || mono.is_empty() {
         return mono;
     }
-    let ratio = f64::from(HEX_MICROPHONE_SAMPLE_RATE) / f64::from(sr);
+    let ratio = f64::from(VOINC_MICROPHONE_SAMPLE_RATE) / f64::from(sr);
     let out_len = ((mono.len() as f64) * ratio).round() as usize;
     (0..out_len)
         .map(|i| {
@@ -1274,7 +1274,7 @@ fn decode_bundled_example() -> Vec<f32> {
 }
 
 fn span_for_source(source: DemoSourceKind, sample_len: usize) -> DictationSpan {
-    let duration_ms = (sample_len as f64) * 1000.0 / f64::from(HEX_MICROPHONE_SAMPLE_RATE);
+    let duration_ms = (sample_len as f64) * 1000.0 / f64::from(VOINC_MICROPHONE_SAMPLE_RATE);
     match source {
         DemoSourceKind::Example => DictationSpan {
             start_ms: 5921.0_f64.min(duration_ms),
@@ -1311,7 +1311,7 @@ fn recompute_demo_cache(buffers: &mut DemoBuffers) {
     let spec = cfg.build_mode_spec();
     let processed_samples = crate::audio::voice_filter::render(
         active_samples,
-        f64::from(HEX_MICROPHONE_SAMPLE_RATE),
+        f64::from(VOINC_MICROPHONE_SAMPLE_RATE),
         &spec,
         &[span],
         f64::from(cfg.strength),
@@ -1358,7 +1358,7 @@ pub fn stop_demo_recording() {
         return;
     }
     if let Ok(mut guard) = demo_buffers_lock().lock()
-        && guard.recorded_samples.len() >= (HEX_MICROPHONE_SAMPLE_RATE as usize / 4)
+        && guard.recorded_samples.len() >= (VOINC_MICROPHONE_SAMPLE_RATE as usize / 4)
     {
         guard.source = DemoSourceKind::Recording;
         guard.cached_mode = None;
@@ -1388,7 +1388,7 @@ pub fn demo_snapshot() -> DemoSnapshot {
     let recording_progress = if is_recording {
         let start = DEMO_RECORDING_START_NS.load(Ordering::Acquire);
         let max_ns = (DEMO_RECORD_MAX_SAMPLES as u64) * 1_000_000_000
-            / u64::from(HEX_MICROPHONE_SAMPLE_RATE);
+            / u64::from(VOINC_MICROPHONE_SAMPLE_RATE);
         if max_ns > 0 && start > 0 {
             let elapsed = demo_now_ns().saturating_sub(start);
             ((elapsed as f64) / (max_ns as f64)).clamp(0.0, 1.0) as f32
@@ -1427,7 +1427,7 @@ pub fn demo_snapshot() -> DemoSnapshot {
 
     let sample_len = guard.active_samples().len();
     let duration_ms =
-        ((sample_len as f64) * 1000.0 / f64::from(HEX_MICROPHONE_SAMPLE_RATE)).round() as u32;
+        ((sample_len as f64) * 1000.0 / f64::from(VOINC_MICROPHONE_SAMPLE_RATE)).round() as u32;
     let span = span_for_source(guard.source, sample_len);
 
     DemoSnapshot {
@@ -1507,7 +1507,7 @@ mod tests {
         seconds: f64,
     ) -> PassThrough {
         let ring = HexMicRingBuffer::new();
-        let rate = f64::from(HEX_MICROPHONE_SAMPLE_RATE);
+        let rate = f64::from(VOINC_MICROPHONE_SAMPLE_RATE);
         let capture_period = capture_frames as f64 / rate;
         let sink_period = sink_frames as f64 / rate;
         let (mut capture_at, mut sink_at) = (0.003, 0.0);
@@ -1680,9 +1680,9 @@ mod tests {
 
     #[test]
     fn virtual_device_names_are_excluded_from_self_capture() {
-        assert!(is_hex_virtual_device_name("Hex Microphone"));
-        assert!(is_hex_virtual_device_name("Hex Microphone (Internal Sink)"));
-        assert!(is_hex_virtual_device_name("hex microphone"));
+        assert!(is_hex_virtual_device_name("Voinc Microphone"));
+        assert!(is_hex_virtual_device_name("Voinc Microphone (Internal Sink)"));
+        assert!(is_hex_virtual_device_name("voinc microphone"));
         assert!(!is_hex_virtual_device_name("MacBook Pro Microphone"));
         assert!(!is_hex_virtual_device_name("Shure MV7"));
     }
@@ -1730,8 +1730,8 @@ mod tests {
 
     #[test]
     fn a_shipped_build_installs_only_a_valid_bundle_copy() {
-        let bundle = PathBuf::from("/Applications/Hex.app/Contents/Library/HexMicrophone.driver");
-        let cache = PathBuf::from("/Users/example/Library/Caches/hex-mic/HexMicrophone.driver");
+        let bundle = PathBuf::from("/Applications/Voinc.app/Contents/Library/HexMicrophone.driver");
+        let cache = PathBuf::from("/Users/example/Library/Caches/voinc-mic/HexMicrophone.driver");
         let select = |candidates: Vec<(DriverLocation, PathBuf, DriverCandidate)>, shipped| {
             select_driver_candidate(candidates, shipped)
         };
@@ -1766,7 +1766,7 @@ mod tests {
             true,
         )
         .unwrap_err();
-        assert!(error.contains("not found in Hex.app"), "{error}");
+        assert!(error.contains("not found in Voinc.app"), "{error}");
         // A bundle copy that is there but does not validate fails the install
         // rather than falling through to the cache, in any build.
         for shipped in [true, false] {
@@ -1854,7 +1854,7 @@ mod tests {
 
     #[test]
     fn a_driver_without_anomalys_signature_is_refused_only_when_verified() {
-        let root = std::env::temp_dir().join(format!("hex-mic-candidate-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-mic-candidate-{}", std::process::id()));
         let bundle = minimal_driver_bundle(&root, "HexMicrophone.driver");
 
         // The bundle looks right and carries no signature at all: reading it
@@ -1889,7 +1889,7 @@ mod tests {
 
     #[test]
     fn a_symlinked_or_non_directory_driver_candidate_fails_closed() {
-        let root = std::env::temp_dir().join(format!("hex-mic-links-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-mic-links-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
 
         // A regular file named like the bundle is not one.
@@ -1981,15 +1981,15 @@ mod tests {
         use std::process::Command;
 
         let out_dir =
-            std::env::temp_dir().join(format!("hex-mic-driver-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-mic-driver-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&out_dir);
         let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("scripts/build-hex-microphone-driver.sh");
+            .join("scripts/build-voinc-microphone-driver.sh");
         let status = Command::new("/bin/sh")
             .arg(&script)
             .arg(&out_dir)
             .status()
-            .expect("run build-hex-microphone-driver.sh");
+            .expect("run build-voinc-microphone-driver.sh");
         assert!(status.success(), "driver build script must succeed");
 
         let dylib_path = out_dir.join("HexMicrophone.driver/Contents/MacOS/HexMicrophoneDriver");

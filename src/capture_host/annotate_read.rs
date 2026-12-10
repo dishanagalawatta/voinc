@@ -1,6 +1,6 @@
-//! `hex annotate inspect|zoom|frames`: reading a capture bundle for a coding
-//! agent, in the CLI process rather than the running Hex. These only read
-//! files and decode the bundle's video, so they work with Hex closed and on
+//! `voinc annotate inspect|zoom|frames`: reading a capture bundle for a coding
+//! agent, in the CLI process rather than the running Voinc. These only read
+//! files and decode the bundle's video, so they work with Voinc closed and on
 //! every OS; Labs › Agent tools for captures gates them.
 
 use scrawl_capture::model::parse_clock_ms;
@@ -11,7 +11,7 @@ use crate::control::ControlError;
 
 use super::library;
 
-/// `hex annotate inspect`: the agent summary, the marks, or the manifest.
+/// `voinc annotate inspect`: the agent summary, the marks, or the manifest.
 pub(crate) fn inspect(capture: &str, marks: bool, json: bool) -> Result<String, ControlError> {
     let dir = library::resolve(capture)?;
     let bundle = library::load(&dir).ok_or_else(|| library::unreadable(&dir))?;
@@ -57,7 +57,7 @@ pub(crate) fn inspect(capture: &str, marks: bool, json: bool) -> Result<String, 
     Ok(out)
 }
 
-/// Where `hex annotate zoom` looks: `--at` a time or phrase, or `--mark` a
+/// Where `voinc annotate zoom` looks: `--at` a time or phrase, or `--mark` a
 /// mark, with `--frame` naming the keyframe whose number it counts.
 #[derive(Clone, Copy)]
 pub(crate) struct Moment<'a> {
@@ -66,7 +66,7 @@ pub(crate) struct Moment<'a> {
     pub keyframe: Option<usize>,
 }
 
-/// `hex annotate zoom`: a dense sheet of frames around a moment or a mark,
+/// `voinc annotate zoom`: a dense sheet of frames around a moment or a mark,
 /// with the bundle's ink drawn in.
 pub(crate) fn zoom(
     capture: &str,
@@ -115,7 +115,7 @@ enum MarkOut {
     Json(serde_json::Value),
 }
 
-/// What `hex annotate zoom --json` prints: the same as [`zoom_text`], with
+/// What `voinc annotate zoom --json` prints: the same as [`zoom_text`], with
 /// the mark as `inspect --marks --json` gives it (`null` for `--at`) and
 /// `said` empty when nothing was said.
 fn zoom_json(mark: Option<serde_json::Value>, sheet: &zoom::ZoomSheet) -> serde_json::Value {
@@ -134,7 +134,7 @@ fn zoom_json(mark: Option<serde_json::Value>, sheet: &zoom::ZoomSheet) -> serde_
     })
 }
 
-/// What `hex annotate zoom` prints: the mark it zoomed into, the sheet's
+/// What `voinc annotate zoom` prints: the mark it zoomed into, the sheet's
 /// path, each cell's time, and what was said over the window.
 fn zoom_text(mark: Option<&str>, sheet: &zoom::ZoomSheet) -> String {
     let mut out = String::new();
@@ -163,11 +163,11 @@ fn zoom_text(mark: Option<&str>, sheet: &zoom::ZoomSheet) -> String {
     out
 }
 
-/// The most PNGs one `hex annotate frames` writes: a dense look at a range,
+/// The most PNGs one `voinc annotate frames` writes: a dense look at a range,
 /// not a frame-by-frame dump of the whole recording.
 const MAX_FRAMES: u64 = 240;
 
-/// `hex annotate frames`: one PNG per frame across a time range.
+/// `voinc annotate frames`: one PNG per frame across a time range.
 pub(crate) fn frames(
     capture: &str,
     from: &str,
@@ -205,7 +205,7 @@ pub(crate) fn frames(
     Ok(out)
 }
 
-/// What `hex annotate frames --json` prints: the range after clamping, the
+/// What `voinc annotate frames --json` prints: the range after clamping, the
 /// rate, and every PNG's path.
 fn frames_json(
     from_ms: u64,
@@ -305,7 +305,7 @@ mod tests {
 
     fn temp_root(name: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "hex-annotate-read-{name}-{}",
+            "voinc-annotate-read-{name}-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -343,7 +343,7 @@ mod tests {
             r#"{"version":1,"id":"b","createdAtMs":1,"durationMs":1000,
             "target":{"mode":"display","displayId":0,
               "frame":{"x":0,"y":0,"width":1,"height":1,"scale":1}},
-            "transcript":{"source":"hex","text":"","segments":[],"words":[]},
+            "transcript":{"source":"voinc","text":"","segments":[],"words":[]},
             "strokes":[],"marks":[],"events":[],"keyframes":[],
             "contactSheet":"c.png","note":"hello"}"#,
         )

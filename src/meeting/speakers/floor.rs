@@ -1,9 +1,9 @@
 //! Who held the floor, and when, as far as the evidence shows.
 //!
 //! A call app marks one person as speaking at a time. The reader looks
-//! about twice a second, so what Hex has is a row of looks, and this module
+//! about twice a second, so what Voinc has is a row of looks, and this module
 //! turns them into stretches of time: someone held the floor, nobody did,
-//! it was passing from one to another, or Hex could not tell.
+//! it was passing from one to another, or Voinc could not tell.
 //!
 //! A look vouches for the time up to the next look only when that look came
 //! soon enough. Everything else is unknown, and unknown is the worst a
@@ -93,7 +93,7 @@ impl Roster {
     }
 }
 
-/// Why Hex cannot tell who held the floor.
+/// Why Voinc cannot tell who held the floor.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Blind {
     /// No look covers the time.

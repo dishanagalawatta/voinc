@@ -8,7 +8,7 @@
 //! clipboard." matches, while "my clipboards" and "my-clipboard" don't. The
 //! phrase is replaced after the Output pane's processing, so corrections,
 //! rewrites, and transformations never change what was copied. The
-//! clipboard is read once, only when the phrase is there, before Hex's own
+//! clipboard is read once, only when the phrase is there, before Voinc's own
 //! paste puts the dictation on it.
 
 use super::voice_prompt::words;

@@ -1,4 +1,4 @@
-//! What a call app shows, as Hex takes it.
+//! What a call app shows, as Voinc takes it.
 //!
 //! Every call app draws its call differently, and each gets an adapter: one
 //! pure function from a snapshot of the app's windows to an
@@ -16,8 +16,8 @@
 //! back out of it. The [`reader`](super::reader) gives each one a key of
 //! the meeting's own (`p1`, `p2`) and forgets it when the recording ends.
 //!
-//! macOS and Windows only: the snapshot is read by Hex's Accessibility
-//! client on macOS and its UI Automation reader on Windows, and Linux Hex
+//! macOS and Windows only: the snapshot is read by Voinc's Accessibility
+//! client on macOS and its UI Automation reader on Windows, and Linux Voinc
 //! has none (AT-SPI) yet.
 
 use std::fmt;
@@ -52,10 +52,10 @@ impl fmt::Debug for AppParticipantId {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ObservedParticipant {
     pub id: AppParticipantId,
-    /// What the app calls them, cleaned. Nobody when it shows nothing Hex
+    /// What the app calls them, cleaned. Nobody when it shows nothing Voinc
     /// can use as a name.
     pub name: Option<SpeakerName>,
-    /// The person using Hex.
+    /// The person using Voinc.
     pub is_local: bool,
 }
 

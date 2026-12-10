@@ -1,6 +1,6 @@
 //! Labs › Dictate from menu bar: Start Dictation, or Stop Dictation while one
 //! records. Choosing it drives the listener's own toggle, as the dictation
-//! shortcut and `hex dictation toggle` do, so the dictation goes into the app
+//! shortcut and `voinc dictation toggle` do, so the dictation goes into the app
 //! in front with the same sounds and indicator.
 
 use objc2_foundation::NSString;
@@ -39,8 +39,8 @@ pub(super) fn refresh() {
     });
 }
 
-/// Dimmed while the listener can't take a dictation (Hex waits for setup,
-/// or the listener stopped), as `hex dictation` refuses then.
+/// Dimmed while the listener can't take a dictation (Voinc waits for setup,
+/// or the listener stopped), as `voinc dictation` refuses then.
 pub(super) fn enabled() -> bool {
     crate::macos_rune::runtime()
         .and_then(|runtime| runtime.published())

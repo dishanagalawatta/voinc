@@ -33,7 +33,7 @@ pub fn note_dictation_finished() {
     DICTATING.store(false, Ordering::Release);
 }
 
-/// Whether Hex is capturing a dictation right now.
+/// Whether Voinc is capturing a dictation right now.
 pub fn is_dictating() -> bool {
     DICTATING.load(Ordering::Acquire)
 }
@@ -129,11 +129,11 @@ pub struct DesiredState {
     pub release_while_idle: bool,
     /// A dictation or meeting is capturing now: every release waits.
     pub recording: bool,
-    /// Hex's current Bluetooth microphone, when it is one Hex can upgrade.
+    /// Voinc's current Bluetooth microphone, when it is one Voinc can upgrade.
     pub target: Option<HeadsetTarget>,
 }
 
-/// One headset Hex holds in Stereo HFP.
+/// One headset Voinc holds in Stereo HFP.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EngagedHeadset {
     pub output_id: u32,
@@ -186,7 +186,7 @@ enum ReleaseMode {
     Fast,
 }
 
-/// Hex's Stereo HFP decision layer.
+/// Voinc's Stereo HFP decision layer.
 #[derive(Debug)]
 pub struct StereoController<H: BluetoothHal> {
     engaged: Option<EngagedHeadset>,

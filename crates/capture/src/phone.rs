@@ -20,7 +20,7 @@ use crate::model::{
     Stroke, TargetFrame, TargetInfo,
 };
 
-/// Standalone Scrawl's HTTP ingest port, checked by Hex so two processes never race `.deliver.json` retries.
+/// Standalone Scrawl's HTTP ingest port, checked by Voinc so two processes never race `.deliver.json` retries.
 pub const DEFAULT_INGEST_PORT: u16 = 47_777;
 
 /// Keyframes are decoded from the native video and fit to this long edge (736×1600 for a

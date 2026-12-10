@@ -676,7 +676,7 @@ struct Recording {
     recorded_through: Option<CaptureInstant>,
     /// How much of the recording precedes the press.
     pre_press: Duration,
-    /// Clip samples through which Hex's output suppression has actually
+    /// Clip samples through which Voinc's output suppression has actually
     /// reached the microphone, as the environment reported it. Zero when
     /// nothing was suppressed or the report has not arrived.
     output_suppression_through: usize,
@@ -723,7 +723,7 @@ struct Recording {
     /// or when it passes the hold threshold) until it is dropped.
     #[cfg(target_os = "macos")]
     apple_warmth: Option<crate::dictation::apple_cleanup::warmth::Warmth>,
-    /// Filters Hex Microphone from the hold threshold until the recording
+    /// Filters Voinc Microphone from the hold threshold until the recording
     /// ends (macOS follows its recording environment instead).
     #[cfg(target_os = "linux")]
     voice_filter: Option<crate::audio::hex_microphone::Dictation>,
@@ -907,7 +907,7 @@ impl Recording {
         Some(self.head_ignored())
     }
 
-    /// Clip samples of Hex's own audio at the capture's head, which a stream
+    /// Clip samples of Voinc's own audio at the capture's head, which a stream
     /// that hears it has not lost any speech over.
     fn head_ignored(&self) -> usize {
         opening_head::ignored_head(self.pre_press, self.output_suppression_through)

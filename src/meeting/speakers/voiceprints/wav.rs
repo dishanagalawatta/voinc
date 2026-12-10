@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn reads_unfinished_riff_float_wav_with_zero_data_size() {
-        let dir = std::env::temp_dir().join(format!("hex-wav-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-wav-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("system.wav");
@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn caps_multi_minute_span_reads_to_centered_twelve_second_window() {
-        let dir = std::env::temp_dir().join(format!("hex-wav-cap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-wav-cap-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("system.wav");

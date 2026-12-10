@@ -72,7 +72,7 @@ mod tests {
     fn a_chosen_captures_folder_is_saved_and_a_failed_chooser_says_why() {
         let mut ui = Ui::with(AppSettings::default(), Service::Fixture(Vec::new()));
         ui.platform.scrawl = Some(ScrawlView::default());
-        let picked = std::env::temp_dir().join("hex-annotations");
+        let picked = std::env::temp_dir().join("voinc-annotations");
 
         assert!(apply(&mut ui, Ok(Some(picked.clone()))));
         assert_eq!(ui.settings.capture.folder, Some(picked.clone()));

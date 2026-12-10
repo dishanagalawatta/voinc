@@ -1,4 +1,4 @@
-//! Stop when the call ends for a recording Hex did not start on its own
+//! Stop when the call ends for a recording Voinc did not start on its own
 //! (Labs › Stop every call recording when the call ends): whether one stops,
 //! and the one call app a recording started by hand watches.
 
@@ -11,9 +11,9 @@ use crate::microphone_activity::{ActiveMicrophoneApplication, active_microphone_
 /// How a recording came to be, for whether its call ending stops it.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum CallEndStop {
-    /// Hex started it on its own (Always record).
+    /// Voinc started it on its own (Always record).
     Automatic,
-    /// Hex started it on request: an offer's Record, a calendar reminder, or
+    /// Voinc started it on request: an offer's Record, a calendar reminder, or
     /// by hand while one call app held the microphone.
     OnRequest,
     /// By hand, with no call app to watch.
@@ -33,7 +33,7 @@ impl CallEndStop {
 }
 
 /// Whether a recording stops on its own once its call ends. Meetings ›
-/// Settings' Stop when the call ends governs one Hex started (Always
+/// Settings' Stop when the call ends governs one Voinc started (Always
 /// record), and the lab governs every other recording that watches a call
 /// app. One with nothing to watch never stops itself.
 pub(super) const fn stops_when_call_ends(
@@ -58,7 +58,7 @@ pub(super) struct CallWatch {
 impl CallWatch {
     /// Whether this pass reads the watched app's absence as the call ending,
     /// recording that a successful microphone read found the app on the
-    /// input (`on_microphone`). A recording Hex started on request knows its
+    /// input (`on_microphone`). A recording Voinc started on request knows its
     /// app before that app joins — a calendar reminder records before the
     /// call is answered, and its app can be slow to launch — so its absence
     /// counts only once the app has been on the microphone. Playback and a
@@ -133,7 +133,7 @@ pub(super) fn watched_pass(
 
 /// The call app a recording started by hand watches: the one native call app
 /// holding the microphone, or nothing when none is or when more than one is
-/// and they can't be told apart. Browsers are left out, since Hex reads a
+/// and they can't be told apart. Browsers are left out, since Voinc reads a
 /// page only for a call its own detection named.
 pub(super) fn manual_call_app() -> Option<(String, String)> {
     manual_call_app_with(crate::labs::stop_any_call_recording(), || {
@@ -222,7 +222,7 @@ mod tests {
     fn a_calendar_recording_counts_no_absence_until_its_app_joins() {
         let zoom = vec![microphone("us.zoom.xos", "zoom.us")];
         let mut watch = CallWatch::default();
-        // 33 s of a recording Hex started on request before its app joined
+        // 33 s of a recording Voinc started on request before its app joined
         // (a calendar reminder's Zoom call, not answered yet): every read
         // finds it off the microphone, and none counts, so nothing arms.
         for _ in 0..66 {
@@ -412,7 +412,7 @@ mod tests {
             ]),
             Some(("com.tinyspeck.slackmacgap".into(), "Slack huddle".into()))
         );
-        // Two calls Hex can't tell apart: neither is watched.
+        // Two calls Voinc can't tell apart: neither is watched.
         assert_eq!(
             only_call_app(&[
                 microphone("us.zoom.xos", "zoom.us"),
@@ -420,7 +420,7 @@ mod tests {
             ]),
             None
         );
-        // A browser keeps its own page watch, and an app Hex doesn't know is
+        // A browser keeps its own page watch, and an app Voinc doesn't know is
         // not a call.
         assert_eq!(
             only_call_app(&[microphone("com.google.Chrome", "Google Chrome")]),

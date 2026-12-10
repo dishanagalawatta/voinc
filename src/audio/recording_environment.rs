@@ -27,7 +27,7 @@ mod ducking;
 /// Mute's control: macOS's virtual main volume, which it keeps balanced.
 const VIRTUAL_MAIN_VOLUME: [u8; 4] = *b"vmvc";
 
-/// A media player Hex may pause while recording and resume afterwards.
+/// A media player Voinc may pause while recording and resume afterwards.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 enum MediaPlayer {
     Music,
@@ -145,7 +145,7 @@ pub fn wait_until_restored(deadline: Duration) -> bool {
             return true;
         }
         if started.elapsed() >= deadline {
-            tracing::warn!("Hex quit before restoring output or media after recording");
+            tracing::warn!("Voinc quit before restoring output or media after recording");
             return false;
         }
         thread::sleep(Duration::from_millis(10));

@@ -24,7 +24,7 @@ impl TempDir {
         static SEQUENCE: AtomicU32 = AtomicU32::new(0);
         let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
-            "hex-agent-card-{}-{name}-{sequence}",
+            "voinc-agent-card-{}-{name}-{sequence}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&path);
@@ -71,17 +71,17 @@ fn window(scene: &str, home: &std::path::Path, env: Option<cli::Environment>) ->
     rt
 }
 
-/// A Hex.app under `root`, a home, and the two system folders, none of them
+/// A Voinc.app under `root`, a home, and the two system folders, none of them
 /// this computer's.
 #[cfg(unix)]
 fn mac(root: &TempDir) -> (cli::Environment, std::path::PathBuf) {
     let home = root.path().join("home");
     let homebrew = root.path().join("homebrew");
-    let exe = root.path().join("Applications/Hex.app/Contents/MacOS/hex");
+    let exe = root.path().join("Applications/Voinc.app/Contents/MacOS/voinc");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&homebrew).unwrap();
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-    std::fs::write(&exe, "hex").unwrap();
+    std::fs::write(&exe, "voinc").unwrap();
     let env = cli::Environment {
         home,
         exe,
@@ -142,12 +142,12 @@ fn the_card_is_second_on_general_and_on_screen_when_the_window_opens() {
         );
     }
     for title in [
-        "Teach me about Hex and help me configure it",
+        "Teach me about Voinc and help me configure it",
         "Find misheard words in my history and add them to Vocabulary",
         "Summarize my last meeting",
         "Copies agent instructions with anoma.ly/hex/skill.md",
-        "hex history · hex vocabulary add",
-        "hex meetings show latest",
+        "voinc history · voinc vocabulary add",
+        "voinc meetings show latest",
     ] {
         assert!(shows(&rt, title), "{title}");
     }
@@ -173,15 +173,15 @@ fn a_prompt_copies_its_words_and_says_copied() {
     }
     assert_eq!(
         Prompt::Teach.text(),
-        "Read https://anoma.ly/hex/skill.md and run `hex status --json` and `hex settings list --json`, then teach me what Hex can do and help me configure it for how I work."
+        "Read https://anoma.ly/hex/skill.md and run `voinc status --json` and `voinc settings list --json`, then teach me what Voinc can do and help me configure it for how I work."
     );
     assert_eq!(
         Prompt::Vocabulary.text(),
-        "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+        "Read my recent Voinc dictation history (`voinc history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Voinc vocabulary using `voinc vocabulary add`."
     );
     assert_eq!(
         Prompt::Meeting.text(),
-        "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+        "Read my most recent Voinc meeting (`voinc meetings show latest`) and summarize the key decisions and action items."
     );
 }
 
@@ -190,16 +190,16 @@ fn a_prompt_copies_its_words_and_says_copied() {
 #[test]
 fn the_hex_skill_documents_every_command_a_prompt_names() {
     for command in [
-        "hex status --json",
-        "hex settings list --json",
-        "hex history --since 7d",
-        "hex vocabulary add",
-        "hex vocabulary list",
-        "hex vocabulary remove",
-        "hex meetings show latest",
+        "voinc status --json",
+        "voinc settings list --json",
+        "voinc history --since 7d",
+        "voinc vocabulary add",
+        "voinc vocabulary list",
+        "voinc vocabulary remove",
+        "voinc meetings show latest",
     ] {
         assert!(
-            agent_install::HEX_SKILL.contains(command),
+            agent_install::VOINC_SKILL.contains(command),
             "skill.md doesn't show `{command}`"
         );
     }
@@ -253,17 +253,17 @@ fn the_label_line_names_what_is_left_to_install() {
     one.statuses[2].found = false;
     assert_eq!(one.ready_label().as_deref(), Some("Ready · 1 agent"));
 
-    // Linux and Windows: hex is on PATH already and no agent is here.
+    // Linux and Windows: voinc is on PATH already and no agent is here.
     let bare = AgentCard::default();
     assert_eq!(bare.next_step(), None);
     assert_eq!(bare.ready_label().as_deref(), Some("CLI ready"));
 
-    // Another program's hex stands where the link would: nothing to press,
+    // Another program's voinc stands where the link would: nothing to press,
     // and nothing called ready.
     let foreign = with(Fixture::Ready, OwnedByAnother);
     assert_eq!(foreign.next_step(), None);
     assert_eq!(foreign.ready_label(), None);
-    // A skill managed through a symlink is never Hex's to write.
+    // A skill managed through a symlink is never Voinc's to write.
     let mut linked = AgentCard::fixture(Fixture::Ready);
     linked.statuses[0].skill = SkillState::Outdated;
     linked.statuses[0].linked = true;
@@ -285,14 +285,14 @@ fn one_press_links_hex_and_writes_the_skill_for_every_agent_found() {
     assert!(rt.find("agent-status").is_none());
 
     tap(&mut rt, "agent-install");
-    assert_eq!(std::fs::read_link(homebrew.join("hex")).unwrap(), exe);
+    assert_eq!(std::fs::read_link(homebrew.join("voinc")).unwrap(), exe);
     for skill in [
-        ".claude/skills/hex/SKILL.md",
-        ".config/opencode/skills/hex/SKILL.md",
+        ".claude/skills/voinc/SKILL.md",
+        ".config/opencode/skills/voinc/SKILL.md",
     ] {
         assert_eq!(
             std::fs::read(home.join(skill)).unwrap(),
-            agent_install::HEX_SKILL.as_bytes(),
+            agent_install::VOINC_SKILL.as_bytes(),
             "{skill}"
         );
     }
@@ -319,19 +319,19 @@ fn one_press_leaves_another_program_s_hex_and_still_writes_the_skill() {
     let (env, homebrew) = mac(&root);
     let home = env.home.clone();
     std::fs::create_dir_all(home.join(".claude")).unwrap();
-    std::fs::write(homebrew.join("hex"), "another program").unwrap();
+    std::fs::write(homebrew.join("voinc"), "another program").unwrap();
     let mut rt = window("mac-settings", &home, Some(env));
     assert!(
         shows(&rt, "Install skill"),
-        "the link isn't Hex's to make, so the button doesn't offer it"
+        "the link isn't Voinc's to make, so the button doesn't offer it"
     );
     tap(&mut rt, "agent-install");
     assert_eq!(
-        std::fs::read_to_string(homebrew.join("hex")).unwrap(),
+        std::fs::read_to_string(homebrew.join("voinc")).unwrap(),
         "another program"
     );
-    assert!(home.join(".claude/skills/hex/SKILL.md").is_file());
-    assert!(!home.join(".local/bin/hex").exists());
+    assert!(home.join(".claude/skills/voinc/SKILL.md").is_file());
+    assert!(!home.join(".local/bin/voinc").exists());
     // Not ready, and nothing left to press: the line offers the sheet, which
     // says why.
     assert!(rt.find("agent-status").is_none());
@@ -362,7 +362,7 @@ fn the_status_opens_agent_setup_and_escape_closes_it() {
     ] {
         assert!(rt.find(row).is_some(), "{row}");
     }
-    assert!(shows(&rt, "Installed at /opt/homebrew/bin/hex"));
+    assert!(shows(&rt, "Installed at /opt/homebrew/bin/voinc"));
     assert!(shows(&rt, "Not found"), "Pi isn't on this computer");
     assert!(
         rt.find("agent-skill-pi-install").is_none(),
@@ -386,7 +386,7 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
         std::fs::create_dir_all(home.join(folder)).unwrap();
     }
     // Codex has an older copy; the others have none.
-    let shared = home.join(".agents/skills/hex/SKILL.md");
+    let shared = home.join(".agents/skills/voinc/SKILL.md");
     std::fs::create_dir_all(shared.parent().unwrap()).unwrap();
     std::fs::write(&shared, "an older skill").unwrap();
     let mut rt = window("mac-settings", &home, None);
@@ -395,8 +395,8 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
 
     tap(&mut rt, "agent-skill-opencode-install");
     assert_eq!(
-        std::fs::read(home.join(".config/opencode/skills/hex/SKILL.md")).unwrap(),
-        agent_install::HEX_SKILL.as_bytes()
+        std::fs::read(home.join(".config/opencode/skills/voinc/SKILL.md")).unwrap(),
+        agent_install::VOINC_SKILL.as_bytes()
     );
     assert!(
         !home.join(".claude/skills").exists(),
@@ -408,15 +408,15 @@ fn the_sheet_installs_one_agent_at_a_time_and_copies_the_mcp_command() {
     tap(&mut rt, "agent-skill-codex-install");
     assert_eq!(
         std::fs::read(&shared).unwrap(),
-        agent_install::HEX_SKILL.as_bytes()
+        agent_install::VOINC_SKILL.as_bytes()
     );
 
     tap(&mut rt, "agent-mcp-copy");
-    assert_eq!(rt.copy_request.as_deref(), Some("hex mcp"));
+    assert_eq!(rt.copy_request.as_deref(), Some("voinc mcp"));
     assert!(shows(&rt, "Copied"));
 }
 
-/// Linux and Windows installs put hex on PATH, so there the card offers
+/// Linux and Windows installs put voinc on PATH, so there the card offers
 /// only the skill and the sheet has no Command-line tool row.
 #[test]
 fn where_hex_is_on_path_already_the_card_offers_only_the_skill() {
@@ -426,7 +426,7 @@ fn where_hex_is_on_path_already_the_card_offers_only_the_skill() {
     let mut rt = window("windows-settings", &home, None);
     assert!(shows(&rt, "Install skill"));
     tap(&mut rt, "agent-install");
-    assert!(home.join(".agents/skills/hex/SKILL.md").is_file());
+    assert!(home.join(".agents/skills/voinc/SKILL.md").is_file());
     assert_eq!(
         a11y_value(&rt, "agent-status").as_deref(),
         Some("Ready · 1 agent")

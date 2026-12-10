@@ -1,10 +1,10 @@
 //! The first-run onboarding flow (`t405`), featuring:
 //!
 //! - Flat, crisp Rune 2D UI (no embossed cards or shader starbursts).
-//! - Hex's real `Dot scope` phosphor dot-matrix HUD (`rune_hud.wgsl`) on
-//!   `"Setting up Hex"`, `"With Hex"`, and `"Your turn"`.
+//! - Voinc's real `Dot scope` phosphor dot-matrix HUD (`rune_hud.wgsl`) on
+//!   `"Setting up Voinc"`, `"With Voinc"`, and `"Your turn"`.
 //! - Live interactive `"Your turn"` in desktop windows: pauses with a focused
-//!   [`rune_kit::TextArea`] so holding `⌥` and speaking into the running Hex
+//!   [`rune_kit::TextArea`] so holding `⌥` and speaking into the running Voinc
 //!   listener pastes real dictated words right into the card.
 //! - Calm permission grants and the escaping Accessibility panel (`permissions`).
 //! - Auditionable typing key-sound candidates and `#292` `feedback` tones (`sfx`).
@@ -156,8 +156,8 @@ fn corner_skip(p: Paint, s: &Onboard) -> Option<El> {
     })
 }
 
-/// Hex's shortcut didn't start after setup and Hex won't relaunch itself
-/// again: one line at the top with Reopen Hex. The practice shows it in
+/// Voinc's shortcut didn't start after setup and Voinc won't relaunch itself
+/// again: one line at the top with Reopen Voinc. The practice shows it in
 /// place of its invitation to press the shortcut instead.
 fn reopen(p: Paint, s: &Onboard) -> Option<El> {
     let practice = matches!(s.step(), Step::Try | Step::TryHearing | Step::TryHeard);
@@ -203,7 +203,7 @@ fn back(p: Paint, s: &Onboard) -> Option<El> {
     })
 }
 
-/// The model step: the models found on this computer, Hex's recommended
+/// The model step: the models found on this computer, Voinc's recommended
 /// one first and selected. A pick starts at once; Continue moves on once it
 /// is under way.
 fn models_page(p: Paint, s: &Onboard, live: &Live) -> El {
@@ -225,7 +225,7 @@ fn models_page(p: Paint, s: &Onboard, live: &Live) -> El {
             s,
             "models-head",
             tr("Choose a speech model"),
-            lead(p, tr("Hex found speech models already on this computer.")),
+            lead(p, tr("Voinc found speech models already on this computer.")),
         ))
         .child(s.motion.staggered(list, 1.0, 8.0))
         .child(action(continue_model_button(p)))
@@ -334,11 +334,11 @@ fn ready_page(p: Paint, s: &Onboard) -> El {
                             .key("try-again"),
                     )
                     .child(
-                        Button::new(tr("Start using Hex"))
+                        Button::new(tr("Start using Voinc"))
                             .variant(ButtonVariant::Contrast)
                             .on_press(live::finish)
                             .build_push(p.k)
-                            .key("start-using-hex")
+                            .key("start-using-voinc")
                             .default_button(),
                     ),
             );
@@ -454,7 +454,7 @@ fn download_page(p: Paint, s: &Onboard, waiting: bool) -> El {
             s,
             "waiting-head",
             tr("Almost ready"),
-            lead(p, tr("Finishing the speech model so Hex can hear you.")),
+            lead(p, tr("Finishing the speech model so Voinc can hear you.")),
         )
     } else {
         let subtitle = row()
@@ -481,7 +481,7 @@ fn download_page(p: Paint, s: &Onboard, waiting: bool) -> El {
                     .font(LEAD)
                     .color(p.muted()),
             );
-        heading(p, s, "download-head", tr("Setting up Hex"), subtitle)
+        heading(p, s, "download-head", tr("Setting up Voinc"), subtitle)
     };
 
     let pct = (d.fraction() * 100.0).round() as u32;
@@ -598,7 +598,7 @@ fn sketch_page(p: Paint, s: &Onboard) -> El {
             p,
             s,
             "without",
-            tr("Without Hex"),
+            tr("Without Voinc"),
             lead(p, super::sketches::lead(s).unwrap_or_default()),
         ))
         .children(super::sketches::card(p, s))
@@ -724,7 +724,7 @@ fn try_page(p: Paint, s: &Onboard) -> El {
             p,
             s,
             "try-heard",
-            tr("That's Hex"),
+            tr("That's Voinc"),
             lead(p, tr("It types wherever your cursor is, in any app.")),
         ),
         _ if warming => heading(p, s, "try", tr("Your turn"), lead(p, live::warming_copy())),
@@ -829,7 +829,7 @@ fn shortcut_capsule(p: Paint, caps: &[String], down: bool, cycles: bool) -> El {
 }
 
 /// Live interactive `"Your turn"` stage: real `Dot scope` HUD above a focused
-/// [`TextArea`] that receives real dictated pastes from the running Hex app (or
+/// [`TextArea`] that receives real dictated pastes from the running Voinc app (or
 /// direct typing).
 fn interactive_try_stage(p: Paint, s: &Onboard) -> El {
     let hud_el = if let Some(frame) = s.hud.frame() {

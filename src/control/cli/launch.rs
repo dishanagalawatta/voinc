@@ -1,5 +1,5 @@
-//! `hex start` and `hex restart`'s relaunch on every OS: the only commands
-//! that open Hex. Everything else in the CLI talks to a Hex already running.
+//! `voinc start` and `voinc restart`'s relaunch on every OS: the only commands
+//! that open Voinc. Everything else in the CLI talks to a Voinc already running.
 
 #[cfg(not(target_os = "macos"))]
 use super::running;
@@ -14,22 +14,22 @@ fn observed_start(
     use crate::local_api::Discovered;
     match found {
         Ok(Discovered::Absent) => None,
-        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started Hex")),
-        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("Hex is already running")),
+        Ok(Discovered::Live(_)) if launched => Some(ControlReply::done("Started Voinc")),
+        Ok(Discovered::Live(_)) => Some(ControlReply::unchanged("Voinc is already running")),
         Err(error) => Some(ControlReply::error("failed", error.to_string())),
     }
 }
 
-/// How long `hex start` keeps watching for a Hex to answer after a launch
+/// How long `voinc start` keeps watching for a Voinc to answer after a launch
 /// that can't become one has exited.
 #[cfg(not(target_os = "macos"))]
 const START_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// What `hex start` says when Hex runs but hasn't answered yet.
+/// What `voinc start` says when Voinc runs but hasn't answered yet.
 #[cfg(not(target_os = "macos"))]
-const STILL_STARTING: &str = "Started Hex; it isn't answering yet (it may be loading its model)";
+const STILL_STARTING: &str = "Started Voinc; it isn't answering yet (it may be loading its model)";
 
-/// `hex start` on macOS: `open`s the Hex.app this `hex` belongs to, then
+/// `voinc start` on macOS: `open`s the Voinc.app this `voinc` belongs to, then
 /// waits until it answers.
 #[cfg(target_os = "macos")]
 pub(super) fn start(output: Output) -> u8 {
@@ -50,7 +50,7 @@ pub(super) fn start(output: Output) -> u8 {
         Ok(status) if status.success() => {}
         Ok(_) | Err(_) => {
             return print(
-                ControlReply::error("failed", "couldn't open Hex.app; is it installed?"),
+                ControlReply::error("failed", "couldn't open Voinc.app; is it installed?"),
                 output,
             );
         }
@@ -63,20 +63,20 @@ pub(super) fn start(output: Output) -> u8 {
         std::thread::sleep(Duration::from_millis(200));
     }
     print(
-        ControlReply::done("Opened Hex; it isn't answering yet (setup may be waiting)"),
+        ControlReply::done("Opened Voinc; it isn't answering yet (setup may be waiting)"),
         output,
     )
 }
 
-/// `hex start` on Linux and Windows: a detached `hex app --hidden`, which
-/// forwards to the running Hex, starts its systemd unit, or becomes Hex,
+/// `voinc start` on Linux and Windows: a detached `voinc app --hidden`, which
+/// forwards to the running Voinc, starts its systemd unit, or becomes Voinc,
 /// then waits until it answers.
 #[cfg(not(target_os = "macos"))]
 pub(super) fn start(output: Output) -> u8 {
     print(start_reply(), output)
 }
 
-/// After a restart's quit on Linux and Windows: waits for the old Hex to
+/// After a restart's quit on Linux and Windows: waits for the old Voinc to
 /// go, then starts the new one. A Linux unit restarts by itself.
 #[cfg(not(target_os = "macos"))]
 pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> ControlReply {
@@ -84,14 +84,14 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
 
     #[cfg(target_os = "linux")]
     if crate::linux::service::supervised() {
-        return ControlReply::done("Restarting Hex");
+        return ControlReply::done("Restarting Voinc");
     }
-    // The watch was taken while the old Hex still ran, before it got the
+    // The watch was taken while the old Voinc still ran, before it got the
     // quit, so it can only be about that process. The local API was the wrong
     // signal: on Windows its discovery file goes first, then the tray, and
     // the instance event last, at process exit; on Linux the service lock is
     // released before that file. A successor launched into any of it exited
-    // at once because another Hex still held what it needed.
+    // at once because another Voinc still held what it needed.
     let gone = match old {
         Some(process) => process.wait(Duration::from_secs(30)),
         None => {
@@ -105,7 +105,7 @@ pub(super) fn reopen_after_restart(old: Option<crate::local_api::ExitWatch>) -> 
     if !gone {
         return ControlReply::error(
             "failed",
-            "Hex is still finishing its work; run `hex start` once it quits",
+            "Voinc is still finishing its work; run `voinc start` once it quits",
         );
     }
     start_reply()
@@ -124,7 +124,7 @@ fn start_reply() -> ControlReply {
     }
     let executable = match std::env::current_exe() {
         Ok(executable) => executable,
-        Err(error) => return ControlReply::error("failed", format!("couldn't find hex: {error}")),
+        Err(error) => return ControlReply::error("failed", format!("couldn't find voinc: {error}")),
     };
     let mut command = std::process::Command::new(executable);
     command
@@ -134,8 +134,8 @@ fn start_reply() -> ControlReply {
         .stderr(std::process::Stdio::null());
     #[cfg(target_os = "linux")]
     std::os::unix::process::CommandExt::process_group(&mut command, 0);
-    // A Windows `hex app` from a 2.3.1 install's layout starts the managed
-    // copy and exits instead of becoming Hex, so its exit is a start in
+    // A Windows `voinc app` from a 2.3.1 install's layout starts the managed
+    // copy and exits instead of becoming Voinc, so its exit is a start in
     // progress. Asked before the spawn, because that is the launch it
     // describes.
     #[cfg(target_os = "windows")]
@@ -151,18 +151,18 @@ fn start_reply() -> ControlReply {
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
-            return ControlReply::error("failed", format!("couldn't start Hex: {error}"));
+            return ControlReply::error("failed", format!("couldn't start Voinc: {error}"));
         }
     };
     let started = Instant::now();
     let mut exited = None;
     let mut give_up_at = started + Duration::from_secs(20);
-    // A `hex app` that exits is not proof that Hex failed: on Linux it
+    // A `voinc app` that exits is not proof that Voinc failed: on Linux it
     // forwards to the systemd unit and exits once the forward is accepted,
     // and on Windows a 2.3.1 install starts the managed copy and exits. So
-    // keep watching for a Hex to answer after the exit; only a launch that
+    // keep watching for a Voinc to answer after the exit; only a launch that
     // can't become one gives up, and it gets a short grace first so the
-    // successor of a Hex still finishing its drain is seen if it does arrive.
+    // successor of a Voinc still finishing its drain is seen if it does arrive.
     loop {
         if let Some(reply) = observed_start(crate::local_api::discover(), true) {
             return reply;
@@ -183,22 +183,22 @@ fn start_reply() -> ControlReply {
         std::thread::sleep(Duration::from_millis(200));
     }
     match exited {
-        // The Hex such a launch starts may only be starting; answer as the
+        // The Voinc such a launch starts may only be starting; answer as the
         // ordinary wait does rather than calling the handoff a failure.
         Some(status) if forwards_to_hex(status, legacy_handoff) => {
             ControlReply::done(STILL_STARTING)
         }
-        // A successful launch that yielded found another Hex holding the
-        // instance; a failed one never became Hex at all.
+        // A successful launch that yielded found another Voinc holding the
+        // instance; a failed one never became Voinc at all.
         Some(status) if status.success() => ControlReply::error(
             "failed",
-            "Hex started and exited right away; another Hex is probably still shutting \
-             down, so run `hex start` again",
+            "Voinc started and exited right away; another Voinc is probably still shutting \
+             down, so run `voinc start` again",
         ),
         Some(status) => ControlReply::error(
             "failed",
             format!(
-                "Hex exited right away ({status}); see process.log, then run `hex start` again"
+                "Voinc exited right away ({status}); see process.log, then run `voinc start` again"
             ),
         ),
         None => ControlReply::done(STILL_STARTING),
@@ -206,12 +206,12 @@ fn start_reply() -> ControlReply {
 }
 
 /// Windows hands a child every inheritable handle its parent holds, not only
-/// the standard ones it was given. This `hex`'s standard handles are
-/// inheritable when a shell started `hex.exe` with a pipe, or are the
-/// inheritable copies `hex.com` gives it (`hex.com` keeps its own originals
-/// from crossing over). Left so, the resident Hex would hold the caller's
+/// the standard ones it was given. This `voinc`'s standard handles are
+/// inheritable when a shell started `voinc.exe` with a pipe, or are the
+/// inheritable copies `voinc.com` gives it (`voinc.com` keeps its own originals
+/// from crossing over). Left so, the resident Voinc would hold the caller's
 /// pipe open for as long as it runs, and a shell, `| head`, or `timeout`
-/// reading it would wait for Hex to quit. Hex gets NUL for all three, so
+/// reading it would wait for Voinc to quit. Voinc gets NUL for all three, so
 /// none of them is needed past this process.
 #[cfg(target_os = "windows")]
 fn keep_standard_handles_from_hex() {
@@ -233,9 +233,9 @@ fn keep_standard_handles_from_hex() {
     }
 }
 
-/// Spawns Hex outside the caller's job, so a terminal or `timeout` that ends
-/// its job when it closes doesn't take the resident Hex with it. A job that
-/// forbids breaking away refuses the spawn; Hex then starts inside it.
+/// Spawns Voinc outside the caller's job, so a terminal or `timeout` that ends
+/// its job when it closes doesn't take the resident Voinc with it. A job that
+/// forbids breaking away refuses the spawn; Voinc then starts inside it.
 #[cfg(target_os = "windows")]
 fn spawn_outside_job(command: &mut std::process::Command) -> std::io::Result<std::process::Child> {
     use std::os::windows::process::CommandExt;
@@ -255,7 +255,7 @@ fn spawn_outside_job(command: &mut std::process::Command) -> std::io::Result<std
     }
 }
 
-/// Whether a `hex app` that exited successfully can still become the Hex the
+/// Whether a `voinc app` that exited successfully can still become the Voinc the
 /// caller waited for: on Linux it forwards to the systemd unit (a 2.3.1
 /// install replaces that process instead, so it never returns), and on
 /// Windows a 2.3.1 install starts the managed copy in the background and
@@ -265,8 +265,8 @@ fn forwards_to_hex(status: std::process::ExitStatus, legacy_handoff: bool) -> bo
     status.success() && (cfg!(target_os = "linux") || legacy_handoff)
 }
 
-/// `open` arguments for `hex start`: the caller's `HEX_*` environment, then
-/// the Hex.app this `hex` belongs to, or the installed app by bundle id.
+/// `open` arguments for `voinc start`: the caller's `VOINC_*` environment, then
+/// the Voinc.app this `voinc` belongs to, or the installed app by bundle id.
 #[cfg(target_os = "macos")]
 fn open_arguments(
     bundle: Option<&std::path::Path>,
@@ -279,9 +279,9 @@ fn open_arguments(
         None => arguments.extend([
             "-b".into(),
             if test_build {
-                "anomaly.hex.test"
+                "io.voinc.voinc.test"
             } else {
-                "anomaly.hex"
+                "io.voinc.voinc"
             }
             .into(),
         ]),
@@ -289,7 +289,7 @@ fn open_arguments(
     arguments
 }
 
-/// The Hex.app this `hex` belongs to, when it runs from (or links into) one.
+/// The Voinc.app this `voinc` belongs to, when it runs from (or links into) one.
 #[cfg(target_os = "macos")]
 fn installed_bundle() -> Option<std::path::PathBuf> {
     let executable = std::fs::canonicalize(std::env::current_exe().ok()?).ok()?;
@@ -309,8 +309,8 @@ mod tests {
         let vars = || {
             [
                 ("HOME", "/Users/alex"),
-                ("HEX_RETAIN_DICTATION_AUDIO", "1"),
-                ("HEX_ENABLE_LLM", "1"),
+                ("VOINC_RETAIN_DICTATION_AUDIO", "1"),
+                ("VOINC_ENABLE_LLM", "1"),
             ]
             .map(|(key, value)| (key.into(), value.into()))
         };
@@ -322,22 +322,22 @@ mod tests {
         };
         let env = [
             "--env",
-            "HEX_ENABLE_LLM=1",
+            "VOINC_ENABLE_LLM=1",
             "--env",
-            "HEX_RETAIN_DICTATION_AUDIO=1",
+            "VOINC_RETAIN_DICTATION_AUDIO=1",
         ];
-        let bundle = std::path::Path::new("/Applications/Hex.app");
+        let bundle = std::path::Path::new("/Applications/Voinc.app");
         assert_eq!(
             strings(open_arguments(Some(bundle), false, vars())),
-            [&env[..], &["/Applications/Hex.app"]].concat()
+            [&env[..], &["/Applications/Voinc.app"]].concat()
         );
         assert_eq!(
             strings(open_arguments(None, false, vars())),
-            [&env[..], &["-b", "anomaly.hex"]].concat()
+            [&env[..], &["-b", "io.voinc.voinc"]].concat()
         );
         assert_eq!(
             strings(open_arguments(None, true, [])),
-            ["-b", "anomaly.hex.test"]
+            ["-b", "io.voinc.voinc.test"]
         );
     }
 }
@@ -351,8 +351,8 @@ mod discovery_tests {
     fn start_only_launches_for_absent_discovery() {
         assert!(observed_start(Ok(Discovered::Absent), false).is_none());
         for reason in [
-            "the running Hex speaks another local API version; update Hex or quit it",
-            "the running Hex's local API token is malformed; restart Hex",
+            "the running Voinc speaks another local API version; update Voinc or quit it",
+            "the running Voinc's local API token is malformed; restart Voinc",
             "couldn't read discovery file",
         ] {
             for launched in [false, true] {

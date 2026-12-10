@@ -85,7 +85,7 @@ fn hex_annotation_preserves_unknown_v1_fields_and_clean_frames_across_republish(
     let base: serde_json::Value = serde_json::from_slice(LEGACY).unwrap();
     let future_v1 = serde_json::json!({
         "formatVersion": 1,
-        "producer": "hex-future-1.x",
+        "producer": "voinc-future-1.x",
         "annotation": {
             "version": 1,
             "id": base["id"],
@@ -127,7 +127,7 @@ fn hex_annotation_preserves_unknown_v1_fields_and_clean_frames_across_republish(
 
     let raw: serde_json::Value =
         serde_json::from_slice(&fs::read(dir.join(MANIFEST)).unwrap()).unwrap();
-    assert_eq!(raw["producer"], "hex-future-1.x");
+    assert_eq!(raw["producer"], "voinc-future-1.x");
     assert_eq!(raw["annotation"]["cleanFrames"], "frames-clean");
     assert_eq!(raw["annotation"]["inkEdits"][0]["dx"], 120);
     assert_eq!(raw["annotation"]["destination"]["session"], "ses_updated");

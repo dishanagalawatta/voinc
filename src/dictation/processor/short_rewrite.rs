@@ -55,7 +55,7 @@ mod tests {
         assert_eq!(words("Sounds good."), 2);
         assert_eq!(words("Run rust-analyzer — then commit, please."), 5);
         assert_eq!(words("我们明天开会"), 6);
-        assert_eq!(words("Hex で文字起こし"), 7);
+        assert_eq!(words("Voinc で文字起こし"), 7);
     }
 
     #[test]

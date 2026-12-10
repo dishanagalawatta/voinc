@@ -8,10 +8,10 @@ use anyhow::Result;
 use crate::audio::RecordedAudio;
 use crate::model::{TranscriptData, TranscriptSegment, WordTiming};
 
-/// Keep the previous English default; Hex, not Scrawl, validates model/language support.
+/// Keep the previous English default; Voinc, not Scrawl, validates model/language support.
 pub const DEFAULT_LANGUAGE: &str = "en";
 
-/// Accept language-code syntax without maintaining another list of Hex's languages.
+/// Accept language-code syntax without maintaining another list of Voinc's languages.
 /// Blank resets to English; disallow query delimiters before constructing the API URL.
 pub fn language_code(value: &str) -> Option<String> {
     let value = value.trim();
@@ -225,14 +225,14 @@ impl Transcriber for AppleTranscriber {
 pub enum Engine {
     #[default]
     Apple,
-    Hex,
+    Voinc,
 }
 
 impl Engine {
     pub fn parse(name: &str) -> Option<Self> {
         match name.trim().to_ascii_lowercase().as_str() {
             "apple" => Some(Self::Apple),
-            "hex" => Some(Self::Hex),
+            "voinc" => Some(Self::Voinc),
             _ => None,
         }
     }
@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn engine_names_parse_and_unknown_is_not_an_engine() {
-        assert_eq!(Engine::parse("hex"), Some(Engine::Hex));
+        assert_eq!(Engine::parse("voinc"), Some(Engine::Voinc));
         assert_eq!(Engine::parse(" Apple "), Some(Engine::Apple));
         assert_eq!(Engine::parse("whisper"), None);
         assert_eq!(Engine::default(), Engine::Apple);
@@ -378,7 +378,7 @@ mod tests {
                 assert_eq!(audio.sample_rate, 16_000);
                 assert_eq!(audio.samples.len(), 160);
                 Ok(Some(TranscriptData {
-                    source: "hex".into(),
+                    source: "voinc".into(),
                     model: Some("parakeet_v3".into()),
                     text: "hello world.".into(),
                     words: vec![
@@ -408,7 +408,7 @@ mod tests {
             }],
         );
         let tr = transcribe_with(None, Some(&audio), &InMemory);
-        assert_eq!(tr.source, "hex");
+        assert_eq!(tr.source, "voinc");
         assert_eq!(tr.words[0].t0, 260);
         assert_eq!(tr.words[0].t1, 300);
         assert_eq!(tr.words[1].t0, 310);
@@ -422,7 +422,7 @@ mod tests {
     #[test]
     fn a_transcript_without_word_times_counts_the_words_it_says() {
         let untimed = TranscriptData {
-            source: "hex".into(),
+            source: "voinc".into(),
             text: " make it blue ".into(),
             ..Default::default()
         };

@@ -316,7 +316,7 @@ fn a_tile_is_told_apart_by_whatever_its_id_gives() {
         assert_eq!(roster(seen), [participant(whole, "Alice", false)]);
     }
 
-    // A tile with no id is nobody Hex can tell apart. It is left out, and
+    // A tile with no id is nobody Voinc can tell apart. It is left out, and
     // while it is marked nobody else holds the floor either.
     for blank in [None, Some(""), Some("  ")] {
         let seen = observe(&snapshot(vec![window(vec![

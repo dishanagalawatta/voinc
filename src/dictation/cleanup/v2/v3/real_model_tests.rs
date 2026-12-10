@@ -5,7 +5,7 @@ use crate::dictation::cleanup::guard::ProtectedTerms;
 use std::time::{Duration, Instant};
 
 #[test]
-#[ignore = "needs HEX_CLEANUP_MODEL_DIR pointing at the published schema-3 bundle"]
+#[ignore = "needs VOINC_CLEANUP_MODEL_DIR pointing at the published schema-3 bundle"]
 fn real_v3_bundle_loads_and_renders_on_both_backends() {
     let folder = legacy::folder().unwrap();
     let native = runtime::Runtime::load(&folder).unwrap();

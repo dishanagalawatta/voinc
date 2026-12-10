@@ -1,5 +1,5 @@
 //! A model downloaded and loaded through a local API's
-//! `POST /models/{id}/prepare`: the running Hex's or an owned embedded
+//! `POST /models/{id}/prepare`: the running Voinc's or an owned embedded
 //! service's, with the download shown on a terminal's stderr.
 
 use std::io::{BufRead as _, IsTerminal as _, Write as _};
@@ -108,7 +108,7 @@ pub(super) fn prepare(
             Some(Err(code)) => Err(failed(name, &code)),
             None => Err(ControlReply::error(
                 "failed",
-                format!("Hex stopped preparing {name} before it finished; try again"),
+                format!("Voinc stopped preparing {name} before it finished; try again"),
             )),
         },
         Ok((status, body)) => {
@@ -116,12 +116,12 @@ pub(super) fn prepare(
             Err(match code.as_str() {
                 "prepare-busy" => ControlReply::error(
                     "busy",
-                    "Hex is already preparing a model; try again once it finishes",
+                    "Voinc is already preparing a model; try again once it finishes",
                 ),
                 "unknown-model" => ControlReply::error(
                     "unknown-model",
                     format!(
-                        "Hex doesn't know `{}`; run `hex model list`",
+                        "Voinc doesn't know `{}`; run `voinc model list`",
                         selection.model.as_str()
                     ),
                 ),
@@ -130,7 +130,7 @@ pub(super) fn prepare(
                     format!("{name} doesn't support `{}`", selection.language),
                 ),
                 _ => {
-                    ControlReply::error("failed", format!("Hex refused to prepare {name} ({code})"))
+                    ControlReply::error("failed", format!("Voinc refused to prepare {name} ({code})"))
                 }
             })
         }
@@ -146,7 +146,7 @@ fn failed(name: &str, code: &str) -> ControlReply {
         "cancelled" => "stopped preparing",
         _ => "couldn't prepare",
     };
-    ControlReply::error("failed", format!("Hex {what} {name}; try again"))
+    ControlReply::error("failed", format!("Voinc {what} {name}; try again"))
 }
 
 #[cfg(test)]

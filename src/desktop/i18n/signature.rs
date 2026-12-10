@@ -8,14 +8,14 @@
 pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("Signature", ["Podpis", "签名", "署名", "Signatur", "Firma", "Підпис"]),
     (
-        "Add a line to the end of each dictation, such as \"Sent from Hex\"",
+        "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
         [
-            "Dodawaj wiersz na końcu każdego dyktowania, np. „Sent from Hex”",
-            "在每次听写末尾添加一行，例如“Sent from Hex”",
-            "各音声入力の末尾に「Sent from Hex」などの一行を追加します",
-            "Füge am Ende jedes Diktats eine Zeile wie „Sent from Hex“ hinzu",
-            "Añade una línea al final de cada dictado, como «Sent from Hex»",
-            "Додавайте рядок у кінець кожного диктування, наприклад «Sent from Hex»",
+            "Dodawaj wiersz na końcu każdego dyktowania, np. „Sent from Voinc”",
+            "在每次听写末尾添加一行，例如“Sent from Voinc”",
+            "各音声入力の末尾に「Sent from Voinc」などの一行を追加します",
+            "Füge am Ende jedes Diktats eine Zeile wie „Sent from Voinc“ hinzu",
+            "Añade una línea al final de cada dictado, como «Sent from Voinc»",
+            "Додавайте рядок у кінець кожного диктування, наприклад «Sent from Voinc»",
         ],
     ),
     ("Use one line", ["Użyj jednego wiersza", "请使用一行", "1 行にしてください", "Verwende eine Zeile", "Usa una sola línea", "Використовуйте один рядок"]),
@@ -47,8 +47,8 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
 pub(super) const FRENCH: &[(&str, &str)] = &[
     ("Signature", "Signature"),
     (
-        "Add a line to the end of each dictation, such as \"Sent from Hex\"",
-        "Ajoutez une ligne à la fin de chaque dictée, par exemple « Sent from Hex »",
+        "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
+        "Ajoutez une ligne à la fin de chaque dictée, par exemple « Sent from Voinc »",
     ),
     ("Use one line", "Utilisez une seule ligne"),
     ("Use 200 characters or fewer", "Utilisez 200 caractères ou moins"),
@@ -59,8 +59,8 @@ pub(super) const FRENCH: &[(&str, &str)] = &[
 pub(super) const PORTUGUESE: &[(&str, &str)] = &[
     ("Signature", "Assinatura"),
     (
-        "Add a line to the end of each dictation, such as \"Sent from Hex\"",
-        "Adicione uma linha ao final de cada ditado, como “Sent from Hex”",
+        "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
+        "Adicione uma linha ao final de cada ditado, como “Sent from Voinc”",
     ),
     ("Use one line", "Use uma linha só"),
     ("Use 200 characters or fewer", "Use no máximo 200 caracteres"),
@@ -71,8 +71,8 @@ pub(super) const PORTUGUESE: &[(&str, &str)] = &[
 pub(super) const RUSSIAN: &[(&str, &str)] = &[
     ("Signature", "Подпись"),
     (
-        "Add a line to the end of each dictation, such as \"Sent from Hex\"",
-        "Добавляйте строку в конец каждого диктанта, например «Sent from Hex»",
+        "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
+        "Добавляйте строку в конец каждого диктанта, например «Sent from Voinc»",
     ),
     ("Use one line", "Используйте одну строку"),
     ("Use 200 characters or fewer", "Используйте не более 200 символов"),
@@ -84,8 +84,8 @@ pub(super) const RUSSIAN: &[(&str, &str)] = &[
 pub(super) const HUNGARIAN: &[(&str, &str)] = &[
     ("Signature", "Aláírás"),
     (
-        "Add a line to the end of each dictation, such as \"Sent from Hex\"",
-        "Adjon hozzá egy sort minden diktálás végéhez, például: „Sent from Hex”",
+        "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
+        "Adjon hozzá egy sort minden diktálás végéhez, például: „Sent from Voinc”",
     ),
     ("Use one line", "Használjon egy sort"),
     ("Use 200 characters or fewer", "Használjon legfeljebb 200 karaktert"),
@@ -95,7 +95,7 @@ pub(super) const HUNGARIAN: &[(&str, &str)] = &[
 #[rustfmt::skip]
 pub(super) const TURKISH: &[(&str, &str)] = &[
     ("Signature", "İmza"),
-    ("Add a line to the end of each dictation, such as \"Sent from Hex\"", "Her diktenin sonuna “Sent from Hex” gibi bir satır ekleyin"),
+    ("Add a line to the end of each dictation, such as \"Sent from Voinc\"", "Her diktenin sonuna “Sent from Voinc” gibi bir satır ekleyin"),
     ("Use one line", "Tek satır kullanın"),
     ("Use 200 characters or fewer", "En fazla 200 karakter kullanın"),
     ("Put it on the same line", "Aynı satıra ekle"),

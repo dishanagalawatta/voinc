@@ -23,7 +23,7 @@ pub struct PhoneDevice {
     pub height: u32,
 }
 
-/// What Windows lets Hex use: the microphone and camera privacy switches.
+/// What Windows lets Voinc use: the microphone and camera privacy switches.
 pub fn permissions()
 -> Result<std::collections::BTreeMap<crate::permissions::Permission, crate::permissions::Status>> {
     Ok(crate::win::privacy::permissions())

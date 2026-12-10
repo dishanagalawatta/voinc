@@ -19,7 +19,7 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("1 word", ["1 słowo", "1 个词", "1 語", "1 Wort", "1 palabra", "1 слово"]),
     ("{} words", ["Słowa: {}", "{} 个词", "{} 語", "{} Wörter", "{} palabras", "Слів: {}"]),
     ("{} audio", ["Dźwięk {}", "音频 {}", "音声 {}", "{} Audio", "{} de audio", "Аудіо {}"]),
-    ("Cancelled, so never pasted. Hex kept the words.", ["Anulowano, więc nigdy nie wklejono. Hex zachował słowa.", "已取消，因此从未粘贴。Hex 保留了这些文字。", "キャンセルしたため貼り付けていません。Hex が言葉を残しました。", "Abgebrochen, daher nie eingefügt. Hex hat die Wörter behalten.", "Cancelado, así que nunca se pegó. Hex guardó las palabras.", "Скасовано, тож не вставлено. Hex зберіг слова."]),
+    ("Cancelled, so never pasted. Voinc kept the words.", ["Anulowano, więc nigdy nie wklejono. Voinc zachował słowa.", "已取消，因此从未粘贴。Voinc 保留了这些文字。", "キャンセルしたため貼り付けていません。Voinc が言葉を残しました。", "Abgebrochen, daher nie eingefügt. Voinc hat die Wörter behalten.", "Cancelado, así que nunca se pegó. Voinc guardó las palabras.", "Скасовано, тож не вставлено. Voinc зберіг слова."]),
 ];
 
 #[rustfmt::skip]
@@ -36,7 +36,7 @@ pub(super) const FRENCH: &[(&str, &str)] = &[
     ("1 word", "1 mot"),
     ("{} words", "{} mots"),
     ("{} audio", "{} d'audio"),
-    ("Cancelled, so never pasted. Hex kept the words.", "Annulé, donc jamais collé. Hex a gardé les mots."),
+    ("Cancelled, so never pasted. Voinc kept the words.", "Annulé, donc jamais collé. Voinc a gardé les mots."),
 ];
 
 #[rustfmt::skip]
@@ -53,7 +53,7 @@ pub(super) const PORTUGUESE: &[(&str, &str)] = &[
     ("1 word", "1 palavra"),
     ("{} words", "{} palavras"),
     ("{} audio", "{} de áudio"),
-    ("Cancelled, so never pasted. Hex kept the words.", "Cancelado, então nunca foi colado. O Hex guardou as palavras."),
+    ("Cancelled, so never pasted. Voinc kept the words.", "Cancelado, então nunca foi colado. O Voinc guardou as palavras."),
 ];
 
 #[rustfmt::skip]
@@ -70,7 +70,7 @@ pub(super) const RUSSIAN: &[(&str, &str)] = &[
     ("1 word", "1 слово"),
     ("{} words", "Слов: {}"),
     ("{} audio", "Аудио {}"),
-    ("Cancelled, so never pasted. Hex kept the words.", "Отменено, поэтому не вставлено. Hex сохранил слова."),
+    ("Cancelled, so never pasted. Voinc kept the words.", "Отменено, поэтому не вставлено. Voinc сохранил слова."),
 ];
 
 #[rustfmt::skip]
@@ -87,7 +87,7 @@ pub(super) const HUNGARIAN: &[(&str, &str)] = &[
     ("1 word", "1 szó"),
     ("{} words", "{} szó"),
     ("{} audio", "{} hang"),
-    ("Cancelled, so never pasted. Hex kept the words.", "Megszakítva, ezért nem lett beillesztve. A Hex megőrizte a szavakat."),
+    ("Cancelled, so never pasted. Voinc kept the words.", "Megszakítva, ezért nem lett beillesztve. A Voinc megőrizte a szavakat."),
 ];
 
 #[rustfmt::skip]
@@ -104,5 +104,5 @@ pub(super) const TURKISH: &[(&str, &str)] = &[
     ("1 word", "1 kelime"),
     ("{} words", "{} kelime"),
     ("{} audio", "{} ses"),
-    ("Cancelled, so never pasted. Hex kept the words.", "İptal edildi, bu yüzden hiç yapıştırılmadı. Hex kelimeleri sakladı."),
+    ("Cancelled, so never pasted. Voinc kept the words.", "İptal edildi, bu yüzden hiç yapıştırılmadı. Voinc kelimeleri sakladı."),
 ];

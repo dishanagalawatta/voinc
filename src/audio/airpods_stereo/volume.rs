@@ -2,7 +2,7 @@
 //! snapshot the media level (channels, balance, and mute) before the switch,
 //! restore it once the headset is in `'tsco'`, reject the stale values
 //! `bluetoothd` pushes during the bring-up window, and hand a manually chosen
-//! call level back to A2DP when Hex lets the microphone go.
+//! call level back to A2DP when Voinc lets the microphone go.
 //!
 //! A user's zero or very quiet level is real: this never discards it, and a
 //! deliberate pan is restored channel by channel instead of being centered.

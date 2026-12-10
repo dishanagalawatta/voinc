@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 # Include every research type, including future additions and Swift-mangled symbols.
-FORBIDDEN = r"HEX_RESEARCH|Research[A-Za-z0-9_]*|TypingLab|PromptDrill|KeyboardTouchPayload|hex[.]keyboard[.]research|hex-research-|[.]research(?:[.]keyboard)?|/v1/drops/|real_drop_features|prompt_drill"
+FORBIDDEN = r"VOINC_RESEARCH|Research[A-Za-z0-9_]*|TypingLab|PromptDrill|KeyboardTouchPayload|voinc[.]keyboard[.]research|voinc-research-|[.]research(?:[.]keyboard)?|/v1/drops/|real_drop_features|prompt_drill"
 # Research-only UI copy must not slip through the shared localization catalog.
 RESEARCH_COPY = r"Typing lab|Drop last 60s session|Preview & drop|Configure Crucible|Crucible connection|Approve & send to Crucible|Internal research build|candidate words are omitted|Per-touch key codes"
 
@@ -21,10 +21,10 @@ def audit_source(text, name):
         stripped = line.strip()
         if re.match(r"#if\b", stripped):
             stack.append(active)
-            active = active or bool(re.fullmatch(r"#if\s+HEX_RESEARCH\s*(?://.*)?", stripped))
+            active = active or bool(re.fullmatch(r"#if\s+VOINC_RESEARCH\s*(?://.*)?", stripped))
         elif re.match(r"#elseif\b", stripped):
             assert stack, ("Unmatched #elseif", name)
-            active = stack[-1] or bool(re.fullmatch(r"#elseif\s+HEX_RESEARCH\s*(?://.*)?", stripped))
+            active = stack[-1] or bool(re.fullmatch(r"#elseif\s+VOINC_RESEARCH\s*(?://.*)?", stripped))
         elif re.match(r"#else\b", stripped):
             assert stack, ("Unmatched #else", name)
             active = stack[-1]
@@ -51,7 +51,7 @@ def main():
     root = pathlib.Path(sys.argv[1])
     args = sys.argv[2:]
     if len(args) != 1:
-        raise SystemExit("usage: scripts/audit-ios-privacy.sh --source-only | /path/to/HEX.app")
+        raise SystemExit("usage: scripts/audit-ios-privacy.sh --source-only | /path/to/VOINC.app")
     source_only = args[0] == "--source-only"
     manifest = root / "ios/HEXMobile/PrivacyInfo.xcprivacy"
     expected = "f38609ad410e0dcbf284af041f439855d8b0cf09a200e5d5eef60f019d0c2451"
@@ -68,7 +68,7 @@ def main():
     for obj in objects.values():
         if obj.get("isa") == "PBXProject":
             for config in configurations(obj):
-                assert "HEX_RESEARCH" not in json.dumps(config.get("buildSettings", {})), "Global research flag"
+                assert "VOINC_RESEARCH" not in json.dumps(config.get("buildSettings", {})), "Global research flag"
 
     for name in ("HEXMobile", "HEXKeyboard", "HEXActivity", "HEXWidgets"):
         if name == "HEXActivity" and name not in targets:
@@ -76,7 +76,7 @@ def main():
         target = targets[name]
         for config in configurations(target):
             settings = json.dumps(config.get("buildSettings", {}))
-            assert not re.search(r"HEX_RESEARCH|HEXResearch|MobileResearch|KeyboardResearch", settings), (name, config["name"])
+            assert not re.search(r"VOINC_RESEARCH|HEXResearch|MobileResearch|KeyboardResearch", settings), (name, config["name"])
             ref = config.get("baseConfigurationReference")
             if ref:
                 path = objects[ref]["path"]
@@ -86,7 +86,7 @@ def main():
                     assert file.resolve() not in seen, "Circular xcconfig include"
                     seen = seen | {file.resolve()}
                     text = file.read_text()
-                    assert "HEX_RESEARCH" not in text, "Research flag in public xcconfig"
+                    assert "VOINC_RESEARCH" not in text, "Research flag in public xcconfig"
                     for optional, include in re.findall(r'^#include(\??)\s+"([^"\n]+)"', text, re.MULTILINE):
                         child = file.parent / include
                         if optional and not child.exists():
@@ -106,12 +106,12 @@ def main():
                 assert not re.search(r"Research|TypingLab|PromptDrill|KeyboardTouchPayload", path), (name, path)
 
     research = targets["HEXMobileResearch"]
-    assert all("HEX_RESEARCH" in json.dumps(c.get("buildSettings", {})) for c in configurations(research)), "Research Release flag missing"
+    assert all("VOINC_RESEARCH" in json.dumps(c.get("buildSettings", {})) for c in configurations(research)), "Research Release flag missing"
     assert all(c["buildSettings"].get("SWIFT_EMIT_LOC_STRINGS") == "NO" for c in configurations(research)), "Research localization extraction enabled"
-    assert all("HEX_RESEARCH" in json.dumps(c.get("buildSettings", {})) for c in configurations(targets["HEXKeyboardResearch"])), "Research keyboard log isolation missing"
+    assert all("VOINC_RESEARCH" in json.dumps(c.get("buildSettings", {})) for c in configurations(targets["HEXKeyboardResearch"])), "Research keyboard log isolation missing"
     for source in (root / "ios/HEXResearch").glob("*.swift"):
         text = source.read_text().strip()
-        assert text.startswith("#if HEX_RESEARCH") and re.search(r"#endif\b(?:\s*//[^\n]*)?$", text), ("Missing compile guard", source.name)
+        assert text.startswith("#if VOINC_RESEARCH") and re.search(r"#endif\b(?:\s*//[^\n]*)?$", text), ("Missing compile guard", source.name)
 
     # Source gate complements the target graph: reject unguarded research call sites.
     for folder in ("HEXMobile", "HEXShared", "HEXKeyboard", "HEXActivity", "HEXWidgets"):
@@ -127,12 +127,12 @@ def main():
         return
 
     app = pathlib.Path(args[0])
-    assert app.is_dir() and app.suffix == ".app", "Pass the built public HEX.app"
+    assert app.is_dir() and app.suffix == ".app", "Pass the built public VOINC.app"
     info = plistlib.loads((app / "Info.plist").read_bytes())
-    assert info["CFBundleIdentifier"] == "anomaly.hex.mobile", "Not the public app"
+    assert info["CFBundleIdentifier"] == "io.voinc.voinc.mobile", "Not the public app"
     assert plistlib.loads((app / "PrivacyInfo.xcprivacy").read_bytes()) == plistlib.loads(manifest.read_bytes()), "Bundled manifest differs"
     extensions = list((app / "PlugIns").glob("*.appex"))
-    assert any(plistlib.loads((x / "Info.plist").read_bytes())["CFBundleIdentifier"] == "anomaly.hex.mobile.keyboard" for x in extensions), "Public keyboard missing"
+    assert any(plistlib.loads((x / "Info.plist").read_bytes())["CFBundleIdentifier"] == "io.voinc.voinc.mobile.keyboard" for x in extensions), "Public keyboard missing"
     for bundle in [app] + extensions:
         plist = plistlib.loads((bundle / "Info.plist").read_bytes())
         executable = bundle / plist["CFBundleExecutable"]
@@ -144,7 +144,7 @@ def main():
             assert not re.search(r"Research[A-Za-z0-9_]*|PromptDrill|vocabulary(?:-(?:train|holdout))?\.json", path.name), "Research resource leakage"
             if path.name in ("Info.plist", "PrivacyInfo.xcprivacy") or path.suffix in (".strings", ".loctable"):
                 audit_resource(path)
-        if plist["CFBundleIdentifier"] == "anomaly.hex.mobile.keyboard":
+        if plist["CFBundleIdentifier"] == "io.voinc.voinc.mobile.keyboard":
             expected_keyboard = plistlib.loads((root / "ios/HEXKeyboard/PrivacyInfo.xcprivacy").read_bytes())
             assert plistlib.loads((bundle / "PrivacyInfo.xcprivacy").read_bytes()) == expected_keyboard, "Keyboard manifest differs"
     print("PASS: public app + extensions binary symbols/strings/plists/localizations/resources; target/configuration isolation; pinned privacy manifest")

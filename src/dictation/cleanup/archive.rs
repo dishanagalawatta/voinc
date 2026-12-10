@@ -150,7 +150,7 @@ fn entries(file: &mut File, root: &str, limits: Limits) -> Result<Vec<Entry>> {
         ensure!(flags & ENCRYPTED == 0, "the archive is encrypted");
         ensure!(
             matches!(method, STORED | DEFLATED),
-            "the archive is packed in a way Hex does not read"
+            "the archive is packed in a way Voinc does not read"
         );
         let (compressed, size) = (u64::from(u32_at(header, 20)), u64::from(u32_at(header, 24)));
         ensure!(
@@ -357,7 +357,7 @@ pub(super) mod tests {
     impl Scratch {
         pub(in crate::dictation::cleanup) fn new(name: &str) -> Self {
             let path = std::env::temp_dir().join(format!(
-                "hex-cleanup-{name}-{}-{:?}",
+                "voinc-cleanup-{name}-{}-{:?}",
                 std::process::id(),
                 std::thread::current().id()
             ));

@@ -41,7 +41,7 @@ fn timer() -> Option<&'static Arc<HoldTimer>> {
             });
             let worker = Arc::clone(&state);
             std::thread::Builder::new()
-                .name("hex-shift-hold".into())
+                .name("voinc-shift-hold".into())
                 .spawn(move || run_hold_timer(&worker))
                 .inspect_err(|error| {
                     tracing::warn!(%error, "could not spawn Shift-to-Annotate hold timer");

@@ -54,8 +54,8 @@ fn fixture_catalog() -> SessionCatalog {
         sessions: vec![
             SessionCandidate {
                 id: "ses_hex001".into(),
-                title: "Hex voice remote".into(),
-                directory: Some("/workspace/code/hex".into()),
+                title: "Voinc voice remote".into(),
+                directory: Some("/workspace/code/voinc".into()),
                 updated_ms: 1_700_000_500,
                 viewed_ms: Some(1_700_000_500),
             },
@@ -99,7 +99,7 @@ fn fixture_catalog() -> SessionCatalog {
 }
 
 /// 220 normal dictation utterances packed with command verbs, directions,
-/// session nouns, and live project names ("hex", "rune", "scrawl", "api", "site").
+/// session nouns, and live project names ("voinc", "rune", "scrawl", "api", "site").
 const ADVERSARIAL_DICTATION_TRAPS: &[&str] = &[
     // --- Scroll traps (short <= 7w and full sentences) ---
     "tell the user to scroll down",
@@ -198,7 +198,7 @@ const ADVERSARIAL_DICTATION_TRAPS: &[&str] = &[
     "go back to dev",
     "go back to line forty",
     "go back to step one",
-    "go back to hex",
+    "go back to voinc",
     "go back to rune",
     "go back two commits",
     "go back one screen",
@@ -277,31 +277,31 @@ const ADVERSARIAL_DICTATION_TRAPS: &[&str] = &[
     "go to work",
     "go to home",
     "go to school",
-    "go to hex?",
+    "go to voinc?",
     "switch to rune?",
     "go to my rune session?",
-    r#""go to hex""#,
+    r#""go to voinc""#,
     "go to my Rune session is broken",
     "go to my Rune session is broken right now",
-    "go to hex and run tests",
+    "go to voinc and run tests",
     "switch to rune and build",
-    "go to scrawl or hex",
-    "switch to hex but keep settings",
-    "go to hex after lunch",
+    "go to scrawl or voinc",
+    "switch to voinc but keep settings",
+    "go to voinc after lunch",
     "switch to rune before release",
     "go to scrawl for now",
-    "switch to hex in terminal",
+    "switch to voinc in terminal",
     "go to rune with debug logs",
-    "switch to hex without cache",
-    "go to hex because it failed",
+    "switch to voinc without cache",
+    "go to voinc because it failed",
     "switch to rune when ready",
-    "go to hex if needed",
+    "go to voinc if needed",
     "switch to rune now",
-    "go to hex later",
+    "go to voinc later",
     "switch to rune tomorrow",
-    "go to hex, then build",
+    "go to voinc, then build",
     "switch to rune. Check clippy.",
-    "go to /workspace/code/hex",
+    "go to /workspace/code/voinc",
     "switch to https://example.com",
     "go to it",
     "switch to that",
@@ -315,11 +315,11 @@ const ADVERSARIAL_DICTATION_TRAPS: &[&str] = &[
     "switch to the browser tab",
     "go to the next tab",
     "switch to the first tab",
-    "we should go to hex",
+    "we should go to voinc",
     "can you switch to rune",
     "don't switch to rune",
     "never go to scrawl",
-    "tell him to switch to hex",
+    "tell him to switch to voinc",
     "I need to switch to postgres",
     "let's switch to a bounded queue for audio frames",
     "please update the README and explain how to switch to dark mode",
@@ -349,7 +349,7 @@ fn two_hundred_plus_adversarial_traps_produce_zero_false_triggers() {
         coordinator.mru.record_switch(
             MruEntry {
                 id: "ses_hex001".into(),
-                label: "Hex voice remote".into(),
+                label: "Voinc voice remote".into(),
             },
             Some(MruEntry {
                 id: "ses_rune02".into(),
@@ -440,11 +440,11 @@ fn isolated_commands_achieve_high_recall_and_exact_echoes() {
         ("switch to previous session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedBack("Rune desktop".into())),
         ("switch to my last session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedBack("Rune desktop".into())),
         // Session switch (16)
-        ("go to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("switch to hex", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("go to my hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("switch to the hex session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
-        ("go to hex voice remote", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Hex voice remote".into() }), EchoKind::SwitchedTo("Hex voice remote".into())),
+        ("go to voinc", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Voinc voice remote".into() }), EchoKind::SwitchedTo("Voinc voice remote".into())),
+        ("switch to voinc", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Voinc voice remote".into() }), EchoKind::SwitchedTo("Voinc voice remote".into())),
+        ("go to my voinc session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Voinc voice remote".into() }), EchoKind::SwitchedTo("Voinc voice remote".into())),
+        ("switch to the voinc session", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Voinc voice remote".into() }), EchoKind::SwitchedTo("Voinc voice remote".into())),
+        ("go to voinc voice remote", RemoteAction::OpenSession(MruEntry { id: "ses_hex001".into(), label: "Voinc voice remote".into() }), EchoKind::SwitchedTo("Voinc voice remote".into())),
         ("go to rune", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
         ("switch to rune", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
         ("go to my Rune session", RemoteAction::OpenSession(MruEntry { id: "ses_rune02".into(), label: "Rune desktop".into() }), EchoKind::SwitchedTo("Rune desktop".into())),
@@ -464,7 +464,7 @@ fn isolated_commands_achieve_high_recall_and_exact_echoes() {
         coordinator.mru.record_switch(
             MruEntry {
                 id: "ses_hex001".into(),
-                label: "Hex voice remote".into(),
+                label: "Voinc voice remote".into(),
             },
             Some(MruEntry {
                 id: "ses_rune02".into(),
@@ -507,8 +507,8 @@ fn mru_go_back_seeds_prior_session_walks_history_and_caps_at_sixteen() {
     assert!(exec.opened_sessions.is_empty());
     assert_eq!(exec.echoes.last(), Some(&EchoKind::NoPreviousSession));
 
-    // Switching to "rune" seeds the most recently viewed other session ("hex")
-    // beneath it, so an immediate "go back" returns to "hex".
+    // Switching to "rune" seeds the most recently viewed other session ("voinc")
+    // beneath it, so an immediate "go back" returns to "voinc".
     assert!(dispatch_with(
         &mut coordinator,
         "go to rune",
@@ -531,7 +531,7 @@ fn mru_go_back_seeds_prior_session_walks_history_and_caps_at_sixteen() {
         exec.opened_sessions.last().map(String::as_str),
         Some("ses_hex001")
     );
-    assert_eq!(exec.echoes.last().unwrap().text(), "↶ Hex voice remote");
+    assert_eq!(exec.echoes.last().unwrap().text(), "↶ Voinc voice remote");
 
     // Cap check: pushing 24 distinct sessions retains the newest 16.
     for idx in 0..24 {
@@ -760,7 +760,7 @@ fn prepare_transcript_leaves_commands_untouched_while_lab_is_off() {
     use crate::dictation::modes::output::{OutputTarget, PreparedTranscript, prepare_transcript};
 
     assert!(!crate::labs::voice_remote(), "VoiceRemote must default off");
-    for sample in ["scroll down", "go back", "go to hex"] {
+    for sample in ["scroll down", "go back", "go to voinc"] {
         assert_eq!(
             prepare_transcript(sample.to_owned(), None, OutputTarget::Paste),
             PreparedTranscript::Ready(sample.to_owned())

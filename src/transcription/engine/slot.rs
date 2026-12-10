@@ -59,7 +59,7 @@ impl ModelSlot {
 
     /// Unloads a loaded GGUF model, freeing its memory while remembering its
     /// selection and streaming capability to reload. Apple Speech stays loaded
-    /// because it holds no model weights of Hex's.
+    /// because it holds no model weights of Voinc's.
     pub(super) fn park(&mut self) -> Option<TranscriptionSelection> {
         let Self::Loaded(model) = self else {
             return None;

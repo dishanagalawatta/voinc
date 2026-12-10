@@ -1,5 +1,5 @@
 //! Annotate's captures (annotations and replays) for the Captures pane: the
-//! Hex and legacy packages from the last 30 days, read in place.
+//! Voinc and legacy packages from the last 30 days, read in place.
 //! Nothing is copied or indexed; the
 //! bundles are the record. A scan runs on a thread of its own, at most every
 //! few seconds while the pane asks, and reads again only the bundles whose
@@ -247,7 +247,7 @@ pub fn refresh() {
         shared.scanning = true;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-captures-scan".into())
+        .name("voinc-captures-scan".into())
         .spawn(|| {
             let folders = crate::app_settings::capture_settings().annotation_roots();
             let mut cache = shared()
@@ -309,7 +309,7 @@ mod tests {
 
     fn folder(name: &str) -> PathBuf {
         let folder = std::env::temp_dir().join(format!(
-            "hex-annotations-{name}-{}",
+            "voinc-annotations-{name}-{}",
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .unwrap()
@@ -348,7 +348,7 @@ mod tests {
             &folder,
             &format!("scrawl-{}-1-1.scrawl", now - 60_000),
             now - 60_000,
-            r#","video":"recording.mp4","destination":{"session":"ses_1","title":"Hex","via":"chosen"}"#,
+            r#","video":"recording.mp4","destination":{"session":"ses_1","title":"Voinc","via":"chosen"}"#,
         );
         let newer = write(&folder, &format!("{}.scrawl", now - 1_000), now - 1_000, "");
         fs::write(newer.join("recording.mp4"), b"mp4").unwrap();
@@ -367,7 +367,7 @@ mod tests {
         let older = &listed[1];
         assert_eq!(older.words, "make it blue");
         assert_eq!(older.app.as_deref(), Some("Brave"));
-        assert_eq!(older.sent_to.as_deref(), Some("Hex"));
+        assert_eq!(older.sent_to.as_deref(), Some("Voinc"));
         assert!(older.expired && older.movie.is_none(), "its movie is gone");
         assert_eq!(
             older.picture,
@@ -377,7 +377,7 @@ mod tests {
             !listed[0].expired,
             "a bundle that never had a movie hasn't lost one"
         );
-        assert!(older.matches(&["blue".into(), "hex".into()]));
+        assert!(older.matches(&["blue".into(), "voinc".into()]));
         assert!(older.matches(&["annotation".into()]));
         assert!(!older.matches(&["red".into()]));
         assert_ne!(listed[0].id, listed[1].id);
@@ -395,20 +395,20 @@ mod tests {
         let tmp = folder("mixed");
         let roots = [tmp.join("own"), tmp.join("legacy")];
         let legacy = roots[1].join("original.scrawl");
-        let hex = roots[0].join("renamed.hexannotation");
+        let voinc = roots[0].join("renamed.hexannotation");
         fs::create_dir_all(&legacy).unwrap();
-        fs::create_dir_all(&hex).unwrap();
+        fs::create_dir_all(&voinc).unwrap();
         fs::write(
             legacy.join("scrawl.json"),
             include_bytes!("../../tests/fixtures/annotations/marked-v1.json"),
         )
         .unwrap();
         let b = read_manifest(&legacy).unwrap();
-        scrawl_capture::bundle::publish(&hex, &b).unwrap();
+        scrawl_capture::bundle::publish(&voinc, &b).unwrap();
         let listed = scan(&roots, b.created_at_ms + 1, &mut HashMap::new());
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].id, read(&legacy).unwrap().id);
-        assert_eq!(listed[0].bundle, hex);
+        assert_eq!(listed[0].bundle, voinc);
         assert_eq!(listed[0].at_ms, b.created_at_ms);
         assert!(listed[0].expired);
         assert_eq!(listed[0].words, "Move this");

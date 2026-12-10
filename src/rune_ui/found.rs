@@ -62,7 +62,7 @@ pub(super) fn scan(ui: &mut Ui) {
     let (sender, receiver) = channel();
     let wake = wake(ui.modes.waker.clone());
     let started = std::thread::Builder::new()
-        .name("hex-found-models".into())
+        .name("voinc-found-models".into())
         .spawn(move || {
             let _ = sender.send(found_models::scan());
             wake();
@@ -81,7 +81,7 @@ pub(super) fn scan_for_setup(ui: &mut Ui) {
 
 /// Whether this build can run `found`: a file naming a catalog model must
 /// name one the catalog offers here (Parakeet Ultra with its Labs switch off
-/// does not), while a file Hex hasn't tested has no catalog entry to check.
+/// does not), while a file Voinc hasn't tested has no catalog entry to check.
 fn usable(found: &Found) -> bool {
     found
         .catalog
@@ -165,7 +165,7 @@ pub(super) fn adopt(ui: &mut Ui, found: Found, onboarding: bool) {
     let (sender, receiver) = channel();
     let wake = wake(ui.modes.waker.clone());
     let started = std::thread::Builder::new()
-        .name("hex-found-adopt".into())
+        .name("voinc-found-adopt".into())
         .spawn(move || {
             let result = custom_models::adopt_in_place(
                 &found.path,
@@ -184,7 +184,7 @@ pub(super) fn adopt(ui: &mut Ui, found: Found, onboarding: bool) {
 }
 
 /// Two found files for scenes: Parakeet v3's pinned file (an exact catalog
-/// match) and a Whisper Small Q8_0 Hex hasn't tested.
+/// match) and a Whisper Small Q8_0 Voinc hasn't tested.
 pub(super) fn fixture() -> Vec<Found> {
     let hub = std::path::Path::new("/home/you/.cache/huggingface/hub");
     vec![
@@ -283,7 +283,7 @@ pub(super) fn section(ui: &Ui, p: super::controls::Paint) -> Option<rune::El> {
                                     .color(p.text()),
                             )
                             .child(
-                                Badge::new(crate::desktop::i18n::tr("Not tested by Hex"))
+                                Badge::new(crate::desktop::i18n::tr("Not tested by Voinc"))
                                     .build(p.k),
                             ),
                     )
@@ -407,7 +407,7 @@ mod tests {
     /// still does.
     #[test]
     fn a_scan_keeps_only_the_models_this_build_can_run() {
-        let models = std::env::temp_dir().join(format!("hex-found-poll-{}", std::process::id()));
+        let models = std::env::temp_dir().join(format!("voinc-found-poll-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&models);
         std::fs::create_dir_all(&models).unwrap();
         crate::transcription::models::set_test_models_dir(Some(models.clone()));

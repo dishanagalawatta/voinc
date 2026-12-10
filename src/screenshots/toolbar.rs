@@ -39,7 +39,7 @@ pub(super) fn open() -> bool {
     toolbar::forget_menu();
     // Off the tap's thread: the permission and the microphones take a moment.
     let spawned = std::thread::Builder::new()
-        .name("hex-record-toolbar".into())
+        .name("voinc-record-toolbar".into())
         .spawn(move || {
             if crate::capture_host::permission_state(CaptureNeed::ScreenRecording, true).is_some() {
                 if super::front().toolbar_permission_denied(id) {
@@ -226,7 +226,7 @@ fn start(kind: RecordKind, at: Option<[f64; 2]>) {
     }
 }
 
-/// The input devices a recording can open, less Hex Microphone.
+/// The input devices a recording can open, less Voinc Microphone.
 pub(super) fn microphones() -> Vec<String> {
     match crate::audio::input_devices() {
         Ok(devices) => devices

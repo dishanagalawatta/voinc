@@ -288,7 +288,7 @@ mod tests {
     fn store() -> (Temp, PathBuf) {
         static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "hex-last-picks-{}-{}",
+            "voinc-last-picks-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
@@ -299,9 +299,9 @@ mod tests {
     #[test]
     fn a_capture_is_keyed_by_its_site_then_its_terminal_then_its_app() {
         let (repo, expected_terminal, root) = if cfg!(windows) {
-            (r"C:\code\hex", r"terminal:C:\code\hex", r"C:\")
+            (r"C:\code\voinc", r"terminal:C:\code\voinc", r"C:\")
         } else {
-            ("/code/hex", "terminal:/code/hex", "/")
+            ("/code/voinc", "terminal:/code/voinc", "/")
         };
         assert_eq!(
             key(
@@ -328,8 +328,8 @@ mod tests {
             Some(format!("terminal:{}", root.display()))
         );
         assert_eq!(
-            key_with_dev_build(None, None, Some("anomaly.hex"), Some(&root)).as_deref(),
-            Some("app:anomaly.hex")
+            key_with_dev_build(None, None, Some("io.voinc.voinc"), Some(&root)).as_deref(),
+            Some("app:io.voinc.voinc")
         );
     }
 

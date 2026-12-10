@@ -12,7 +12,7 @@ pub(super) const SCENES: &[Scene] = &[
     // (`--snap`): waits for its first snapshot instead of drawing
     // "Connecting…" at virtual time zero.
     ("live", |ui| {
-        // Reads the saved settings and the running Hex; writes neither.
+        // Reads the saved settings and the running Voinc; writes neither.
         let settings = AppSettings::read().unwrap_or_default();
         crate::desktop::i18n::apply(settings.ui_language.as_deref());
         *ui = Ui::with(settings, Service::Fixture(Vec::new()));
@@ -395,9 +395,9 @@ pub(super) const SCENES: &[Scene] = &[
             },
         );
     }),
-    // The first run on Linux (Windows is the same window): setting up Hex
+    // The first run on Linux (Windows is the same window): setting up Voinc
     // with nothing found, the model step with models found here, the demo,
-    // waiting for the model, the practice game, and Hex is ready.
+    // waiting for the model, the practice game, and Voinc is ready.
     ("onboarding", |ui| {
         first_run(ui, FirstRun::Fresh, Page::Download)
     }),
@@ -578,7 +578,7 @@ pub(super) const SCENES: &[Scene] = &[
         *ui = mac_fixture();
         vocabulary::fixture(ui, false);
     }),
-    // General's Control with an agent card once hex is linked and every
+    // General's Control with an agent card once voinc is linked and every
     // agent found has the skill: the label line shows the status.
     ("mac-settings-agents-ready", |ui| {
         *ui = mac_fixture();
@@ -721,7 +721,7 @@ pub(super) const SCENES: &[Scene] = &[
         calls_fixture(ui, false);
     }),
     // The Calls sheet: Ask each time for every call, Slack huddles
-    // recording automatically, a website not offered, and the calls Hex
+    // recording automatically, a website not offered, and the calls Voinc
     // has seen, newest first.
     ("meetings-calls", |ui| {
         *ui = mac_fixture();
@@ -729,7 +729,7 @@ pub(super) const SCENES: &[Scene] = &[
         ui.pane = Pane::Meetings;
         calls_fixture(ui, true);
     }),
-    // Before Hex has seen a call or saved an answer.
+    // Before Voinc has seen a call or saved an answer.
     ("meetings-calls-empty", |ui| {
         *ui = mac_fixture();
         ui.meetings.view = meetings::View::Settings;
@@ -977,7 +977,7 @@ pub(super) const SCENES: &[Scene] = &[
         if let Some(source) = &mut ui.platform.hex_microphone {
             source.driver_loaded = false;
             source.action_state = crate::audio::hex_microphone::DriverActionState::Failed(
-                "pw-cat was not found; Hex Microphone needs PipeWire".into(),
+                "pw-cat was not found; Voinc Microphone needs PipeWire".into(),
             );
         }
         ui.settings.experimental.hex_microphone = true;
@@ -989,7 +989,7 @@ pub(super) const SCENES: &[Scene] = &[
         ui.pane = Pane::HudLab;
     }),
     ("mac-labs", labs_with_some_on),
-    // Where hex://labs/live-text lands: its group's chip.
+    // Where voinc://labs/live-text lands: its group's chip.
     ("mac-labs-link", |ui| {
         *ui = mac_fixture();
         ui.labs_open = true;
@@ -1046,7 +1046,7 @@ pub(super) const SCENES: &[Scene] = &[
         ui.modes.picker_target = modes::PickerTarget::YoloMode;
         ui.modes.application_picker_open = true;
     }),
-    // Labs › Transcribe dropped audio: a file Hex reads held over the window,
+    // Labs › Transcribe dropped audio: a file Voinc reads held over the window,
     // and one file at 42% with two behind it.
     ("drop-hover", |ui| {
         *ui = portal_fixture();
@@ -1128,8 +1128,8 @@ pub(super) const SCENES: &[Scene] = &[
             key: None,
         };
     }),
-    // The first run on macOS: setting up Hex, each permission state, the
-    // practice game, and Hex is ready.
+    // The first run on macOS: setting up Voinc, each permission state, the
+    // practice game, and Voinc is ready.
     ("mac-onboarding", |ui| {
         mac_first_run(ui, onboarding::MacStep::Setup, Page::Download)
     }),
@@ -1201,7 +1201,7 @@ fn unified_history(ui: &mut Ui) {
 /// Saturday, 21 November 2026, 12:00 UTC: the Calls fixtures' now.
 const CALLS_NOW_MS: i64 = 1_795_262_400_000;
 
-/// Calls Hex saw: Slack and Zoom with their catalog icons, Google Meet's
+/// Calls Voinc saw: Slack and Zoom with their catalog icons, Google Meet's
 /// website, and one other website.
 fn calls_fixture(ui: &mut Ui, open: bool) {
     use crate::meeting::seen_calls::SeenCall;
@@ -1317,7 +1317,7 @@ pub(super) fn portal_fixture() -> Ui {
 /// desktop with the shortcuts portal.
 pub(super) fn fixture(shortcuts: DesktopShortcuts) -> Ui {
     // English, unless a render names another language to check its copy in.
-    let language = std::env::var("HEX_RENDER_LANGUAGE").unwrap_or_else(|_| "en".into());
+    let language = std::env::var("VOINC_RENDER_LANGUAGE").unwrap_or_else(|_| "en".into());
     crate::desktop::i18n::apply(Some(&language));
     let settings = AppSettings {
         dictation_hotkey: HotkeyBinding {

@@ -194,7 +194,7 @@ struct CapabilitiesResponse {
 #[derive(Default)]
 pub struct LocalApiOptions {
     pub developer_control: Option<SyncSender<crate::control::developer_control::DeveloperCall>>,
-    /// The `hex` control commands (`POST /control`).
+    /// The `voinc` control commands (`POST /control`).
     pub control: Option<SyncSender<crate::control::ControlCall>>,
     /// Running-app dictation (`/dictations`): the macOS recognition loop or
     /// the Linux or Windows listener.
@@ -210,7 +210,7 @@ pub struct LocalApiOptions {
     /// Where `/streams` finds its engine; the running app's shared engine
     /// when unset.
     pub(crate) stream_engine: Option<crate::transcription::stream::EngineSource>,
-    /// A `hex service` process, which has no dictation engine: `/streams`
+    /// A `voinc service` process, which has no dictation engine: `/streams`
     /// answers `503 engine-unavailable` and capabilities say so.
     pub(crate) without_streams: bool,
 }
@@ -228,7 +228,7 @@ impl LocalApi {
         )
     }
 
-    /// Start the running Linux or Windows app's local API. Hex runs on
+    /// Start the running Linux or Windows app's local API. Voinc runs on
     /// without it, so a failure is only logged.
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     pub fn start_for_app(
@@ -330,7 +330,7 @@ impl LocalApi {
         let stop_observed = Arc::new(AtomicBool::new(false));
         let worker_stop_observed = stop_observed.clone();
         let unexpected_shutdown = worker_shutdown.clone();
-        // A `hex service` has no dictation engine to stream on.
+        // A `voinc service` has no dictation engine to stream on.
         let stream_engine: crate::transcription::stream::EngineSource = match options.stream_engine
         {
             _ if options.without_streams => Arc::new(|| Err("engine-unavailable")),
@@ -428,7 +428,7 @@ impl LocalApi {
         let Some(worker) = self.worker.take() else {
             return;
         };
-        // Retract discovery before draining so a replacement Hex can publish
+        // Retract discovery before draining so a replacement Voinc can publish
         // while this listener is still bound and finishing in-flight requests.
         if let Some(discovery) = &self.discovery {
             discovery.remove_if_owned();
@@ -450,7 +450,7 @@ impl LocalApi {
     }
 }
 
-/// Runs `hex service`: the local API without the app, until `shutdown`.
+/// Runs `voinc service`: the local API without the app, until `shutdown`.
 /// Published, it is the one discoverable service. Embedded (`--embedded`,
 /// the TypeScript SDK's direct child), it prints its endpoint as one JSON line
 /// on stdout instead and exits when its host closes stdin.
@@ -1207,7 +1207,7 @@ fn dictation_path(path: &str) -> Option<(u64, &str)> {
     (parts.next().is_none()).then_some((id, action))
 }
 
-/// Hands one `hex` control request to the app and waits for its reply.
+/// Hands one `voinc` control request to the app and waits for its reply.
 /// Refusals travel as a 200 `ControlReply::Error`; an HTTP error means the
 /// request never reached the app.
 fn control(
@@ -1231,7 +1231,7 @@ fn control(
     }
     let request = match serde_json::from_slice::<ControlRequest>(&body) {
         Ok(request) => request,
-        // A newer `hex` may name a command this app doesn't know.
+        // A newer `voinc` may name a command this app doesn't know.
         Err(_) => match serde_json::from_slice::<serde_json::Value>(&body)
             .ok()
             .and_then(|value| value.get("version")?.as_u64())
@@ -1419,7 +1419,7 @@ struct ModelInfo {
     languages: Vec<&'static str>,
     supports_language_detection: bool,
     /// `found: owner/name@abcdef1` (another app's download, used where it
-    /// is), `imported`, `hex`, or `download`.
+    /// is), `imported`, `voinc`, or `download`.
     source: String,
 }
 
@@ -2651,7 +2651,7 @@ mod tests {
 
     fn temp_directory() -> PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "hex-local-api-{}-{}",
+            "voinc-local-api-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));

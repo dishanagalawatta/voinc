@@ -1,4 +1,4 @@
-//! Stereo HFP for Hex's Bluetooth microphone: keep the headset recording
+//! Stereo HFP for Voinc's Bluetooth microphone: keep the headset recording
 //! while its output stays on the high-quality media profile instead of
 //! dropping to 24 kHz call audio.
 //!
@@ -33,7 +33,7 @@ mod hal;
 #[cfg(target_os = "macos")]
 mod worker;
 
-/// The input UID Hex currently holds in Stereo HFP, for the routing code to
+/// The input UID Voinc currently holds in Stereo HFP, for the routing code to
 /// leave that headset's microphone alone.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 static ENGAGED_UID: RwLock<Option<String>> = RwLock::new(None);

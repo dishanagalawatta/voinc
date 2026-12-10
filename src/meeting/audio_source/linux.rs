@@ -1,5 +1,5 @@
 //! Linux's meeting audio sources: PipeWire playback apps and the sound
-//! server's sinks. Both reuse the readers the rest of Hex already runs (one
+//! server's sinks. Both reuse the readers the rest of Voinc already runs (one
 //! `pw-dump --monitor` graph and `pactl`), so listing starts no new kind of
 //! process.
 

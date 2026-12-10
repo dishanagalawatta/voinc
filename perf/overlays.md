@@ -62,7 +62,7 @@ probe; the corrected probe checks the grant first and reports a skip.
 ## Capture-open path audit
 
 On the reviewed revision, `screenshots::open_mode` hands permission checking
-to `hex-screenshot-open`, then `unified::stage_session` queues the picker
+to `voinc-screenshot-open`, then `unified::stage_session` queues the picker
 update. `PickerState::follow` places the display and bar and requests show. Unified
 capture commits its opaque bar on that first frame; the classic picker still
 stages its hidden pose and fades in on a subsequent poll.
@@ -70,7 +70,7 @@ stages its hidden pose and fades in on a subsequent poll.
 - Selectable windows load on `capture-picker-windows`; they do not block the
   event tap or the first view. Shift-to-Annotate's unresolved fallback also
   runs off-thread.
-- Microphones load on `hex-unified-mics`; the opening bar carries no device
+- Microphones load on `voinc-unified-mics`; the opening bar carries no device
   list until that worker responds.
 - Pointer/display discovery and the bar's `NSScreen` metrics still run on the
   UI thread. Display-follow polling is limited to 100 ms and stops during

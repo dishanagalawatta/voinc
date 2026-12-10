@@ -55,7 +55,7 @@ pub(crate) enum ControllerCommand {
     /// offered again once its app releases and retakes the microphone.
     OfferTimedOut(OfferId),
     Stop,
-    /// Stop only the recording of meeting `id` (`hex meetings stop --id`).
+    /// Stop only the recording of meeting `id` (`voinc meetings stop --id`).
     StopMeeting(String),
     /// Labs › Meeting shortcut: start a manual meeting when idle, or stop the
     /// active recording.
@@ -71,10 +71,10 @@ pub(crate) enum ControllerCommand {
         id: String,
         entries: Vec<meeting::TranscriptEntryKey>,
     },
-    /// Leave Hex's microphone out of the recording under way, or put it
+    /// Leave Voinc's microphone out of the recording under way, or put it
     /// back (Labs › Mute the microphone while recording, macOS).
     SetMicrophoneMuted(bool),
-    /// Silence call playback to ears while Hex keeps recording and
+    /// Silence call playback to ears while Voinc keeps recording and
     /// transcribing, or restore it (Labs › Meeting radar, macOS).
     SetPlaybackMuted(bool),
     Summarize(String),
@@ -234,7 +234,7 @@ pub enum MeetingMenuState {
     Recording {
         started: Instant,
         /// When it started, in Unix epoch milliseconds, read once so every
-        /// `hex status` names the same instant (Labs › Meeting status in
+        /// `voinc status` names the same instant (Labs › Meeting status in
         /// the API).
         started_at_ms: u64,
         id: String,
@@ -485,7 +485,7 @@ pub(crate) fn controller_loop(
     Ok(())
 }
 
-/// How often meetings past their retention move to the Trash while Hex runs.
+/// How often meetings past their retention move to the Trash while Voinc runs.
 const EXPIRY_INTERVAL: Duration = Duration::from_secs(60 * 60);
 
 /// Moves meetings past their retention to the Trash: at launch, then
@@ -831,7 +831,7 @@ impl Reminders {
         let reminders = settings.reminders_active();
         // A connected calendar titles and fills detected or manual calls
         // even with reminders off; nothing reads while it is not connected,
-        // so Hex never asks for access for this.
+        // so Voinc never asks for access for this.
         let matching = settings.connected;
         let reads = ReadSources::new(reminders, menu, matching);
         if !enabled || !(reminders || menu || matching) {
@@ -917,7 +917,7 @@ impl Reminders {
     }
 
     /// The scheduler pass over the meetings last read. A reminder waits
-    /// while Hex records; it shows after, if still due.
+    /// while Voinc records; it shows after, if still due.
     fn step(&mut self, recording: bool, now_ms: i64, lead_ms: i64) -> Option<ReminderUpdate> {
         if recording {
             return None;
@@ -949,7 +949,7 @@ impl Reminders {
             crate::calendar::match_active_meeting(&self.meetings, now_ms, provider)
         {
             start.meeting.calendar = Some(calendar_context(meeting));
-            // A title the user typed (`hex meetings record --title`, a
+            // A title the user typed (`voinc meetings record --title`, a
             // rename) and a named call's own title both win; an unnamed
             // call's app label ("Zoom") and no title at all do not.
             let user_titled = start.meeting.title_source == meeting::TitleSource::User
@@ -2666,8 +2666,8 @@ mod tests {
     #[test]
     fn compiled_in_process_applescript_executes_and_caches_without_osascript() {
         let script = "with timeout of 1 second\nreturn \"https://meet.google.com/abc-defg-hij\" & linefeed & \"Meet - Standup\"\nend timeout";
-        let first = browser_probe::run_test_applescript_cached("hex.test.script", script).unwrap();
-        let second = browser_probe::run_test_applescript_cached("hex.test.script", script).unwrap();
+        let first = browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
+        let second = browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
         assert_eq!(first, second);
         assert!(first.starts_with("https://meet.google.com/abc-defg-hij\nMeet - Standup"));
     }

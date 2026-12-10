@@ -1,4 +1,4 @@
-//! Hex on macOS (`hex app`): one menu-bar process.
+//! Voinc on macOS (`voinc app`): one menu-bar process.
 //!
 //! - The main thread runs Rune's event loop (`rune::App`, windowless and
 //!   kept running, as an accessory app) and, beside it on the same AppKit
@@ -14,7 +14,7 @@
 //! - The listener (`recognition::listen`), the meeting controller, and the
 //!   local API keep their own threads.
 //!
-//! Closing the window hides it; Quit (menu bar, ⌘Q, `hex quit`, `hex restart`
+//! Closing the window hides it; Quit (menu bar, ⌘Q, `voinc quit`, `voinc restart`
 //! and the onboarding relaunch after scheduling the new copy, or Ctrl-C) ends
 //! the loop, then stops and joins everything and ends the process with
 //! `_exit` ([`crate::desktop::process_exit`]). AppKit's own terminate
@@ -169,11 +169,11 @@ impl RuntimeHandle {
             // choice, so it cannot later undo the newer manual choice.
             self.requests
                 .send(Request::InputSourceChanged(source))
-                .map_err(|_| eyre!("Hex's runtime stopped"))?;
+                .map_err(|_| eyre!("Voinc's runtime stopped"))?;
         }
         self.requests
             .send(request)
-            .map_err(|_| eyre!("Hex's runtime stopped"))
+            .map_err(|_| eyre!("Voinc's runtime stopped"))
     }
 
     pub(crate) fn published(&self) -> Option<Arc<Published>> {
@@ -210,7 +210,7 @@ pub(crate) fn runtime() -> Option<RuntimeHandle> {
     RUNTIME.get().cloned()
 }
 
-/// Carries out an update control from the window, a menu, or `hex`. Restart
+/// Carries out an update control from the window, a menu, or `voinc`. Restart
 /// to update finishes on the updater's worker; the pump then quits.
 pub(crate) fn update_action(action: &crate::desktop::host::DesktopAction) -> Result<()> {
     UPDATER
@@ -231,7 +231,7 @@ pub(crate) fn update_status() -> DesktopUpdateStatus {
     )
 }
 
-/// Quits Hex from any thread.
+/// Quits Voinc from any thread.
 pub(crate) fn quit() {
     if let Some(window) = WINDOW.get() {
         window.quit();
@@ -275,7 +275,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 
-/// Asks a running 2.3.1 or Swift Hex to quit once this Hex is ready to
+/// Asks a running 2.3.1 or Swift Voinc to quit once this Voinc is ready to
 /// listen, so the two never answer the same shortcut. The old app stays
 /// installed.
 fn quit_legacy_hex() {
@@ -285,9 +285,9 @@ fn quit_legacy_hex() {
                 &NSString::from_str(bundle_id),
             ) {
                 if app.terminate() {
-                    tracing::info!(bundle_id, "asked the old Hex to quit");
+                    tracing::info!(bundle_id, "asked the old Voinc to quit");
                 } else {
-                    tracing::warn!(bundle_id, "the old Hex did not agree to quit");
+                    tracing::warn!(bundle_id, "the old Voinc did not agree to quit");
                 }
             }
         }
@@ -298,9 +298,9 @@ fn quit_legacy_hex() {
 /// builds) and logs a warning on a large footprint, steady growth, or a busy core.
 fn watch_process() {
     let config = if cfg!(debug_assertions) {
-        procwatch::Config::dev("hex")
+        procwatch::Config::dev("voinc")
     } else {
-        procwatch::Config::release("hex")
+        procwatch::Config::release("voinc")
     };
     procwatch::watch_with(config, |event, _| tracing::warn!(%event, "process watch"));
 }
@@ -310,7 +310,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
         return Err(eyre!("desktop startup requires the main thread"));
     };
     // Rune ends a quitting app with `_exit` unless it is told an app has work
-    // after the loop. Hex does: the drain below joins the listener, stops a
+    // after the loop. Voinc does: the drain below joins the listener, stops a
     // meeting recording, and installs a staged update.
     rune::orderly_exit();
     shutdown.store(false, Ordering::Relaxed);
@@ -325,7 +325,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     crate::keyboard::initialize_layout()?;
     crate::updater::finish_on_launch();
     let _ = UPDATER.set(crate::updater::Updater::start());
-    // A Hex.app nobody has linked puts `hex` on PATH for agents, on a thread
+    // A Voinc.app nobody has linked puts `voinc` on PATH for agents, on a thread
     // of its own; any other launch leaves PATH alone.
     crate::agent_install::cli::auto_install_for_app_bundle();
     // Never a silent launch failure: invalid settings start with defaults
@@ -384,7 +384,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     // The controller idles without inspecting microphone activity until the
     // user opts in to meetings (always available in developer builds).
     let controller = thread::Builder::new()
-        .name("hex-meetings".into())
+        .name("voinc-meetings".into())
         .spawn(move || {
             if let Err(error) = crate::meeting::watcher::controller_loop(
                 shutdown,
@@ -409,7 +409,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     let listener_failure = Arc::new(Mutex::new(None::<String>));
     let recognition_failure = listener_failure.clone();
     let recognition = thread::Builder::new()
-        .name("hex-listener".into())
+        .name("voinc-listener".into())
         .spawn(move || {
             if !setup_ready {
                 loop {
@@ -471,10 +471,10 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     };
     RUNTIME
         .set(handle.clone())
-        .map_err(|_| eyre!("the Hex runtime already started"))?;
+        .map_err(|_| eyre!("the Voinc runtime already started"))?;
     let runtime_settings = settings.clone();
     let runtime = thread::Builder::new()
-        .name("hex-runtime".into())
+        .name("voinc-runtime".into())
         .spawn(move || {
             run_runtime(
                 runtime_settings,
@@ -503,9 +503,9 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     }
     let window = app.handle();
     let _ = WINDOW.set(window.clone());
-    // The status item is created inside the loop; Hex can't run without a
+    // The status item is created inside the loop; Voinc can't run without a
     // way back to its window, so a failed item opens the window there.
-    // With the Dock icon shown, Hex starts windowless and opens the window
+    // With the Dock icon shown, Voinc starts windowless and opens the window
     // once AppKit says the launch wasn't a login item.
     let launch_window = if settings_error.is_some() {
         LaunchWindow::Open
@@ -565,12 +565,12 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
     // Labs › Screenshots: its own picker and the thumbnail.
     #[cfg(hex_capture)]
     crate::screenshots::install(&mut app);
-    // `hex dictation` and `hex paste-last` go straight to the listener; the
+    // `voinc dictation` and `voinc paste-last` go straight to the listener; the
     // rest reach the main thread's pump.
     let (pump_calls, pump_call_receiver) = mpsc::sync_channel(8);
     let control_runtime = handle.clone();
     thread::Builder::new()
-        .name("hex-control".into())
+        .name("voinc-control".into())
         .spawn(move || {
             for call in control_receiver {
                 if let Some(call) = control::answer_off_main(&control_runtime, call) {
@@ -582,8 +582,8 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
             }
         })?;
     // The pump idles between events, so its other senders wake it.
-    let controller_events = relay("hex-meeting-events", controller_events, 32)?;
-    let developer_receiver = relay("hex-developer-calls", developer_receiver, 8)?;
+    let controller_events = relay("voinc-meeting-events", controller_events, 32)?;
+    let developer_receiver = relay("voinc-developer-calls", developer_receiver, 8)?;
     let pump = Pump {
         window: window.clone(),
         capsules,
@@ -674,7 +674,7 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
         });
     }
     // Rune r399 prints a startup error and exits the process from `run` on
-    // native targets, which would end Hex without stopping its workers or
+    // native targets, which would end Voinc without stopping its workers or
     // flushing the event log. The menu bar, HUD, and pump live in this loop,
     // so take the error here and stop the way Quit does, with the reason in
     // the process log and a failed launch's exit status. The Linux window
@@ -693,10 +693,10 @@ pub fn run(shutdown: &'static AtomicBool, listener: ListenerConfig, hidden: bool
                 .copied()
                 .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
                 .unwrap_or("a panic without a message");
-            Err(format!("the Hex window panicked: {reason}"))
+            Err(format!("the Voinc window panicked: {reason}"))
         });
     if let Err(error) = &started {
-        tracing::error!(%error, "the Hex window failed; Hex stops");
+        tracing::error!(%error, "the Voinc window failed; Voinc stops");
     }
 
     PUMP.with(|slot| {
@@ -763,7 +763,7 @@ struct Launch {
 }
 
 /// AppKit's terminate (the quit Apple event, logout) calls `exit` right after
-/// this notification, so Hex finishes there ([`crate::desktop::process_exit`]).
+/// this notification, so Voinc finishes there ([`crate::desktop::process_exit`]).
 fn observe_termination(target: &MenuTarget) {
     // SAFETY: the target outlives the observer (kept in LAUNCH, then PUMP,
     // for the app's life), and the selector matches its method.
@@ -792,18 +792,18 @@ fn start_main_thread_after(seconds: f64) {
 /// the pump's timer; the first call does, later ones do nothing.
 fn start_main_thread() {
     let Some(mtm) = MainThreadMarker::new() else {
-        tracing::error!("Hex's main-thread setup ran off the main thread");
+        tracing::error!("Voinc's main-thread setup ran off the main thread");
         return;
     };
     let Some(Launch { mut pump, target }) = LAUNCH.with(|slot| slot.borrow_mut().take()) else {
         return;
     };
     pump.status_actions = match crate::macos_rune::status_item::install().and_then(|actions| {
-        relay("hex-status-actions", actions, 8).map_err(color_eyre::Report::from)
+        relay("voinc-status-actions", actions, 8).map_err(color_eyre::Report::from)
     }) {
         Ok(actions) => Some(actions),
         Err(error) => {
-            tracing::error!(%error, "could not install Hex status item; opening the window");
+            tracing::error!(%error, "could not install Voinc status item; opening the window");
             show(&pump.window, Destination::Settings);
             None
         }
@@ -918,7 +918,7 @@ fn spawn_clipboard_copy(
     render: impl FnOnce() -> Result<String> + Send + 'static,
 ) {
     let spawned = thread::Builder::new()
-        .name("hex-meeting-copy".into())
+        .name("voinc-meeting-copy".into())
         .spawn(move || {
             let copied = objc2::rc::autoreleasepool(|_| {
                 let markdown = render()?;
@@ -936,7 +936,7 @@ fn spawn_clipboard_copy(
 
 fn bring_forward(window: &rune::AppHandle<Ui>) {
     // An open window always shows the Dock icon: hiding it
-    // would deactivate Hex and drop the window behind other apps.
+    // would deactivate Voinc and drop the window behind other apps.
     set_dock_icon_visible(true);
     if let Some(mtm) = MainThreadMarker::new() {
         let app = NSApplication::sharedApplication(mtm);
@@ -1098,7 +1098,7 @@ impl Pump {
                 show_vocabulary(&self.window, false);
             }
             // Labs › Dictate from menu bar: what the dictation shortcut and
-            // `hex dictation toggle` do, into the app in front.
+            // `voinc dictation toggle` do, into the app in front.
             StatusItemAction::ToggleDictation => {
                 let ready = self
                     .runtime
@@ -1237,7 +1237,7 @@ impl Pump {
             }
             StatusItemAction::OpenMeetings => show(&self.window, Destination::Meetings(None)),
             // Labs › Pause from menu bar: only keyboard shortcuts stop; the
-            // menu's own actions keep working. The row says Resume Hex while
+            // menu's own actions keep working. The row says Resume Voinc while
             // a resume waits, and choosing it again leaves it waiting.
             StatusItemAction::TogglePause => {
                 crate::shortcut_pause::toggle();

@@ -1,4 +1,4 @@
-//! Checks that the session's input still reaches Hex's low-level hooks.
+//! Checks that the session's input still reaches Voinc's low-level hooks.
 //!
 //! Windows silently removes a low-level hook whose callback takes longer than
 //! `LowLevelHooksTimeout`, and an app that registers raw keyboard input can
@@ -28,8 +28,8 @@
 //! A streak's first line names the app in front, whether it runs elevated,
 //! and how long the hooks have been silent, so a log tells an elevated
 //! window apart from a hook Windows dropped. While a window whose token
-//! says elevated is in front of a Hex that is not, the silence is Windows
-//! keeping its input from Hex (`foreground`): the tick logs that once and
+//! says elevated is in front of a Voinc that is not, the silence is Windows
+//! keeping its input from Voinc (`foreground`): the tick logs that once and
 //! does not re-arm, since a fresh hook would hear nothing either. Any less
 //! certain case re-arms as before.
 
@@ -275,7 +275,7 @@ fn tick() {
             tracing::info!(
                 rearms,
                 streak_ms,
-                "input is reaching Hex's keyboard hook again"
+                "input is reaching Voinc's keyboard hook again"
             );
         }
     }
@@ -284,8 +284,8 @@ fn tick() {
 }
 
 /// Re-arms the hooks the session's input stopped reaching, unless an
-/// elevated window is in front of a Hex that is not: Windows keeps its input
-/// from every hook Hex installs, and the next foreground change re-arms
+/// elevated window is in front of a Voinc that is not: Windows keeps its input
+/// from every hook Voinc installs, and the next foreground change re-arms
 /// them anyway. A streak's first line says what was in front; none of
 /// these lines run under `BACKOFF`.
 fn rearm_silent(now_ms: u32, hook_last_ms: u32, first: bool) {
@@ -305,7 +305,7 @@ fn rearm_silent(now_ms: u32, hook_last_ms: u32, first: bool) {
                 elevated,
                 hooks_silent_ms,
                 keyboard_silent_ms,
-                "input is going to an elevated window, which Windows hides from Hex's hooks; not re-arming"
+                "input is going to an elevated window, which Windows hides from Voinc's hooks; not re-arming"
             );
         }
         return;
@@ -319,7 +319,7 @@ fn rearm_silent(now_ms: u32, hook_last_ms: u32, first: bool) {
             elevated,
             hooks_silent_ms,
             keyboard_silent_ms,
-            "input was reaching the session but not Hex's low-level hooks; re-armed them"
+            "input was reaching the session but not Voinc's low-level hooks; re-armed them"
         );
     }
     BACKOFF
@@ -379,7 +379,7 @@ fn session_last_input() -> Option<u32> {
 /// Whether input is reaching the session but not the hooks: the session saw
 /// input within `SESSION_INPUT_MS`, neither hook has stamped anything for
 /// `HOOK_SILENCE_MS`, and the back-off since the last silent re-arm
-/// (`last_rearm_ms` zero for none, `wait_ms` doubling) has passed. Hex in
+/// (`last_rearm_ms` zero for none, `wait_ms` doubling) has passed. Voinc in
 /// front is skipped: re-arming over its own raw keyboard input would
 /// recreate the silence. Tick counts wrap every 49.7 days, so every distance
 /// is a wrapping subtraction; `hook_last_ms` of zero (nothing seen since the
@@ -517,7 +517,7 @@ mod tests {
         assert!(should_rearm(now, now - 500, now - 3_000, 0, 3_000, false));
         // A slow callback gets the first tick.
         assert!(!should_rearm(now, now - 500, now - 2_000, 0, 3_000, false));
-        // Hex in front: re-arming would silence the app's own raw input.
+        // Voinc in front: re-arming would silence the app's own raw input.
         assert!(!should_rearm(now, now - 500, now - 3_000, 0, 3_000, true));
     }
 

@@ -20,7 +20,7 @@ pub(crate) fn dictation_transcribing() -> bool {
 
 /// Waits, up to `budget`, while dictation transcribes on the engine, so a
 /// capture's words queue behind only the dictation already sent. `false` when
-/// Hex is quitting. A capture that only records returns at once.
+/// Voinc is quitting. A capture that only records returns at once.
 pub(crate) fn wait_for_dictation_transcription(budget: Duration) -> bool {
     let started = Instant::now();
     while dictation_transcribing()

@@ -1,11 +1,11 @@
 //! Pause a browser that is audibly playing while you dictate, and play it
-//! again only when Hex saw it go silent right after its own pause.
+//! again only when Voinc saw it go silent right after its own pause.
 //!
-//! macOS no longer tells other apps what is playing, so Hex listens to the
+//! macOS no longer tells other apps what is playing, so Voinc listens to the
 //! browsers' own output: the level says whether the pause reached a
 //! browser, and only that proof allows the play at the end. Both commands go
 //! to the browsers by name: the system's Now Playing app is whichever app
-//! started last, often a music player Hex resumed after the browser (#2825).
+//! started last, often a music player Voinc resumed after the browser (#2825).
 
 use std::ffi::c_void;
 use std::ptr::NonNull;
@@ -41,11 +41,11 @@ const SILENT_WINDOWS: usize = 2;
 /// The last listen before play.
 const RESUME_LISTEN: Duration = Duration::from_millis(300);
 /// After play, the browser must sound within this many windows (2 s). If it
-/// does not, the play reached something else, so Hex pauses it again.
+/// does not, the play reached something else, so Voinc pauses it again.
 const PLAY_CHECK_WINDOWS: usize = 20;
 /// A browser that closed its output opens it again within this many windows
 /// of play (about 200 ms on Brave). If none does, the play reached another
-/// app, so Hex pauses it again sooner.
+/// app, so Voinc pauses it again sooner.
 const OPEN_CHECK_WINDOWS: usize = 10;
 /// How long a new tap may take to deliver its first cycle.
 const TAP_WARM_UP: Duration = Duration::from_millis(300);
@@ -72,7 +72,7 @@ pub(crate) trait BrowserAudio {
     fn output_closed(&mut self) -> bool;
 }
 
-/// Proof that Hex paused a sounding browser; only this allows play, and
+/// Proof that Voinc paused a sounding browser; only this allows play, and
 /// only to the browsers it names.
 #[derive(Debug)]
 pub(crate) struct PausedBrowser {
@@ -247,7 +247,7 @@ impl BrowserAudio for NativeBrowserAudio {
         match by_name {
             Some(true) => true,
             // A play by name the browsers refused goes nowhere else: the
-            // system one could start an app Hex never paused.
+            // system one could start an app Voinc never paused.
             Some(false) if command == MediaCommand::Play => false,
             Some(false) => {
                 tracing::info!(
@@ -291,7 +291,7 @@ impl BrowserTap {
         let description = unsafe {
             let description =
                 CATapDescription::initMonoMixdownOfProcesses(CATapDescription::alloc(), &processes);
-            description.setName(&NSString::from_str("Hex browser level"));
+            description.setName(&NSString::from_str("Voinc browser level"));
             description.setPrivate(true);
             description.setMuteBehavior(CATapMuteBehavior::Unmuted);
             description
@@ -313,8 +313,8 @@ impl BrowserTap {
         let tap_uid = unsafe { description.UUID() }.UUIDString();
         source.aggregate = crate::meeting::create_tap_aggregate(
             &tap_uid,
-            "Hex Browser Level",
-            &format!("anomaly.hex.browser-tap.{}", std::process::id()),
+            "Voinc Browser Level",
+            &format!("io.voinc.voinc.browser-tap.{}", std::process::id()),
         )?;
         let peak = source.peak.clone();
         let callbacks = source.callbacks.clone();
@@ -729,7 +729,7 @@ mod tests {
 
     #[test]
     fn play_goes_only_to_the_browsers_hex_paused() {
-        // Another app is Now Playing after Hex resumes it (#2825): both
+        // Another app is Now Playing after Voinc resumes it (#2825): both
         // commands name the browsers that were playing.
         let mut audio = Fake::new(playing().into_iter().chain([
             Some(-200.0),

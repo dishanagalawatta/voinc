@@ -71,7 +71,7 @@ impl PendingRelease {
 }
 
 /// The line a listener prints once its shortcuts are settled: what actually
-/// starts dictation from here. `commands` is whether `hex` commands reach
+/// starts dictation from here. `commands` is whether `voinc` commands reach
 /// this listener.
 pub(super) fn readiness_message(
     device: &str,
@@ -79,7 +79,7 @@ pub(super) fn readiness_message(
     shortcuts: &DesktopShortcuts,
     commands: bool,
 ) -> String {
-    let ready = format!("Hex dictation is ready on {device}.");
+    let ready = format!("Voinc dictation is ready on {device}.");
     match shortcuts {
         DesktopShortcuts::Registered | DesktopShortcuts::Portal(_) => {
             format!("{ready} Hold {hotkey} to dictate; Ctrl-C stops.")
@@ -88,12 +88,12 @@ pub(super) fn readiness_message(
         // listener prints this.
         DesktopShortcuts::Unregistered => format!("{ready} Ctrl-C stops."),
         DesktopShortcuts::Commands if commands => format!(
-            "{ready} No shortcut is bound: bind `hex dictation start` and `hex dictation stop` \
-             (or `hex dictation toggle`) in your desktop's keybindings; Ctrl-C stops."
+            "{ready} No shortcut is bound: bind `voinc dictation start` and `voinc dictation stop` \
+             (or `voinc dictation toggle`) in your desktop's keybindings; Ctrl-C stops."
         ),
         DesktopShortcuts::Commands => format!(
-            "{ready} No shortcut is bound and this foreground listener can't receive `hex` \
-             commands: run `hex start` and bind `hex dictation toggle` in your desktop's \
+            "{ready} No shortcut is bound and this foreground listener can't receive `voinc` \
+             commands: run `voinc start` and bind `voinc dictation toggle` in your desktop's \
              keybindings; Ctrl-C stops."
         ),
     }
@@ -266,7 +266,7 @@ pub(super) struct Finishing {
     pub(super) context: crate::linux::context::PendingContext,
     pub(super) print: Option<PrintReply>,
     pub(super) flavour: crate::dictation::DictationFlavour,
-    /// A shortcut, not a `hex dictation` command, started the capture.
+    /// A shortcut, not a `voinc dictation` command, started the capture.
     pub(super) by_shortcut: bool,
     pub(super) released: Instant,
     /// Labs › Stop phrase: the words that ended this capture, when they did.

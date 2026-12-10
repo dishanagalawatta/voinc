@@ -6,7 +6,7 @@ use crate::meeting::query::Library;
 
 fn fixture_root(name: &str, id: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "hex-meeting-again-{name}-{}-{}",
+        "voinc-meeting-again-{name}-{}-{}",
         std::process::id(),
         now_ms()
     ));

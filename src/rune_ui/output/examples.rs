@@ -180,7 +180,7 @@ fn asks() -> [Ask; EXAMPLES] {
 
 /// The card's title.
 fn title() -> &'static str {
-    tr("Tell your agent how Hex should write")
+    tr("Tell your agent how Voinc should write")
 }
 
 /// An example's request, written the way it asks.
