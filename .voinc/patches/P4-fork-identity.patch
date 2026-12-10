@@ -1,5 +1,5 @@
 diff --git a/.github/ISSUE_TEMPLATE/config.yml b/.github/ISSUE_TEMPLATE/config.yml
-index c8ae31eb..88a8af7a 100644
+index c8ae31ebc..88a8af7ae 100644
 --- a/.github/ISSUE_TEMPLATE/config.yml
 +++ b/.github/ISSUE_TEMPLATE/config.yml
 @@ -1,11 +1,11 @@
@@ -18,35 +18,8 @@ index c8ae31eb..88a8af7a 100644
 -    url: https://github.com/dishanagalawatta/voinc/blob/dev/SECURITY.md
 +    url: https://github.com/dishanagalawatta/voinc/blob/voinc/SECURITY.md
      about: Follow the security reporting instructions rather than opening a public issue.
-diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-index dcd09a35..b89986f4 100644
---- a/CONTRIBUTING.md
-+++ b/CONTRIBUTING.md
-@@ -1,10 +1,17 @@
- # Contributing to Voinc
- 
--We don't take pull requests. [Open an issue](https://github.com/anomalyco/hex/issues/new/choose)
--describing the bug or idea, and our agents usually turn it around fast.
-+Voinc is a community fork of [Hex](https://github.com/anomalyco/hex) that
-+tracks upstream stable releases: `main` mirrors upstream tags, and the
-+`voinc` branch applies `.voinc/rebrand.sh` and `.voinc/patches/` to them
-+automatically.
- 
--Diagnoses and proposed fixes are welcome in the issue: redacted logs, the code
--you suspect, or a patch as a diff snippet. If your analysis shapes the fix, we
--credit you in the pull request that lands it.
-+- **Product behavior** — bugs and ideas about the app itself belong
-+  upstream: [open an issue with Anomaly](https://github.com/anomalyco/hex/issues/new/choose).
-+  Fixes land in Hex and reach Voinc through the automatic sync, so a change
-+  made only here would be overwritten by the next release.
-+- **Fork mechanics** — the rebrand script, patches, workflows, and packaging:
-+  pull requests are welcome against the `voinc` branch.
-+- **Diagnoses** — redacted logs, the code you suspect, or a patch as a diff
-+  snippet are welcome in either tracker, and credit follows the fix.
- 
- To build Voinc yourself, see [`AGENTS.md`](AGENTS.md) and [`docs/`](docs/README.md).
 diff --git a/packaging/aur/PKGBUILD b/packaging/aur/PKGBUILD
-index fafa5f1c..eb28ff19 100644
+index fafa5f1c1..eb28ff19c 100644
 --- a/packaging/aur/PKGBUILD
 +++ b/packaging/aur/PKGBUILD
 @@ -1,16 +1,16 @@
@@ -73,12 +46,12 @@ index fafa5f1c..eb28ff19 100644
  url='https://github.com/dishanagalawatta/voinc'
  license=('MIT')
 diff --git a/packaging/linux/nfpm.yaml b/packaging/linux/nfpm.yaml
-index c769eeb5..c7732068 100644
+index 65d4de768..aa2d9237b 100644
 --- a/packaging/linux/nfpm.yaml
 +++ b/packaging/linux/nfpm.yaml
-@@ -2,8 +2,8 @@
- # release executable, in a directory it stages with voinc, io.voinc.voinc.desktop,
- # the hicolor icons, voinc.service, LICENSE, and the postinst/postrm scripts. They install what the AUR package voinc-bin does:
+@@ -3,8 +3,8 @@
+ # the hicolor icons, voinc.service, LICENSE, THIRD_PARTY_NOTICES.md, and the
+ # postinst/postrm scripts. They install what the AUR package voinc-bin does:
  # /usr/bin/voinc, the desktop entry, and the systemd user unit. Voinc never
 -# replaces a package-managed executable; it shows the update command the
 -# release service lists for the deb-<arch> or rpm-<arch> distribution.
@@ -87,7 +60,7 @@ index c769eeb5..c7732068 100644
  name: voinc
  arch: ${VOINC_PACKAGE_ARCH}
  platform: linux
-@@ -12,9 +12,9 @@ version_schema: none
+@@ -13,9 +13,9 @@ version_schema: none
  release: "1"
  section: utils
  priority: optional
@@ -101,10 +74,10 @@ index c769eeb5..c7732068 100644
  description: |-
    Voinc voice dictation: hold a key, speak, and it types.
 diff --git a/packaging/windows/voinc.iss b/packaging/windows/voinc.iss
-index faca99e3..6ffd4192 100644
+index d9a89b2ff..93b6b54c7 100644
 --- a/packaging/windows/voinc.iss
 +++ b/packaging/windows/voinc.iss
-@@ -41,14 +41,15 @@
+@@ -42,14 +42,15 @@
  
  [Setup]
  ; Keep this AppId forever: it names the Apps & Features entry that
