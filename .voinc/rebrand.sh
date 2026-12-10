@@ -199,6 +199,9 @@ if [ "${#FILES[@]}" -gt 0 ]; then
     if ($ARGV =~ m{/linux/gnome_shortcuts\.rs$}) {
       s{(fn install\(settings: &AppSettings, )hex: }{${1}voinc: }g;
     }
+    if ($ARGV =~ m{/rune_ui/meeting_capsules/panel\.rs$}) {
+      s{(fn agent_prompt\()hex: }{${1}voinc: }g;
+    }
     s{rune::color::voinc\(}{rune::color::hex(}g;
     # --- restore protected tokens ---
     s{\x01([ABGKPDTPXYHMU])(\d+)\x01}{ $m{$1.$2} }ge;

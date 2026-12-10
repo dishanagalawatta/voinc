@@ -1282,7 +1282,7 @@ pub(in crate::rune_ui) fn meeting_agent_prompt(
 
 /// Tells a coding agent how to read meeting `id` with `voinc meetings`.
 /// `recording` is how far its transcript reaches while it still records.
-pub(super) fn agent_prompt(hex: &str, id: &str, title: &str, recording: Option<u64>) -> String {
+pub(super) fn agent_prompt(voinc: &str, id: &str, title: &str, recording: Option<u64>) -> String {
     let id = shell_word(id);
     let search = format!(
         "Find a topic, then read around the time it came up:\n  \
