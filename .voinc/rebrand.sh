@@ -39,6 +39,20 @@ if [ -d android ]; then
   say "  (deleted android/: the fork ships desktop only)"
 fi
 
+# Upstream-only workflows the fork replaces or never runs: its release and
+# deploy pipelines (the fork releases through P3's release.yml on
+# v<upstream>-voinc.<n> tags and does not deploy the site), the iOS release,
+# and the Windows installer workflows (P3 ships plain executables). Deleting
+# by filename here -- not by patch hunk -- so upstream edits to these files
+# can never break a sync. Kept: compile.yml, check-*.yml, build-desktop.yml
+# (reused by P3), agent-policy.yml.
+for wf in aur-check deploy release release-ios release-typescript \
+          test-builds windows-installer windows-installers \
+          windows-setup-engine; do
+  git rm -rq --ignore-unmatch ".github/workflows/$wf.yml"
+done
+say "  (deleted upstream-only workflows; kept compile/check-*/build-desktop/agent-policy)"
+
 # anomaly.hex* -> io.voinc.voinc* (desktop entries, icons, service units, ...)
 while IFS= read -r -d '' f; do
   d="${f//anomaly.hex/io.voinc.voinc}"
