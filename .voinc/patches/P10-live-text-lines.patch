@@ -1,5 +1,5 @@
 diff --git a/AGENTS.md b/AGENTS.md
-index c717fb04..d484eaa1 100644
+index c717fb04..e0066f5d 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -431,9 +431,9 @@ substitute for source inspection or a second roadmap.
@@ -10,13 +10,13 @@ index c717fb04..d484eaa1 100644
 -  past the HUD, as a watcher, placed where `rune_hud` last showed the HUD
 -  (`rune_hud::live_text_place`).
 +  each OS's host installs `rune_ui::live_text`, a click-through pill just
-+  past the HUD whose words wrap over up to four lines, as a watcher, placed
++  past the HUD whose words wrap over up to ten lines, as a watcher, placed
 +  where `rune_hud` last showed the HUD (`rune_hud::live_text_place`).
  - `dictation/modes`: the mode runtime the Windows and Linux listeners share:
    mode selection by application and website, then global replacements, mode
    corrections, OpenCode rewriting, and transformations, and the History entry.
 diff --git a/docs/features/dictation.md b/docs/features/dictation.md
-index 2aee6036..e7d1db8d 100644
+index 2aee6036..c2f5223e 100644
 --- a/docs/features/dictation.md
 +++ b/docs/features/dictation.md
 @@ -1188,14 +1188,15 @@ Model advertises streaming, GPU device             // dictate.streaming
@@ -32,7 +32,7 @@ index 2aee6036..e7d1db8d 100644
    │   ├── Appears with the first words, already drawn; prewarmed, so macOS never
    │   │   reveals the last dictation's words for a frame (Linux, Windows: unverified)
 -  │   ├── Grows with the words to 552 pt; the newest stay in view, "…" cutting the start
-+  │   ├── Grows with the words to 552 pt, wrapping over up to four lines; past
++  │   ├── Grows with the words to 552 pt, wrapping over up to ten lines; past
 +  │   │   that the oldest give way with "…", so the newest stay in view
    │   └── Tentative words, when the model has any, are dimmed after the stable ones
    ├── Release, short tap, or a lost microphone -> The recording ends -> Hidden
@@ -47,7 +47,7 @@ index 2aee6036..e7d1db8d 100644
  it at once, and the message travels with the HUD's failure event, so a launch
  never replays an old failure. The HUD's coral flash, its 600 ms, tones, and
 diff --git a/docs/features/labs.md b/docs/features/labs.md
-index 540590ff..954890c7 100644
+index 540590ff..e5878797 100644
 --- a/docs/features/labs.md
 +++ b/docs/features/labs.md
 @@ -27,7 +27,7 @@ Feature             Pane  Toggle (settings.json, voinc settings)   On: what it d
@@ -55,7 +55,7 @@ index 540590ff..954890c7 100644
  │                                        a stable build never feeds it; with the macOS driver installed it keeps the pane with Uninstall alone
  ├── Playground (Dev) yes  labs.playground                        a Playground sidebar item and ⇧⌘D open the story browser
 -├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating
-+├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating, over up to four lines
++├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating, over up to ten lines
  ├── Failure notices no    labs.failure_notices                   when a dictation fails, its explanation sits beside the HUD for about 6 s, or until the next capture starts
  ├── Live typing     no    labs.live_typing                       (Linux Wayland) provisional words as an underlined input-method preedit in the focused field; the final text is committed there instead of pasted
  ├── Settings search no    labs.settings_search                  a search field atop General filters its rows, Advanced's included
@@ -68,7 +68,7 @@ index 540590ff..954890c7 100644
 -  line is placed with the HUD's own edge placement (`OverlayHandle::place`),
 +  you dictate, in a click-through pill just past the recording HUD (every
 +  OS; see [Streaming Finish](dictation.md#streaming-finish)). The words wrap
-+  over up to four lines, and past that the oldest words give way with "…",
++  over up to ten lines, and past that the oldest words give way with "…",
 +  cut between words, so the newest ones stay in view; the pill grows with
 +  the text and hugs the side the HUD is on, growing away from it. Off macOS
 +  the pill is placed with the HUD's own edge placement
@@ -83,7 +83,7 @@ index 540590ff..954890c7 100644
 -  `a_short_line_hugs_its_words_in_the_middle`,
 -  `a_long_line_stays_inside_the_overlay_on_one_line`, and
 +  `a_short_line_hugs_its_words`, `the_pill_hugs_the_side_the_hud_is_on`,
-+  `a_long_line_wraps_over_four_lines_at_most`,
++  `a_long_line_wraps_over_ten_lines_at_most`,
 +  `the_newest_words_stay_and_the_oldest_give_way`,
 +  `a_long_speculation_leaves_the_committed_words_out`,
 +  `short_words_stay_whole`,
@@ -100,7 +100,7 @@ index 540590ff..954890c7 100644
    how it appears and hides on screen.
  - Failure notices: when a dictation fails, the same click-through plate that
 diff --git a/src/rune_ui/live_text.rs b/src/rune_ui/live_text.rs
-index 2ce7c63f..20c061ef 100644
+index 2ce7c63f..f0256955 100644
 --- a/src/rune_ui/live_text.rs
 +++ b/src/rune_ui/live_text.rs
 @@ -1,10 +1,12 @@
@@ -110,7 +110,7 @@ index 2ce7c63f..20c061ef 100644
 -//! recording ends ([`crate::dictation::live_text`]); `rune_hud` says where the HUD is,
 +//! The live text plate (Labs): a click-through pill beside the recording
 +//! HUD with what the dictation has said so far, on every OS. The words
-+//! wrap over up to four lines, and past that the oldest words give way
++//! wrap over up to ten lines, and past that the oldest words give way
 +//! with "…", so the newest ones stay in view. It shows while a recording
 +//! has text and hides when the recording ends
 +//! ([`crate::dictation::live_text`]); `rune_hud` says where the HUD is,
@@ -140,18 +140,18 @@ index 2ce7c63f..20c061ef 100644
 -const PLATE_H: f32 = 32.0;
 -/// The overlay's room around the plate, across its height.
 -const PAD: f32 = (SIZE.1 - PLATE_H) / 2.0;
-+/// The overlay's size: room for about a dozen words a line and four
-+/// wrapped lines of them (four 20-point lines of the UI face, the pill's
++/// The overlay's size: room for about a dozen words a line and ten
++/// wrapped lines of them (ten 20-point lines of the UI face, the pill's
 +/// padding and the root's, and slack).
-+pub(crate) const SIZE: (f32, f32) = (560.0, 108.0);
++pub(crate) const SIZE: (f32, f32) = (560.0, 228.0);
 +/// The gap between the plate's start and the HUD's own margin.
 +const PAD: f32 = 6.0;
 +/// The most lines the plate shows.
-+const MAX_LINES: usize = 4;
-+/// The most characters the plate keeps (about four lines at the width the
++const MAX_LINES: usize = 10;
++/// The most characters the plate keeps (about ten lines at the width the
 +/// overlay leaves them): past it the oldest words give way, cut between
 +/// words, with "…" standing for them, so the newest words stay in view.
-+const WORD_BUDGET: usize = 240;
++const WORD_BUDGET: usize = 600;
 +/// The least characters a trimmed part keeps: fewer cannot show a whole
 +/// word beside its "…", so the part gives way entirely.
 +const MIN_TAIL: usize = 8;
@@ -407,7 +407,7 @@ index 2ce7c63f..20c061ef 100644
  }
  
  #[cfg(test)]
-@@ -496,6 +561,12 @@ mod tests {
+@@ -496,6 +561,17 @@ mod tests {
      const LONG: &str = "So the plan for today is to finish the release notes, then check the \
          streaming numbers on the M4, and after lunch we can review the onboarding flow together";
      const HEBREW: &str = "אז התוכנית להיום";
@@ -416,11 +416,16 @@ index 2ce7c63f..20c061ef 100644
 +    const OVERLONG: &str = "so we walked through the whole plan once more, and then the \
 +        streaming numbers came in, and after that the onboarding flow was \
 +        reviewed together with the team, and finally the release notes were \
-+        finished, checked twice, and shipped with the build that afternoon";
++        finished, checked twice, and shipped with the build that afternoon, \
++        and the whole team agreed the onboarding flow read better without the \
++        second page, so it stayed as it was, and the release notes went out \
++        with a link to the recording, and the streaming numbers were compared \
++        once more against the M4 and the older laptop, and the plan for the \
++        next week was written down before everyone went home for the evening";
  
      #[test]
      fn a_failure_notice_lasts_six_seconds() {
-@@ -541,14 +612,9 @@ mod tests {
+@@ -541,14 +617,9 @@ mod tests {
      }
  
      fn runtime(stable: &str, tentative: &str, dark: bool) -> Runtime<Plate> {
@@ -438,7 +443,7 @@ index 2ce7c63f..20c061ef 100644
      }
  
      fn runtime_plate(plate: Plate, dark: bool) -> Runtime<Plate> {
-@@ -575,49 +641,121 @@ mod tests {
+@@ -575,49 +646,121 @@ mod tests {
      }
  
      #[test]
@@ -470,7 +475,7 @@ index 2ce7c63f..20c061ef 100644
 +    }
 +
 +    #[test]
-+    fn a_long_line_wraps_over_four_lines_at_most() {
++    fn a_long_line_wraps_over_ten_lines_at_most() {
          for tentative in ["", " together with the team"] {
              let rt = runtime(LONG, tentative, true);
 -            let [x, _, w, h] = rect(&rt, "plate").unwrap();
@@ -483,14 +488,14 @@ index 2ce7c63f..20c061ef 100644
              assert!(
 -                line_x + line_w <= x + w,
 -                "the words fit the plate: {line_x} {line_w}"
-+                lines <= 4.0 * 20.0 + 0.5,
-+                "within the four lines the plate keeps: {lines}"
++                lines <= 10.0 * 20.0 + 0.5,
++                "within the ten lines the plate keeps: {lines}"
              );
 -            let [_, _, _, line] = rect(&rt, "stable").unwrap();
 -            assert!(line < PLATE_H, "one line: {line}");
 -            assert_eq!(rect(&rt, "tentative").is_some(), !tentative.is_empty());
 +            let [_, _, _, pill] = rect(&rt, "plate").unwrap();
-+            assert!(pill <= 4.0 * 20.0 + 12.0 + 0.5, "the pill fits: {pill}");
++            assert!(pill <= 10.0 * 20.0 + 12.0 + 0.5, "the pill fits: {pill}");
          }
      }
  
@@ -503,7 +508,7 @@ index 2ce7c63f..20c061ef 100644
 +    fn the_newest_words_stay_and_the_oldest_give_way() {
 +        let said = format!(
 +            "{LONG} {}now",
-+            "and then we went over the streaming numbers again ".repeat(4)
++            "and then we went over the streaming numbers again ".repeat(12)
 +        );
 +        let mut plate = Plate::default();
 +        plate.set_words(said.clone(), String::new());
@@ -540,7 +545,7 @@ index 2ce7c63f..20c061ef 100644
 +            "earlier words that already landed".into(),
 +            format!(
 +                "{LONG} {}",
-+                "and the streaming numbers keep coming in ".repeat(3) + "now"
++                "and the streaming numbers keep coming in ".repeat(12) + "now"
 +            ),
 +        );
 +        // The speculative text takes the room it needs; the committed words
@@ -566,7 +571,7 @@ index 2ce7c63f..20c061ef 100644
 +    #[test]
 +    fn prose_without_separators_cuts_between_characters() {
 +        let mut plate = Plate::default();
-+        plate.set_words("早".repeat(300), String::new());
++        plate.set_words("早".repeat(WORD_BUDGET + 100), String::new());
 +        assert!(plate.words.starts_with("… "));
 +        assert_eq!(plate.words.chars().count(), WORD_BUDGET + 2);
 +    }
@@ -585,7 +590,7 @@ index 2ce7c63f..20c061ef 100644
      }
  
      #[test]
-@@ -646,7 +784,26 @@ mod tests {
+@@ -646,7 +789,26 @@ mod tests {
          assert_eq!(rect(true), (700.0 - SIZE.0 / 2.0, 100.0 - PAD, SIZE.0));
          assert_eq!(
              rect(false),
@@ -613,7 +618,7 @@ index 2ce7c63f..20c061ef 100644
          );
      }
  
-@@ -662,7 +819,7 @@ mod tests {
+@@ -662,7 +824,7 @@ mod tests {
          assert!(plate.should_hide());
          plate.show_failure("No microphone is available.".into());
          assert!(!plate.should_hide());
@@ -622,7 +627,7 @@ index 2ce7c63f..20c061ef 100644
  
          // Once the notice is up, a later words end cannot hide it.
          plate.words_ended();
-@@ -674,19 +831,13 @@ mod tests {
+@@ -674,19 +836,13 @@ mod tests {
  
      #[test]
      fn a_failure_notice_takes_the_plate_from_the_live_words() {
@@ -647,7 +652,7 @@ index 2ce7c63f..20c061ef 100644
      }
  
      #[test]
-@@ -715,6 +866,7 @@ mod tests {
+@@ -715,6 +871,7 @@ mod tests {
          for (name, stable, tentative) in [
              ("short", SHORT, ""),
              ("long", LONG, ""),

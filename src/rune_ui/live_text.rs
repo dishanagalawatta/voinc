@@ -1,6 +1,6 @@
 //! The live text plate (Labs): a click-through pill beside the recording
 //! HUD with what the dictation has said so far, on every OS. The words
-//! wrap over up to four lines, and past that the oldest words give way
+//! wrap over up to ten lines, and past that the oldest words give way
 //! with "…", so the newest ones stay in view. It shows while a recording
 //! has text and hides when the recording ends
 //! ([`crate::dictation::live_text`]); `rune_hud` says where the HUD is,
@@ -26,18 +26,18 @@ use rune::{
 use super::controls::Paint;
 use crate::transcription::engine::Partial;
 
-/// The overlay's size: room for about a dozen words a line and four
-/// wrapped lines of them (four 20-point lines of the UI face, the pill's
+/// The overlay's size: room for about a dozen words a line and ten
+/// wrapped lines of them (ten 20-point lines of the UI face, the pill's
 /// padding and the root's, and slack).
-pub(crate) const SIZE: (f32, f32) = (560.0, 108.0);
+pub(crate) const SIZE: (f32, f32) = (560.0, 228.0);
 /// The gap between the plate's start and the HUD's own margin.
 const PAD: f32 = 6.0;
 /// The most lines the plate shows.
-const MAX_LINES: usize = 4;
-/// The most characters the plate keeps (about four lines at the width the
+const MAX_LINES: usize = 10;
+/// The most characters the plate keeps (about ten lines at the width the
 /// overlay leaves them): past it the oldest words give way, cut between
 /// words, with "…" standing for them, so the newest words stay in view.
-const WORD_BUDGET: usize = 240;
+const WORD_BUDGET: usize = 600;
 /// The least characters a trimmed part keeps: fewer cannot show a whole
 /// word beside its "…", so the part gives way entirely.
 const MIN_TAIL: usize = 8;
@@ -566,7 +566,12 @@ mod tests {
     const OVERLONG: &str = "so we walked through the whole plan once more, and then the \
         streaming numbers came in, and after that the onboarding flow was \
         reviewed together with the team, and finally the release notes were \
-        finished, checked twice, and shipped with the build that afternoon";
+        finished, checked twice, and shipped with the build that afternoon, \
+        and the whole team agreed the onboarding flow read better without the \
+        second page, so it stayed as it was, and the release notes went out \
+        with a link to the recording, and the streaming numbers were compared \
+        once more against the M4 and the older laptop, and the plan for the \
+        next week was written down before everyone went home for the evening";
 
     #[test]
     fn a_failure_notice_lasts_six_seconds() {
@@ -665,7 +670,7 @@ mod tests {
     }
 
     #[test]
-    fn a_long_line_wraps_over_four_lines_at_most() {
+    fn a_long_line_wraps_over_ten_lines_at_most() {
         for tentative in ["", " together with the team"] {
             let rt = runtime(LONG, tentative, true);
             let [x, _, w, _] = rect(&rt, "plate").unwrap();
@@ -673,11 +678,11 @@ mod tests {
             let [_, _, _, lines] = rect(&rt, "words").unwrap();
             assert!(lines > 20.0, "more than one line: {lines}");
             assert!(
-                lines <= 4.0 * 20.0 + 0.5,
-                "within the four lines the plate keeps: {lines}"
+                lines <= 10.0 * 20.0 + 0.5,
+                "within the ten lines the plate keeps: {lines}"
             );
             let [_, _, _, pill] = rect(&rt, "plate").unwrap();
-            assert!(pill <= 4.0 * 20.0 + 12.0 + 0.5, "the pill fits: {pill}");
+            assert!(pill <= 10.0 * 20.0 + 12.0 + 0.5, "the pill fits: {pill}");
         }
     }
 
@@ -685,7 +690,7 @@ mod tests {
     fn the_newest_words_stay_and_the_oldest_give_way() {
         let said = format!(
             "{LONG} {}now",
-            "and then we went over the streaming numbers again ".repeat(4)
+            "and then we went over the streaming numbers again ".repeat(12)
         );
         let mut plate = Plate::default();
         plate.set_words(said.clone(), String::new());
@@ -718,7 +723,7 @@ mod tests {
             "earlier words that already landed".into(),
             format!(
                 "{LONG} {}",
-                "and the streaming numbers keep coming in ".repeat(3) + "now"
+                "and the streaming numbers keep coming in ".repeat(12) + "now"
             ),
         );
         // The speculative text takes the room it needs; the committed words
@@ -740,7 +745,7 @@ mod tests {
     #[test]
     fn prose_without_separators_cuts_between_characters() {
         let mut plate = Plate::default();
-        plate.set_words("早".repeat(300), String::new());
+        plate.set_words("早".repeat(WORD_BUDGET + 100), String::new());
         assert!(plate.words.starts_with("… "));
         assert_eq!(plate.words.chars().count(), WORD_BUDGET + 2);
     }

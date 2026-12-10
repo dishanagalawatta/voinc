@@ -27,7 +27,7 @@ Feature             Pane  Toggle (settings.json, voinc settings)   On: what it d
 ├── Voice Filter (Dev) yes experimental.hex_microphone (macOS, Linux) Voice Filter joins the sidebar; feeds the Voinc Microphone (macOS driver, Linux PipeWire source)
 │                                        a stable build never feeds it; with the macOS driver installed it keeps the pane with Uninstall alone
 ├── Playground (Dev) yes  labs.playground                        a Playground sidebar item and ⇧⌘D open the story browser
-├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating, over up to four lines
+├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating, over up to ten lines
 ├── Failure notices no    labs.failure_notices                   when a dictation fails, its explanation sits beside the HUD for about 6 s, or until the next capture starts
 ├── Live typing     no    labs.live_typing                       (Linux Wayland) provisional words as an underlined input-method preedit in the focused field; the final text is committed there instead of pasted
 ├── Settings search no    labs.settings_search                  a search field atop General filters its rows, Advanced's included
@@ -2385,7 +2385,7 @@ vocabulary list itself (rewriting and search), and Linux's Terminal paste.
 - Live text: a streaming dictation shows what you have said so far while
   you dictate, in a click-through pill just past the recording HUD (every
   OS; see [Streaming Finish](dictation.md#streaming-finish)). The words wrap
-  over up to four lines, and past that the oldest words give way with "…",
+  over up to ten lines, and past that the oldest words give way with "…",
   cut between words, so the newest ones stay in view; the pill grows with
   the text and hugs the side the HUD is on, growing away from it. Off macOS
   the pill is placed with the HUD's own edge placement
@@ -2410,7 +2410,7 @@ vocabulary list itself (rewriting and search), and Linux's Terminal paste.
   [dictation/live_text.rs](../../src/dictation/live_text.rs) (a recording's end clears only its
   own text); `a_spot_places_the_plate_just_past_the_hud`,
   `a_short_line_hugs_its_words`, `the_pill_hugs_the_side_the_hud_is_on`,
-  `a_long_line_wraps_over_four_lines_at_most`,
+  `a_long_line_wraps_over_ten_lines_at_most`,
   `the_newest_words_stay_and_the_oldest_give_way`,
   `a_long_speculation_leaves_the_committed_words_out`,
   `short_words_stay_whole`,

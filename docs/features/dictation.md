@@ -1195,7 +1195,7 @@ Model advertises streaming, GPU device             // dictate.streaming
   │   ├── HUD hidden -> In the HUD's place at the top
   │   ├── Appears with the first words, already drawn; prewarmed, so macOS never
   │   │   reveals the last dictation's words for a frame (Linux, Windows: unverified)
-  │   ├── Grows with the words to 552 pt, wrapping over up to four lines; past
+  │   ├── Grows with the words to 552 pt, wrapping over up to ten lines; past
   │   │   that the oldest give way with "…", so the newest stay in view
   │   └── Tentative words, when the model has any, are dimmed after the stable ones
   ├── Release, short tap, or a lost microphone -> The recording ends -> Hidden
