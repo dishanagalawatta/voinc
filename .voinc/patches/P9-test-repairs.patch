@@ -78,6 +78,77 @@ JS?83{1OOh?650R&
 delta 17
 YcmaDZbx>-91urLqr>mdKI;Vst05(qr%>V!Z
 
+diff --git a/src/dictation/signature.rs b/src/dictation/signature.rs
+index d15d86c80..c47993f50 100644
+--- a/src/dictation/signature.rs
++++ b/src/dictation/signature.rs
+@@ -140,15 +140,15 @@ mod tests {
+         let signature = "Voinc";
+         assert_eq!(
+             append("I love Voinc", signature, true),
+-            Some("I love Voinc\nHex".to_owned())
++            Some("I love Voinc\nVoinc".to_owned())
+         );
+         assert_eq!(
+             append("we ship friday, Voinc", signature, true),
+-            Some("we ship friday, Voinc\nHex".to_owned())
++            Some("we ship friday, Voinc\nVoinc".to_owned())
+         );
+         assert_eq!(
+             append("Voinc is the best", signature, true),
+-            Some("Voinc is the best\nHex".to_owned())
++            Some("Voinc is the best\nVoinc".to_owned())
+         );
+     }
+ 
+@@ -239,7 +239,7 @@ mod tests {
+         );
+         assert_eq!(
+             append("I love Voinc", "Voinc", true),
+-            Some("I love Voinc\nHex".to_owned())
++            Some("I love Voinc\nVoinc".to_owned())
+         );
+         assert_eq!(
+             append_with("we ship friday, Voinc", "Voinc", true, true),
+diff --git a/src/meeting/export_name.rs b/src/meeting/export_name.rs
+index ddade0068..b835d163e 100644
+--- a/src/meeting/export_name.rs
++++ b/src/meeting/export_name.rs
+@@ -568,7 +568,7 @@ mod tests {
+             let shown = file_title(title);
+             assert_eq!(
+                 shown,
+-                "Tech Conference Timing and Costs - small talk tech, artifacts feature, voinc word"
++                "Tech Conference Timing and Costs - small talk tech, artifacts feature, voinc"
+             );
+             assert!(!shown.ends_with(" f") && !shown.ends_with(" fi"), "{shown}");
+             assert_whole_words(title, &shown);
+diff --git a/src/microphone_activity/linux.rs b/src/microphone_activity/linux.rs
+index fa1ed7317..57b607a18 100644
+--- a/src/microphone_activity/linux.rs
++++ b/src/microphone_activity/linux.rs
+@@ -755,16 +755,16 @@ mod tests {
+         assert_eq!(
+             apps,
+             [
+-                PlayingApplication {
+-                    id: "voinc-player".into(),
+-                    name: "voinc-player".into(),
+-                    targets: vec!["5".into()],
+-                },
+                 PlayingApplication {
+                     id: "spotify".into(),
+                     name: "spotify".into(),
+                     targets: vec!["4".into()],
+                 },
++                PlayingApplication {
++                    id: "voinc-player".into(),
++                    name: "voinc-player".into(),
++                    targets: vec!["5".into()],
++                },
+             ]
+         );
+         // The numbered meeting monitors are Voinc's, the bare name too.
 diff --git a/src/rune_ui/capture_capsule/feed.rs b/src/rune_ui/capture_capsule/feed.rs
 index 3335462f9..5f18ae4bb 100644
 --- a/src/rune_ui/capture_capsule/feed.rs
@@ -110,3 +181,48 @@ index fcda69d67..0d5e26f8b 100644
          assert_eq!(list.title, "All sessions");
          assert_eq!(
              list.rows().map(|d| d.name.as_str()).collect::<Vec<_>>(),
+diff --git a/src/updater.rs b/src/updater.rs
+index 613efac57..e7355d1dc 100644
+--- a/src/updater.rs
++++ b/src/updater.rs
+@@ -1809,7 +1809,7 @@ mod tests {
+     fn the_manifest_url_names_app_artifact_and_channel() {
+         assert_eq!(
+             manifest_url("stable"),
+-            "https://anoma.ly/release/hex/desktop/stable.json"
++            "https://anoma.ly/release/voinc/desktop/stable.json"
+         );
+     }
+ }
+diff --git a/src/updater/protocol.rs b/src/updater/protocol.rs
+index 24c1678e1..2537db48f 100644
+--- a/src/updater/protocol.rs
++++ b/src/updater/protocol.rs
+@@ -525,7 +525,7 @@ mod tests {
+         let manifest = "https://anoma.ly/release/hex/desktop/stable.json";
+         assert_eq!(
+             resolve_url(manifest, "/release/voinc/files/abc/Voinc.zip").as_deref(),
+-            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
++            Some("https://anoma.ly/release/voinc/files/abc/Voinc.zip")
+         );
+         assert_eq!(
+             resolve_url(
+@@ -533,15 +533,15 @@ mod tests {
+                 "/release/voinc/files/abc/Voinc.zip"
+             )
+             .as_deref(),
+-            Some("https://dev.anoma.ly/release/hex/files/abc/Hex.zip")
++            Some("https://dev.anoma.ly/release/voinc/files/abc/Voinc.zip")
+         );
+         assert_eq!(
+             resolve_url(manifest, "../files/abc/Voinc.zip").as_deref(),
+-            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
++            Some("https://anoma.ly/release/hex/files/abc/Voinc.zip")
+         );
+         assert_eq!(
+             resolve_url(manifest, "files/abc/Voinc.zip").as_deref(),
+-            Some("https://anoma.ly/release/hex/desktop/files/abc/Hex.zip")
++            Some("https://anoma.ly/release/hex/desktop/files/abc/Voinc.zip")
+         );
+         assert_eq!(
+             resolve_url(manifest, "https://anoma.ly/release/hex/files/abc/Hex.zip").as_deref(),
