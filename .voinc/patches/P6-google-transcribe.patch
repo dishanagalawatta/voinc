@@ -1427,6 +1427,18 @@ index 000000000..c4b786a6b
 +        )
 +        .child(switch)
 +}
+diff --git a/src/rune_ui/labs/keys.rs b/src/rune_ui/labs/keys.rs
+index 2928a3aea..a40168ea0 100644
+--- a/src/rune_ui/labs/keys.rs
++++ b/src/rune_ui/labs/keys.rs
+@@ -72,6 +72,7 @@ pub(super) fn row_key(lab: super::Lab) -> &'static str {
+         Feature::NotchIndicator => "lab-notch-indicator",
+         Feature::GnomeMeetingCapsules => "lab-gnome-meeting-capsules",
+         Feature::GnomeAnnotate => "lab-gnome-annotate",
++        Feature::GoogleTranscribe => "lab-google-transcribe",
+         Feature::AnnotatePointerScreen => "lab-annotate-pointer-screen",
+         Feature::Screenshots => "lab-screenshots",
+         Feature::AnnotateReplay => "lab-annotate-replay",
 diff --git a/src/rune_ui/picker.rs b/src/rune_ui/picker.rs
 index cd232a5d5..96f6c397e 100644
 --- a/src/rune_ui/picker.rs
