@@ -7,9 +7,10 @@ download: the picker offers **Google Transcribe (Gemini)** while the toggle is
 on — even before a key arrives, the row names the key instead of hiding the
 model — and a saved choice of it stays saved while it can't run.
 While Voinc listens, it keeps running its usual fallback
-(`custom_models::runnable`); starting from launch, a Linux pending listen
-holds at Model required and a save that makes the model installed — the key,
-its only install — starts it, since Google Transcribe never prepares.
+(`custom_models::runnable`); with no fallback ready either, a Linux pending
+listen holds at Model required and a save that makes the model installed —
+the key, its only install — starts it, since Google Transcribe never
+prepares.
 **Your audio goes to Google.** The Labs card's description and the picker row
 say so.
 
