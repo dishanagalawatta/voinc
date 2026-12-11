@@ -59,6 +59,8 @@ use crate::transcription::models::{
     ModelRuntime, TranscriptionModelId, TranscriptionSelection, validate,
 };
 #[cfg(target_os = "macos")]
+use crate::transcription::stream_feed::StreamFeed;
+#[cfg(target_os = "macos")]
 pub use crate::transcription::transcript::{Transcript, TranscriptSegment};
 
 /// Silence after a Unified English clip (400 ms at 16 kHz), so the model

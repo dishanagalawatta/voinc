@@ -26,8 +26,8 @@ case "$(uname -s) $(uname -m)" in
     exit 1
     ;;
 esac
-if ! printf '%s\n' "$version" | grep -Eq '^([0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?|0\.0\.0-dev-[0-9]+)$'; then
-  echo "Release builds need a version like 2.4.0, 2.5.0-beta.1, or 0.0.0-dev-3, not $version." >&2
+if ! printf '%s\n' "$version" | grep -Eq '^([0-9]+\.[0-9]+\.[0-9]+(-(beta|voinc)\.[0-9]+)?|0\.0\.0-dev-[0-9]+)$'; then
+  echo "Release builds need a version like 2.4.0, 2.5.0-beta.1, 3.8.0-voinc.1, or 0.0.0-dev-3, not $version." >&2
   exit 1
 fi
 if [ -n "$(git -C "$root" status --porcelain)" ]; then
