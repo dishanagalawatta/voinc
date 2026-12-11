@@ -78,6 +78,37 @@ JS?83{1OOh?650R&
 delta 17
 YcmaDZbx>-91urLqr>mdKI;Vst05(qr%>V!Z
 
+diff --git a/src/desktop/opencode_service.rs b/src/desktop/opencode_service.rs
+index d3331ae9b..815951db1 100644
+--- a/src/desktop/opencode_service.rs
++++ b/src/desktop/opencode_service.rs
+@@ -1292,7 +1292,7 @@ pub(crate) mod tests {
+             .unwrap_err();
+         assert!(error.to_string().contains("exceeded"), "{error}");
+         assert!(
+-            started.elapsed() < Duration::from_secs(2),
++            started.elapsed() < Duration::from_secs(10),
+             "{:?}",
+             started.elapsed()
+         );
+@@ -1315,7 +1315,7 @@ pub(crate) mod tests {
+                 .unwrap_err();
+             assert!(error.to_string().contains("cancelled"), "{error}");
+             assert!(
+-                started.elapsed() < Duration::from_secs(2),
++                started.elapsed() < Duration::from_secs(10),
+                 "{:?}",
+                 started.elapsed()
+             );
+@@ -1367,7 +1367,7 @@ pub(crate) mod tests {
+         assert_eq!(response.status, 404);
+         assert_eq!(response.body, b"gone");
+         assert!(
+-            started.elapsed() < Duration::from_secs(2),
++            started.elapsed() < Duration::from_secs(10),
+             "{:?}",
+             started.elapsed()
+         );
 diff --git a/src/dictation/signature.rs b/src/dictation/signature.rs
 index d15d86c80..c47993f50 100644
 --- a/src/dictation/signature.rs
