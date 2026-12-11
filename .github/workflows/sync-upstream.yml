@@ -8,9 +8,11 @@ name: Sync upstream
 #
 # Regeneration is two-phase: P1-P6 apply first, `cargo fmt --all` runs (the
 # rebrand's lengthened strings need it; there is no fmt patch any more), then
-# P9+ apply against the formatted tree and fmt runs again. Goldens are NOT
-# regenerated here (no GPU on this runner; the golden tests skip) -- the PR
-# requires a human Linux golden regeneration before merging, as before.
+# P9+ apply against the formatted tree and fmt runs again. Cargo.lock is
+# refreshed by `cargo metadata` (P6's dependencies are not a patch hunk) and
+# site/src/labs.json is regenerated best-effort. Goldens are NOT regenerated
+# here (no GPU on this runner; the golden tests skip) -- the PR requires a
+# human Linux golden regeneration before merging, as before.
 # Workflow deletions live in rebrand.sh by filename, so upstream edits to
 # the deleted workflows can never break a sync.
 #
@@ -93,6 +95,13 @@ jobs:
             esac
             git apply --whitespace=nowarn "$p"
           done
+          # P6's dependencies refresh the lock; the patch carries no lock hunk.
+          cargo metadata --format-version 1 >/dev/null
+          # site/src/labs.json follows the labs registry (P6 adds a lab).
+          # Needs native build deps; where they are missing the PR's manual
+          # scripts/check catches the stale file before merge.
+          VOINC_UPDATE_LABS_JSON=1 cargo test --locked --bin voinc labs::web \
+            || echo "::warning::labs.json regeneration failed here; run VOINC_UPDATE_LABS_JSON=1 scripts/check labs::web before merging"
           cargo fmt --all
           git add -A
           git diff --cached --quiet || git commit -m ".voinc: apply patches P1-P6, fmt pass"

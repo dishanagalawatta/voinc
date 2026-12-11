@@ -1,8 +1,8 @@
-diff --git a/docs/features/google-transcribe.md b/docs/features/google-transcribe.md
-index 13a177a1..381e79e0 100644
---- a/docs/features/google-transcribe.md
-+++ b/docs/features/google-transcribe.md
-@@ -35,8 +35,9 @@ Labs > Google Transcribe (off)                       // labs.google_transcribe
+diff --git a/docs/google-transcribe.md b/docs/google-transcribe.md
+index 8fe614d52..da862b867 100644
+--- a/docs/google-transcribe.md
++++ b/docs/google-transcribe.md
+@@ -36,8 +36,9 @@ Labs > Google Transcribe (off)                       // labs.google_transcribe
  │   picker value button stays
  ├── Dictate (hold) -> the capture rides one Gemini Live WebSocket session:
  │   setup (model, language hint, custom vocabulary, SMART mode), then 16 kHz
@@ -14,7 +14,7 @@ index 13a177a1..381e79e0 100644
  │   ├── Any stream failure — refused setup, a stalled or capped connection, a
  │   │   missed finish — is an ordinary stream error, and the whole clip
  │   │   decides, transcribed by batch as every runtime's fallback does
-@@ -95,8 +96,14 @@ own stream machinery: the engine feeds it while the capture runs, a finish
+@@ -96,8 +97,14 @@ own stream machinery: the engine feeds it while the capture runs, a finish
  finalizes, and every rule the GGUF streams follow — deadlines, falling back
  to the whole clip, nothing pasting before the final text — applies unchanged,
  because it is the same code with a different transport under it. Google's
@@ -31,37 +31,21 @@ index 13a177a1..381e79e0 100644
  Google sends every live event — `setupComplete` included — as a binary
  WebSocket frame whose payload is the events' JSON, and accepts the same
  JSON in text frames going out; the session parses both frame types the
-@@ -218,5 +225,10 @@ probe stays out of the tree.
+@@ -219,5 +226,10 @@ probe stays out of the tree.
  Still not observed: a macOS meeting with Gemini selected, `voinc
  transcribe` over a real long file (segment splitting against Google's
  truncation behavior), and the free tier's rate limit. The Live session's
 -state machine (its reads between writes, tunnel timeouts, and turn
 -assembly) has no unit tests — the engine's stream rules around it do.
 +turn assembly is unit-tested in
-+[live.rs](../../src/transcription/gemini/live.rs):
++[live.rs](../src/transcription/gemini/live.rs):
 +`smart_final_transcriptions_replace_the_document` (history entry 39's exact
 +shape), `a_smart_voice_edit_replaces_the_earlier_document`,
 +`a_generation_complete_settles_the_latest_smart_document`, and
 +`an_empty_final_transcription_keeps_the_document`; its reads between writes
 +and tunnel timeouts remain covered by the engine's stream rules around it.
-diff --git a/docs/features/labs.md b/docs/features/labs.md
-index 954890c7..74d85425 100644
---- a/docs/features/labs.md
-+++ b/docs/features/labs.md
-@@ -2800,8 +2800,9 @@ real desktop.
-   fixture-JSON tests named
-   in [google-transcribe.md](google-transcribe.md); real dictation to Google
-   is observed (the feature doc records the live session and its logs), the
--  Live session's own state machine has no tests, and the Labs page goldens
--  show the new card.
-+  Live session's turn assembly is unit-tested in
-+  [live.rs](../../src/transcription/gemini/live.rs), and the Labs page
-+  goldens show the new card.
- 
- Checks: `labs_is_one_flat_list_of_toggles_off_by_default`,
- `contributed_options_are_labs_toggles_off_by_default`,
 diff --git a/src/transcription/gemini/live.rs b/src/transcription/gemini/live.rs
-index 9c9564d7..4872f701 100644
+index 9c9564d7e..4872f7018 100644
 --- a/src/transcription/gemini/live.rs
 +++ b/src/transcription/gemini/live.rs
 @@ -438,8 +438,11 @@ struct Shared {

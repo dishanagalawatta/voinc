@@ -1,109 +1,8 @@
-diff --git a/AGENTS.md b/AGENTS.md
-index c717fb04..e0066f5d 100644
---- a/AGENTS.md
-+++ b/AGENTS.md
-@@ -431,9 +431,9 @@ substitute for source inspection or a second roadmap.
-   prevention, and the login item.
- - `dictation/live_text`: Labs' live text of the recording in
-   progress: the recording's `Publisher` shows it and its drop clears it, and
--  each OS's host installs `rune_ui::live_text`, one click-through line just
--  past the HUD, as a watcher, placed where `rune_hud` last showed the HUD
--  (`rune_hud::live_text_place`).
-+  each OS's host installs `rune_ui::live_text`, a click-through pill just
-+  past the HUD whose words wrap over up to ten lines, as a watcher, placed
-+  where `rune_hud` last showed the HUD (`rune_hud::live_text_place`).
- - `dictation/modes`: the mode runtime the Windows and Linux listeners share:
-   mode selection by application and website, then global replacements, mode
-   corrections, OpenCode rewriting, and transformations, and the History entry.
-diff --git a/docs/features/dictation.md b/docs/features/dictation.md
-index 2aee6036..c2f5223e 100644
---- a/docs/features/dictation.md
-+++ b/docs/features/dictation.md
-@@ -1188,14 +1188,15 @@ Model advertises streaming, GPU device             // dictate.streaming
-   Nothing is pasted or reaches the focused app until the final text exists
-   Labs + labs.live_text -> After each feed the stream publishes its text   // dictate.live-text
-   ├── Stable (committed) and tentative text, per capture; a new capture starts empty
--  ├── One click-through line just past the HUD, on the HUD's screen
-+  ├── One click-through pill just past the HUD, on the HUD's screen
-   │   ├── macOS: beside the plate the HUD placed (under the menu bar, over the Dock,
-   │   │   in the menu bar, out of the notch), on the pointer's screen
-   │   ├── Linux, Windows: past the plate `rune_hud` draws, on the HUD's display
-   │   ├── HUD hidden -> In the HUD's place at the top
-   │   ├── Appears with the first words, already drawn; prewarmed, so macOS never
-   │   │   reveals the last dictation's words for a frame (Linux, Windows: unverified)
--  │   ├── Grows with the words to 552 pt; the newest stay in view, "…" cutting the start
-+  │   ├── Grows with the words to 552 pt, wrapping over up to ten lines; past
-+  │   │   that the oldest give way with "…", so the newest stay in view
-   │   └── Tentative words, when the model has any, are dimmed after the stable ones
-   ├── Release, short tap, or a lost microphone -> The recording ends -> Hidden
-   ├── Provisional: never pasted, copied, or kept (the final text replaces it)
-@@ -1785,7 +1786,7 @@ projection and wording are unit-tested; the macOS event-log wiring and listener
- card are not natively verified.
- 
- With Labs › Failure notices on (`labs.failure_notices`, off by default), the
--same explanation also appears for about six seconds as one click-through line
-+same explanation also appears for about six seconds as one click-through pill
- beside the HUD, reusing the Live text plate and placement. A new capture hides
- it at once, and the message travels with the HUD's failure event, so a launch
- never replays an old failure. The HUD's coral flash, its 600 ms, tones, and
-diff --git a/docs/features/labs.md b/docs/features/labs.md
-index 540590ff..e5878797 100644
---- a/docs/features/labs.md
-+++ b/docs/features/labs.md
-@@ -27,7 +27,7 @@ Feature             Pane  Toggle (settings.json, voinc settings)   On: what it d
- ├── Voice Filter (Dev) yes experimental.hex_microphone (macOS, Linux) Voice Filter joins the sidebar; feeds the Voinc Microphone (macOS driver, Linux PipeWire source)
- │                                        a stable build never feeds it; with the macOS driver installed it keeps the pane with Uninstall alone
- ├── Playground (Dev) yes  labs.playground                        a Playground sidebar item and ⇧⌘D open the story browser
--├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating
-+├── Live text       no    labs.live_text                         provisional words beside the HUD while dictating, over up to ten lines
- ├── Failure notices no    labs.failure_notices                   when a dictation fails, its explanation sits beside the HUD for about 6 s, or until the next capture starts
- ├── Live typing     no    labs.live_typing                       (Linux Wayland) provisional words as an underlined input-method preedit in the focused field; the final text is committed there instead of pasted
- ├── Settings search no    labs.settings_search                  a search field atop General filters its rows, Advanced's included
-@@ -2383,9 +2383,13 @@ vocabulary list itself (rewriting and search), and Linux's Terminal paste.
-   `run_setup_again_opens_the_first_run_on_linux_and_windows` in
-   [panes.rs](../../src/rune_ui/tests/panes.rs).
- - Live text: a streaming dictation shows what you have said so far while
--  you dictate, as one click-through line just past the recording HUD (every
--  OS; see [Streaming Finish](dictation.md#streaming-finish)). Off macOS the
--  line is placed with the HUD's own edge placement (`OverlayHandle::place`),
-+  you dictate, in a click-through pill just past the recording HUD (every
-+  OS; see [Streaming Finish](dictation.md#streaming-finish)). The words wrap
-+  over up to ten lines, and past that the oldest words give way with "…",
-+  cut between words, so the newest ones stay in view; the pill grows with
-+  the text and hugs the side the HUD is on, growing away from it. Off macOS
-+  the pill is placed with the HUD's own edge placement
-+  (`OverlayHandle::place`),
-   so with the HUD at the bottom it sits above the pill and the Windows
-   taskbar rather than under the pill (#797; not yet observed on Windows).
-   Its toggle
-@@ -2405,13 +2409,18 @@ vocabulary list itself (rewriting and search), and Linux's Terminal paste.
-   [dictation.rs](../../src/dictation.rs); the three tests in
-   [dictation/live_text.rs](../../src/dictation/live_text.rs) (a recording's end clears only its
-   own text); `a_spot_places_the_plate_just_past_the_hud`,
--  `a_short_line_hugs_its_words_in_the_middle`,
--  `a_long_line_stays_inside_the_overlay_on_one_line`, and
-+  `a_short_line_hugs_its_words`, `the_pill_hugs_the_side_the_hud_is_on`,
-+  `a_long_line_wraps_over_ten_lines_at_most`,
-+  `the_newest_words_stay_and_the_oldest_give_way`,
-+  `a_long_speculation_leaves_the_committed_words_out`,
-+  `short_words_stay_whole`,
-+  `prose_without_separators_cuts_between_characters`,
-+  `right_to_left_words_stay_inside_the_plate`, and
-   `no_words_draw_nothing` in
-   [rune_ui/live_text.rs](../../src/rune_ui/live_text.rs), whose opt-in
--  `snapshots` renders the line in light and dark; and
-+  `snapshots` renders the plate in light and dark; and
-   `live_text_hangs_just_past_the_plate_wherever_it_sits` in
--  [rune_hud/hud_placement.rs](../../src/rune_hud/hud_placement.rs). The line has no golden
-+  [rune_hud/hud_placement.rs](../../src/rune_hud/hud_placement.rs). The plate has no golden
-   and no `--snap` scene (overlays have none), and nothing headless checks
-   how it appears and hides on screen.
- - Failure notices: when a dictation fails, the same click-through plate that
 diff --git a/src/rune_ui/live_text.rs b/src/rune_ui/live_text.rs
-index 2ce7c63f..f0256955 100644
+index f9c225a18..d47c11d53 100644
 --- a/src/rune_ui/live_text.rs
 +++ b/src/rune_ui/live_text.rs
-@@ -1,10 +1,12 @@
+@@ -1,7 +1,9 @@
 -//! The live text plate (Labs): one click-through line
 -//! beside the recording HUD with what the dictation has said so far, on
 -//! every OS. It shows while a recording has text and hides when the
@@ -114,15 +13,10 @@ index 2ce7c63f..f0256955 100644
 +//! with "…", so the newest ones stay in view. It shows while a recording
 +//! has text and hides when the recording ends
 +//! ([`crate::dictation::live_text`]); `rune_hud` says where the HUD is,
- //! so the plate sits just past it, on the HUD's screen. Labs › Failure
--//! notices reuses the same plate for one line saying why a dictation failed,
--//! for a few seconds or until the next capture.
-+//! notices reuses the same plate for one line saying why a dictation
-+//! failed, for a few seconds or until the next capture.
- //!
- //! The overlay is prewarmed: macOS keeps it drawn while hidden and refreshes
- //! it before a reveal, so it never reappears with the last dictation's
-@@ -15,6 +17,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+ //! so the plate sits just past it, on the HUD's screen. A failed dictation
+ //! reuses the same plate for one line saying why, for a few seconds or until
+ //! the next capture, and a long dictation's first cancel press for the line
+@@ -16,6 +18,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
  use std::sync::{Mutex, OnceLock};
  use std::time::{Duration, Instant};
  
@@ -130,7 +24,7 @@ index 2ce7c63f..f0256955 100644
  use rune::{
      Anim, Cx, El, OverlayHandle, OverlayOptions, OverlayPlacement, OverlaySpec, ScreenEdge, row,
      text,
-@@ -23,19 +26,35 @@ use rune::{
+@@ -24,21 +27,37 @@ use rune::{
  use super::controls::Paint;
  use crate::transcription::engine::Partial;
  
@@ -162,6 +56,8 @@ index 2ce7c63f..f0256955 100644
  pub(crate) struct Plate {
 -    stable: String,
 -    tentative: String,
+-    /// Why the last dictation failed, shown instead of the live words while
+-    /// it lasts.
 +    /// The words shown, one string: the committed text, then a space, then
 +    /// the speculative one. [`Plate::tail`] is the byte where the
 +    /// speculative words start — 0 when there are none, a head "…" from
@@ -171,10 +67,12 @@ index 2ce7c63f..f0256955 100644
 +    /// Whether the pill hugs the overlay's bottom — the side the HUD is on
 +    /// when the HUD sits below the plate; otherwise it hugs the top.
 +    hug_bottom: bool,
-     /// Labs › Failure notices: why the last dictation failed, shown instead
-     /// of the live words while it lasts.
++    /// Why the last dictation failed, shown instead of the live words
++    /// while it lasts.
      failure: Option<String>,
-@@ -47,9 +66,35 @@ pub(crate) struct Plate {
+     /// Whether live words are being published (a recording is showing text).
+     live: bool,
+@@ -48,9 +67,35 @@ pub(crate) struct Plate {
  }
  
  impl Plate {
@@ -212,7 +110,7 @@ index 2ce7c63f..f0256955 100644
          self.live = true;
      }
  
-@@ -143,6 +188,16 @@ impl Spot {
+@@ -144,6 +189,16 @@ impl Spot {
          }
      }
  
@@ -229,7 +127,7 @@ index 2ce7c63f..f0256955 100644
      /// Places `overlay` for the plate to start at this spot.
      fn apply(self, overlay: &OverlayHandle<Plate>) {
          // Off macOS the HUD is placed with `place`, which picks the display
-@@ -262,7 +317,9 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
+@@ -260,7 +315,9 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
              if plate.failure.is_none() && !plate.shown {
                  // Placed and shown after the new words, so it appears
                  // where it belongs with them already drawn.
@@ -240,7 +138,7 @@ index 2ce7c63f..f0256955 100644
                  handle.show();
                  plate.mark_shown(true);
              }
-@@ -288,7 +345,9 @@ pub(crate) fn show_failure(message: &str) {
+@@ -294,7 +351,9 @@ fn show_for(message: &str, visible: Duration) {
          plate.show_failure(message);
          tx.instant();
          if !plate.shown {
@@ -251,7 +149,7 @@ index 2ce7c63f..f0256955 100644
              handle.show();
              plate.mark_shown(true);
          }
-@@ -395,39 +454,51 @@ fn is_blank(partial: &Partial) -> bool {
+@@ -401,39 +460,51 @@ fn is_blank(partial: &Partial) -> bool {
      partial.stable.trim().is_empty() && partial.tentative.trim().is_empty()
  }
  
@@ -326,7 +224,7 @@ index 2ce7c63f..f0256955 100644
  }
  
  fn view(plate_state: &Plate, cx: &mut Cx<Plate>) -> El {
-@@ -436,9 +507,18 @@ fn view(plate_state: &Plate, cx: &mut Cx<Plate>) -> El {
+@@ -442,9 +513,18 @@ fn view(plate_state: &Plate, cx: &mut Cx<Plate>) -> El {
          .key("live-text")
          .w_full()
          .h_full()
@@ -346,7 +244,7 @@ index 2ce7c63f..f0256955 100644
      if let Some(failure) = &plate_state.failure {
          let line = text(failure.clone())
              .key("failure")
-@@ -447,42 +527,27 @@ fn view(plate_state: &Plate, cx: &mut Cx<Plate>) -> El {
+@@ -453,42 +533,27 @@ fn view(plate_state: &Plate, cx: &mut Cx<Plate>) -> El {
              .color(p.danger());
          return root.child(plate(&p, line));
      }
@@ -407,7 +305,7 @@ index 2ce7c63f..f0256955 100644
  }
  
  #[cfg(test)]
-@@ -496,6 +561,17 @@ mod tests {
+@@ -502,6 +567,17 @@ mod tests {
      const LONG: &str = "So the plan for today is to finish the release notes, then check the \
          streaming numbers on the M4, and after lunch we can review the onboarding flow together";
      const HEBREW: &str = "אז התוכנית להיום";
@@ -425,7 +323,7 @@ index 2ce7c63f..f0256955 100644
  
      #[test]
      fn a_failure_notice_lasts_six_seconds() {
-@@ -541,14 +617,9 @@ mod tests {
+@@ -552,14 +628,9 @@ mod tests {
      }
  
      fn runtime(stable: &str, tentative: &str, dark: bool) -> Runtime<Plate> {
@@ -443,7 +341,7 @@ index 2ce7c63f..f0256955 100644
      }
  
      fn runtime_plate(plate: Plate, dark: bool) -> Runtime<Plate> {
-@@ -575,49 +646,121 @@ mod tests {
+@@ -586,49 +657,121 @@ mod tests {
      }
  
      #[test]
@@ -590,7 +488,7 @@ index 2ce7c63f..f0256955 100644
      }
  
      #[test]
-@@ -646,7 +789,26 @@ mod tests {
+@@ -657,7 +800,26 @@ mod tests {
          assert_eq!(rect(true), (700.0 - SIZE.0 / 2.0, 100.0 - PAD, SIZE.0));
          assert_eq!(
              rect(false),
@@ -618,7 +516,7 @@ index 2ce7c63f..f0256955 100644
          );
      }
  
-@@ -662,7 +824,7 @@ mod tests {
+@@ -673,7 +835,7 @@ mod tests {
          assert!(plate.should_hide());
          plate.show_failure("No microphone is available.".into());
          assert!(!plate.should_hide());
@@ -627,7 +525,7 @@ index 2ce7c63f..f0256955 100644
  
          // Once the notice is up, a later words end cannot hide it.
          plate.words_ended();
-@@ -674,19 +836,13 @@ mod tests {
+@@ -685,19 +847,13 @@ mod tests {
  
      #[test]
      fn a_failure_notice_takes_the_plate_from_the_live_words() {
@@ -652,7 +550,7 @@ index 2ce7c63f..f0256955 100644
      }
  
      #[test]
-@@ -715,6 +871,7 @@ mod tests {
+@@ -726,6 +882,7 @@ mod tests {
          for (name, stable, tentative) in [
              ("short", SHORT, ""),
              ("long", LONG, ""),

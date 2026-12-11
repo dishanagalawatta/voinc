@@ -78,146 +78,27 @@ JS?83{1OOh?650R&
 delta 17
 YcmaDZbx>-91urLqr>mdKI;Vst05(qr%>V!Z
 
-diff --git a/src/desktop/opencode_service.rs b/src/desktop/opencode_service.rs
-index d0f536c9..c2a2f3c4 100644
---- a/src/desktop/opencode_service.rs
-+++ b/src/desktop/opencode_service.rs
-@@ -1234,7 +1234,9 @@ pub(crate) mod tests {
-             .unwrap_err();
-         assert!(error.to_string().contains("exceeded"), "{error}");
-         assert!(
--            started.elapsed() < Duration::from_secs(2),
-+            started.elapsed() < Duration::from_secs(10),
-+            // The bound only has to survive a loaded parallel suite; the
-+            // operation's own deadline is the real guard.
-             "{:?}",
-             started.elapsed()
-         );
-@@ -1257,7 +1259,9 @@ pub(crate) mod tests {
-                 .unwrap_err();
-             assert!(error.to_string().contains("cancelled"), "{error}");
-             assert!(
--                started.elapsed() < Duration::from_secs(2),
-+                started.elapsed() < Duration::from_secs(10),
-+                // The bound only has to survive a loaded parallel suite; the
-+                // operation's own deadline is the real guard.
-                 "{:?}",
-                 started.elapsed()
-             );
-@@ -1309,7 +1313,9 @@ pub(crate) mod tests {
-         assert_eq!(response.status, 404);
-         assert_eq!(response.body, b"gone");
-         assert!(
--            started.elapsed() < Duration::from_secs(2),
-+            started.elapsed() < Duration::from_secs(10),
-+            // The bound only has to survive a loaded parallel suite; the
-+            // operation's own deadline is the real guard.
-             "{:?}",
-             started.elapsed()
-         );
-diff --git a/src/linux/icons.rs b/src/linux/icons.rs
-index af257dad..1338c358 100644
---- a/src/linux/icons.rs
-+++ b/src/linux/icons.rs
-@@ -62,6 +62,38 @@ pub(crate) fn install() -> Result<()> {
- 
- const MANAGED_MARK: &[u8] = b"X-Hex-Managed=true";
- 
-+/// The mark's own tEXt chunk: `Comment` text, then the mark.
-+const MANAGED_MARK_CHUNK: &[u8] = b"Comment\0X-Hex-Managed=true";
-+
-+/// The icon bytes without the mark chunk: the exact bytes builds older than
-+/// the mark wrote into the user's theme. A file that equals them is Voinc's
-+/// own icon that only lacks its mark, so it is replaced; a user's own icon
-+/// never byte-matches the art.
-+fn unmarked(png: &[u8]) -> Vec<u8> {
-+    let mut out = Vec::with_capacity(png.len());
-+    let (signature, mut rest) = png.split_at(png.len().min(8));
-+    out.extend_from_slice(signature);
-+    while rest.len() >= 12 {
-+        let length = u32::from_be_bytes(rest[..4].try_into().unwrap()) as usize;
-+        if rest.len() < 12 + length {
-+            break; // malformed tail: keep it as it is
-+        }
-+        let (chunk, remainder) = rest.split_at(12 + length);
-+        if !is_mark_chunk(chunk) {
-+            out.extend_from_slice(chunk);
-+        }
-+        rest = remainder;
-+    }
-+    out.extend_from_slice(rest);
-+    out
-+}
-+
-+fn is_mark_chunk(chunk: &[u8]) -> bool {
-+    chunk[4..8] == *b"tEXt"
-+        && chunk.len() == 12 + MANAGED_MARK_CHUNK.len()
-+        && chunk[8..8 + MANAGED_MARK_CHUNK.len()] == *MANAGED_MARK_CHUNK
-+}
-+
- fn install_in(data: &Path) -> Result<()> {
-     let mut wrote = false;
-     for (size, bytes) in ICONS {
-@@ -74,7 +106,7 @@ fn install_in(data: &Path) -> Result<()> {
-             Ok(metadata) if metadata.is_file() => {
-                 let current = std::fs::read(&path)
-                     .wrap_err_with(|| format!("could not read {}", path.display()))?;
--                current != bytes && managed(&current)
-+                current != bytes && (managed(&current) || current == unmarked(bytes))
-             }
-             Ok(_) => false,
-         };
-@@ -142,6 +174,29 @@ mod tests {
-     #[test]
-     fn every_icon_carries_the_managed_mark() {
-         assert!(ICONS.iter().all(|(_, bytes)| managed(bytes)));
-+        // The strip is exact: the unmarked bytes are the art, nothing else.
-+        for (_, bytes) in ICONS {
-+            let plain = unmarked(bytes);
-+            assert_ne!(plain, bytes);
-+            assert!(managed(bytes) && !managed(&plain));
-+            assert_eq!(plain, unmarked(&plain), "stripping twice changes nothing");
-+        }
-+    }
-+
-+    #[test]
-+    fn a_pre_mark_install_grows_its_mark() {
-+        let unique = std::time::SystemTime::now()
-+            .duration_since(std::time::UNIX_EPOCH)
-+            .unwrap()
-+            .as_nanos();
-+        let data = std::env::temp_dir().join(format!("voinc-icons-premark-{unique}"));
-+        // What builds older than the mark wrote: the art without its chunk.
-+        let path = data.join("icons/hicolor/48x48/apps/io.voinc.voinc.png");
-+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-+        std::fs::write(&path, unmarked(ICONS[3].1)).unwrap();
-+        install_in(&data).unwrap();
-+        assert_eq!(std::fs::read(&path).unwrap(), ICONS[3].1);
-+        std::fs::remove_dir_all(data).unwrap();
-     }
- 
-     #[test]
 diff --git a/src/rune_ui/capture_capsule/feed.rs b/src/rune_ui/capture_capsule/feed.rs
-index 086ac91a..251862f2 100644
+index 3335462f9..5f18ae4bb 100644
 --- a/src/rune_ui/capture_capsule/feed.rs
 +++ b/src/rune_ui/capture_capsule/feed.rs
-@@ -933,7 +933,7 @@ mod tests {
-                 to: Dest::new("SEER", "rule").session("ses_SEER"),
-                 suggested: vec![
-                     Dest::new("SEER", "rule").session("ses_SEER"),
--                    Dest::new("VOINC", "last sent").session("ses_HEX"),
-+                    Dest::new("VOINC", "last sent").session("ses_VOINC"),
-                 ],
-                 recent: vec![Dest::new("HOME", "yesterday").session("ses_HOME")],
-                 site: Some("seer.example.com".into()),
+@@ -1132,7 +1132,7 @@ mod tests {
+                     to: Dest::new("SEER", "rule").session("ses_SEER"),
+                     suggested: vec![
+                         Dest::new("SEER", "rule").session("ses_SEER"),
+-                        Dest::new("VOINC", "last sent").session("ses_HEX"),
++                        Dest::new("VOINC", "last sent").session("ses_VOINC"),
+                     ],
+                     recent: vec![Dest::new("HOME", "yesterday").session("ses_HOME")],
+                     site: Some("seer.example.com".into()),
 diff --git a/src/rune_ui/capture_capsule/flow.rs b/src/rune_ui/capture_capsule/flow.rs
-index a01e9f4e..bd0c7e5d 100644
+index fcda69d67..0d5e26f8b 100644
 --- a/src/rune_ui/capture_capsule/flow.rs
 +++ b/src/rune_ui/capture_capsule/flow.rs
-@@ -2563,12 +2563,12 @@ mod tests {
-                 search: true
-             })
-         );
+@@ -2929,12 +2929,12 @@ mod tests {
+         // capsule counts as the move that lets typing search.
+         assert_eq!(flow.hover(true, 0.5), []);
+         assert_eq!(flow.keys(), Some(CapsuleKeys::SuggestFold { search: true }));
 -        for typed in ["h", "e", "x"] {
 +        for typed in ["v", "o", "i", "n", "c"] {
              flow.input(Input::Type(typed.into()), 1.0);
@@ -229,90 +110,3 @@ index a01e9f4e..bd0c7e5d 100644
          assert_eq!(list.title, "All sessions");
          assert_eq!(
              list.rows().map(|d| d.name.as_str()).collect::<Vec<_>>(),
-diff --git a/src/rune_ui/onboarding_kit/typing.rs b/src/rune_ui/onboarding_kit/typing.rs
-index dccb43d3..4f05a1dc 100644
---- a/src/rune_ui/onboarding_kit/typing.rs
-+++ b/src/rune_ui/onboarding_kit/typing.rs
-@@ -1182,7 +1182,7 @@ mod tests {
-     #[test]
-     fn a_tapback_stays_on_the_line_above_it() {
-         // The second haha lands after Jay's next line, still on yours.
--        let src = "title Room\nboss Jay coral\nJay: so?\nstart\ntype ok\nsend\ntap haha 0.2 haha 0.8\nwait 0.3\nJay: STOP [0.5]\nend removed\nwith\nhex Yes, on my way.\nscore {voinc}\ntyped {secs}\n";
-+        let src = "title Room\nboss Jay coral\nJay: so?\nstart\ntype ok\nsend\ntap haha 0.2 haha 0.8\nwait 0.3\nJay: STOP [0.5]\nend removed\nwith\nvoinc Yes, on my way.\nscore {voinc}\ntyped {secs}\n";
-         let script: &'static Script = Box::leak(Box::new(scene_script::parse(src).unwrap()));
-         let scene = Scene::play(&Timing::default(), script);
-         let mine = scene.lines().iter().position(|l| l.text == "ok").unwrap();
-diff --git a/src/updater.rs b/src/updater.rs
-index 0a4bcf3d..1a94f418 100644
---- a/src/updater.rs
-+++ b/src/updater.rs
-@@ -253,9 +253,10 @@ pub struct Updater {
- impl Updater {
-     pub fn start() -> Self {
-         let method = platform::method();
--        let disabled = if !update_origin_configured() {
--            Some(DesktopUpdateStatus::Unavailable)
--        } else if option_env!("VOINC_TEST_BUILD") == Some("1") || updates_off_by_env() {
-+        let disabled = if !update_origin_configured()
-+            || option_env!("VOINC_TEST_BUILD") == Some("1")
-+            || updates_off_by_env()
-+        {
-             Some(DesktopUpdateStatus::Unavailable)
-         } else if crate::app_paths::is_local_build() {
-             Some(DesktopUpdateStatus::SourceBuild)
-@@ -1228,7 +1229,7 @@ mod tests {
-     fn the_manifest_url_names_app_artifact_and_channel() {
-         assert_eq!(
-             manifest_url("stable"),
--            "https://anoma.ly/release/hex/desktop/stable.json"
-+            "https://anoma.ly/release/voinc/desktop/stable.json"
-         );
-     }
- }
-diff --git a/src/updater/protocol.rs b/src/updater/protocol.rs
-index 24c1678e..2e5f4ae2 100644
---- a/src/updater/protocol.rs
-+++ b/src/updater/protocol.rs
-@@ -522,30 +522,34 @@ mod tests {
- 
-     #[test]
-     fn target_urls_resolve_against_the_manifest() {
--        let manifest = "https://anoma.ly/release/hex/desktop/stable.json";
-+        let manifest = "https://anoma.ly/release/voinc/desktop/stable.json";
-         assert_eq!(
-             resolve_url(manifest, "/release/voinc/files/abc/Voinc.zip").as_deref(),
--            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
-+            Some("https://anoma.ly/release/voinc/files/abc/Voinc.zip")
-         );
-         assert_eq!(
-             resolve_url(
--                "https://dev.anoma.ly/release/hex/desktop/dev.json",
-+                "https://dev.anoma.ly/release/voinc/desktop/dev.json",
-                 "/release/voinc/files/abc/Voinc.zip"
-             )
-             .as_deref(),
--            Some("https://dev.anoma.ly/release/hex/files/abc/Hex.zip")
-+            Some("https://dev.anoma.ly/release/voinc/files/abc/Voinc.zip")
-         );
-         assert_eq!(
-             resolve_url(manifest, "../files/abc/Voinc.zip").as_deref(),
--            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
-+            Some("https://anoma.ly/release/voinc/files/abc/Voinc.zip")
-         );
-         assert_eq!(
-             resolve_url(manifest, "files/abc/Voinc.zip").as_deref(),
--            Some("https://anoma.ly/release/hex/desktop/files/abc/Hex.zip")
-+            Some("https://anoma.ly/release/voinc/desktop/files/abc/Voinc.zip")
-         );
-         assert_eq!(
--            resolve_url(manifest, "https://anoma.ly/release/hex/files/abc/Hex.zip").as_deref(),
--            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
-+            resolve_url(
-+                manifest,
-+                "https://anoma.ly/release/voinc/files/abc/Voinc.zip"
-+            )
-+            .as_deref(),
-+            Some("https://anoma.ly/release/voinc/files/abc/Voinc.zip")
-         );
-         for elsewhere in [
-             "https://example.com/a",
