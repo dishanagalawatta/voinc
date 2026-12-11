@@ -35,7 +35,7 @@ impl LocalTranscriber {
             });
         }
         Ok(Self {
-            runtime: Runtime::Gguf(Gguf::load_cancellable(selection, canceled)?),
+            runtime: Runtime::Gguf(Box::new(Gguf::load_cancellable(selection, canceled)?)),
         })
     }
 

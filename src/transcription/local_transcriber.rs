@@ -30,7 +30,7 @@ pub struct LocalTranscriber {
 /// Google Transcribe's cloud runtime ([`crate::transcription::gemini::Gemini`],
 /// Labs › Google Transcribe), which loads no weights.
 enum Runtime {
-    Gguf(Gguf),
+    Gguf(Box<Gguf>),
     Gemini(crate::transcription::gemini::Gemini),
 }
 

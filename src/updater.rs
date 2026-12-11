@@ -517,9 +517,10 @@ pub struct Updater {
 impl Updater {
     pub fn start() -> Self {
         let method = platform::method();
-        let disabled = if !update_origin_configured() {
-            Some(DesktopUpdateStatus::Unavailable)
-        } else if option_env!("VOINC_TEST_BUILD") == Some("1") || updates_off_by_env() {
+        let disabled = if !update_origin_configured()
+            || option_env!("VOINC_TEST_BUILD") == Some("1")
+            || updates_off_by_env()
+        {
             Some(DesktopUpdateStatus::Unavailable)
         } else if crate::app_paths::is_local_build() {
             Some(DesktopUpdateStatus::SourceBuild)
