@@ -4423,7 +4423,7 @@ index 154761b8c..b04849af1 100644
          let mut session = match self.session.take() {
              Some(session) => session,
 diff --git a/src/transcription/local_transcriber.rs b/src/transcription/local_transcriber.rs
-index 5a8d610e6..d7474fa6b 100644
+index 5a8d610e6..5ea83aacf 100644
 --- a/src/transcription/local_transcriber.rs
 +++ b/src/transcription/local_transcriber.rs
 @@ -12,12 +12,30 @@ use crate::transcription::gpu_health;
@@ -4448,7 +4448,7 @@ index 5a8d610e6..d7474fa6b 100644
 +/// Google Transcribe's cloud runtime ([`crate::transcription::gemini::Gemini`],
 +/// Labs › Google Transcribe), which loads no weights.
 +enum Runtime {
-+    Gguf(Gguf),
++    Gguf(Box<Gguf>),
 +    Gemini(crate::transcription::gemini::Gemini),
 +}
 +
@@ -4560,7 +4560,7 @@ index 5a8d610e6..d7474fa6b 100644
  
 diff --git a/src/transcription/local_transcriber/wrapper.rs b/src/transcription/local_transcriber/wrapper.rs
 new file mode 100644
-index 000000000..952d2fc72
+index 000000000..770876ad7
 --- /dev/null
 +++ b/src/transcription/local_transcriber/wrapper.rs
 @@ -0,0 +1,259 @@
@@ -4601,7 +4601,7 @@ index 000000000..952d2fc72
 +            });
 +        }
 +        Ok(Self {
-+            runtime: Runtime::Gguf(Gguf::load_cancellable(selection, canceled)?),
++            runtime: Runtime::Gguf(Box::new(Gguf::load_cancellable(selection, canceled)?)),
 +        })
 +    }
 +

@@ -1,19 +1,20 @@
 diff --git a/src/updater.rs b/src/updater.rs
-index 55b8410a..d219c30e 100644
+index 69fe7ec96..613efac57 100644
 --- a/src/updater.rs
 +++ b/src/updater.rs
-@@ -253,7 +253,9 @@ pub struct Updater {
+@@ -517,7 +517,10 @@ pub struct Updater {
  impl Updater {
      pub fn start() -> Self {
          let method = platform::method();
 -        let disabled = if option_env!("VOINC_TEST_BUILD") == Some("1") || updates_off_by_env() {
-+        let disabled = if !update_origin_configured() {
-+            Some(DesktopUpdateStatus::Unavailable)
-+        } else if option_env!("VOINC_TEST_BUILD") == Some("1") || updates_off_by_env() {
++        let disabled = if !update_origin_configured()
++            || option_env!("VOINC_TEST_BUILD") == Some("1")
++            || updates_off_by_env()
++        {
              Some(DesktopUpdateStatus::Unavailable)
          } else if crate::app_paths::is_local_build() {
              Some(DesktopUpdateStatus::SourceBuild)
-@@ -479,6 +481,17 @@ impl Updater {
+@@ -716,6 +719,17 @@ impl Updater {
      }
  }
  
@@ -31,3 +32,13 @@ index 55b8410a..d219c30e 100644
  /// `VOINC_DISABLE_UPDATES=1` turns this launch's updater off, as a test build
  /// has it: no checks, no network, nothing offered. For copies of Voinc that
  /// must stay quiet, such as benchmarks (docs/perf.md).
+@@ -1159,7 +1173,8 @@ mod tests {
+     use super::*;
+ 
+     fn temporary(name: &str) -> PathBuf {
+-        let path = std::env::temp_dir().join(format!("voinc-updater-{name}-{}", std::process::id()));
++        let path =
++            std::env::temp_dir().join(format!("voinc-updater-{name}-{}", std::process::id()));
+         let _ = std::fs::remove_dir_all(&path);
+         std::fs::create_dir_all(&path).unwrap();
+         path
