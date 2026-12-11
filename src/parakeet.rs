@@ -1219,7 +1219,7 @@ impl Parakeet {
         &mut self,
         stream_options: &transcribe_cpp::StreamOptions,
         cancel: &transcribe_cpp::CancelToken,
-        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
+        drive: impl FnOnce(&mut dyn crate::transcription::stream_feed::StreamFeed) -> R,
     ) -> transcribe_cpp::Result<R> {
         let options = self.stream_run_options();
         self.session

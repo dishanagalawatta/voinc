@@ -206,6 +206,12 @@ if [ "${#FILES[@]}" -gt 0 ]; then
       s{    "hebrew",\n    "voinc",\n}{    "hebrew",\n};
       s{(    "vietnamese",\n)}{${1}    "voinc",\n};
     }
+    if ($ARGV =~ m{/suppression/secure_input\.rs$}) {
+      s{b"Voinc!"}{b"Voic"};
+    }
+    if ($ARGV =~ m{/windows/input/foreground\.rs$}) {
+      s{(fn blocks_hooks\(foreground: Elevation, )hex: }{${1}voinc: }g;
+    }
     s{rune::color::voinc\(}{rune::color::hex(}g;
     # --- restore protected tokens ---
     s{\x01([ABGKPDTPXYHMU])(\d+)\x01}{ $m{$1.$2} }ge;

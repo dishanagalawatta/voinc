@@ -117,7 +117,7 @@ pub(super) fn hex_elevation() -> Elevation {
 /// its token says elevated and Voinc's says not. Anything less certain
 /// re-arms, since a needless re-arm is cheap and a wrong skip leaves the
 /// shortcut dead.
-pub(super) fn blocks_hooks(foreground: Elevation, hex: Elevation) -> bool {
+pub(super) fn blocks_hooks(foreground: Elevation, voinc: Elevation) -> bool {
     foreground == Elevation::Elevated && voinc == Elevation::NotElevated
 }
 
