@@ -172,6 +172,7 @@ if [ "${#FILES[@]}" -gt 0 ]; then
     s{\b(Hexagon\w*)\b}{ $m{"H".++$n}=$1; "\x01H$n\x01" }ge;                # shape words, not the product
     s{^(\s*(?:pub\s+)?mod\s+)hex(\s*;)}{ $m{"M".++$n}=$&; "\x01M$n\x01" }gme;          # capture crate module name
     s{^(use\s+crate::hex;)}{ $m{"U".++$n}=$1; "\x01U$n\x01" }gme;
+    s{(build-hex-microphone-driver\.sh)}{ $m{"D".++$n}=$1; "\x01D$n\x01" }ge;              # script keeps its upstream name
     # --- renames, most specific first ---
     s{anomaly\.hex}{io.voinc.voinc}g;                                      # app id / bundle id / portal id
     s{anomaly-hex-identity}{voinc-identity}g;                              # settings migration key

@@ -78,7 +78,7 @@ cp "$root/target/release/scrawl-helper" "$bundle/Contents/MacOS/scrawl-helper"
 cp "$root/app/Info.plist" "$bundle/Contents/Info.plist"
 cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$bundle/Contents/Resources/"
 VOINC_VERSION="$version" VOINC_BUILD_NUMBER="$build_number" VOINC_TEAM_ID="$team_id" VOINC_CODESIGN_IDENTITY="${identity#-}" VOINC_SKIP_INSTALL_SCRIPT=1 \
-  "$root/scripts/build-voinc-microphone-driver.sh" "$bundle/Contents/Library" >&2
+  "$root/scripts/build-hex-microphone-driver.sh" "$bundle/Contents/Library" >&2
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$bundle/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build_number" "$bundle/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $bundle_id" "$bundle/Contents/Info.plist"
