@@ -19,7 +19,9 @@ sync. The sync workflow (P2) regenerates the `voinc` branch as:
 
 Goldens are not a patch either: before merging a sync PR, regenerate them on
 Linux (`VOINC_UPDATE_GOLDENS=1 cargo test --locked --bin voinc rune_ui`),
-look at every changed image, and commit the PNGs on the sync branch.
+look at every changed image, commit the PNGs on the sync branch, and refresh
+`docs/images/history.png` / `docs/images/output.png` from the matching
+golden renders (`rune-history-light.png` / `rune-output-light.png`).
 
 Generating a patch: make the change by hand on the rebranded tree, then
 

@@ -334,7 +334,7 @@ fi
 # sizes the waveform bars merge into noise. Derivation rules and the
 # regeneration recipe: .voinc/assets/README.md.
 say "== fork brand assets =="
-mkdir -p assets/logo resources/windows app/AppIcon.icon/Assets .github/assets
+mkdir -p assets/logo resources/windows resources/linux app/AppIcon.icon/Assets .github/assets
 for size in 16x16 24x24 32x32 48x48 64x64 128x128 256x256 512x512; do
   mkdir -p "packaging/linux/icons/hicolor/$size/apps"
   cp .voinc/assets/icons/hicolor/$size/apps/io.voinc.voinc.png \
@@ -347,6 +347,9 @@ cp .voinc/assets/logo/logo.svg assets/logo/logo.svg
 cp .voinc/assets/logo/logo-transparent.svg assets/logo/logo-transparent.svg
 cp .voinc/assets/macos/AppIcon-Image.png app/AppIcon.icon/Assets/Image.png
 cp .voinc/assets/voinc-icon.png .github/assets/voinc-icon.png
+cp .voinc/assets/linux/tray-symbolic.svg resources/linux/tray-symbolic.svg
+cp .voinc/assets/icons/menubar-idle@2x.png assets/icons/menubar-idle@2x.png
+cp .voinc/assets/icons/menubar-recording@2x.png assets/icons/menubar-recording@2x.png
 say "  (copied the logo and icon set from .voinc/assets/)"
 
 # ---------------------------------------------------------------------------

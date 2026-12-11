@@ -30,6 +30,17 @@ upstream's own icons at the same paths):
   Icon Composer layer canvas, white on alpha; `icon.json` is untouched.
 - `voinc-icon.png` — 192×192 plate as hicolor (mask of upstream's file, flat
   rgb(57,57,57)); full mark at the old glyph's area.
+- `linux/tray-symbolic.svg` — the Linux tray's symbolic icon
+  (`resources/linux/tray-symbolic.svg`): the nib subpath alone, scaled into
+  the 32×32 box, `currentColor` under the same `ColorScheme-Text` style
+  token upstream uses (so `linux::icons::tray_svg`'s default-color
+  replacement still lands), with the `X-Hex-Managed=true` comment the
+  installer greps for. Plasma/GNOME/Waybar prefer this themed icon over the
+  tray pixmap, so it must never carry upstream's hexagon art again.
+- `icons/menubar-idle@2x.png`, `icons/menubar-recording@2x.png` — the macOS
+  menu-bar status item templates: 36×36, black alpha = the nib alone (idle)
+  or the nib plus the recording dot at its corner; alpha is the shape, the
+  system tints it.
 
 Regenerating (only when the mark itself changes): render the SVG at 3628 px
 with inkscape, trim to the alpha bbox, force straight white RGB, and
