@@ -27,6 +27,14 @@ const TEXT_CAP: usize = 1024 * 1024;
 const READ_DEADLINE: Duration = Duration::from_secs(1);
 /// How long a restored clipboard waits for a slow reader.
 const SERVE_DEADLINE: Duration = Duration::from_secs(2);
+/// MIME type and value marking a transient paste as secret, so clipboard
+/// managers that honour it (CopyQ, Klipper) do not record a transcript that
+/// is only on the clipboard until the restore puts the previous one back:
+/// the Linux counterpart of macOS's `TransientType` markers and Windows'
+/// exclude-from-history marks. A paste that stays on the clipboard on
+/// purpose (an explicit copy, Labs › Keep dictation on clipboard) is
+/// offered by those paths instead, unmarked, as an ordinary entry.
+pub(crate) const SECRET_MARKER: (&str, &[u8]) = ("x-kde-passwordManagerHint", b"secret");
 
 /// The clipboard MIME types and X11 targets that carry plain text, preferred
 /// first.
@@ -126,7 +134,12 @@ impl Selection {
                     || (mime.starts_with("text/plain") && x11::holds("UTF8_STRING", bytes))
             }
             Self::X11 { transcript_owner } => {
+                // A transient paste is served from Voinc's own window (with
+                // the secret marker), not the `x11-clipboard` window an
+                // ordinary copy uses, so the content decides there.
                 x11::owner().is_ok_and(|owner| owner == transcript_owner)
+                    || x11::holds(mime, bytes)
+                    || (mime.starts_with("text/plain") && x11::holds("UTF8_STRING", bytes))
             }
         }
     }
@@ -141,6 +154,27 @@ impl Selection {
             Snapshot::X11(formats) => x11::serve(formats),
         }
     }
+
+    /// Takes the selection with a transient paste's content plus the
+    /// [`SECRET_MARKER`], so a clipboard manager honouring it does not
+    /// record the paste before the restore. Errors where Voinc cannot own
+    /// the selection itself (Wayland without data-control); callers fall
+    /// back to `wl-copy`, which offers a single format and so cannot carry
+    /// the marker.
+    pub(crate) fn serve_transient(self, mime: &str, bytes: &[u8]) -> Result<()> {
+        match self {
+            Self::Wayland => wayland::serve(transient_formats(mime, bytes)),
+            Self::XWayland | Self::X11 { .. } => x11::serve_transient(mime, bytes),
+        }
+    }
+}
+
+/// A transient paste's Wayland formats: its content, then the secret marker.
+fn transient_formats(mime: &str, bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
+    vec![
+        (mime.to_owned(), bytes.to_vec()),
+        (SECRET_MARKER.0.to_owned(), SECRET_MARKER.1.to_vec()),
+    ]
 }
 
 /// Whether this is a Wayland session whose compositor offers no
@@ -1097,6 +1131,59 @@ mod x11 {
         Ok(())
     }
 
+    /// Takes the CLIPBOARD selection with a transient paste's formats plus
+    /// the secret marker, served until another client takes it.
+    pub(super) fn serve_transient(mime: &str, bytes: &[u8]) -> Result<()> {
+        let (connection, _, _) = connect()?;
+        let intern =
+            |name: &[u8]| -> Result<u32> { Ok(connection.intern_atom(false, name)?.reply()?.atom) };
+        let utf8_string = intern(b"UTF8_STRING")?;
+        let mime_atom = intern(mime.as_bytes())?;
+        let marker = intern(SECRET_MARKER.0.as_bytes())?;
+        serve(transient_x11_formats(
+            mime,
+            bytes,
+            utf8_string,
+            mime_atom,
+            marker,
+        ))
+    }
+
+    /// A transient paste's X11 formats: its content under the MIME target
+    /// (and `UTF8_STRING` for text, as other clients offer it), then the
+    /// secret marker.
+    pub(super) fn transient_x11_formats(
+        mime: &str,
+        bytes: &[u8],
+        utf8_string: u32,
+        mime_atom: u32,
+        marker_atom: u32,
+    ) -> Vec<X11Format> {
+        let text = mime.starts_with("text/plain");
+        let type_ = if text { utf8_string } else { mime_atom };
+        let mut formats = vec![X11Format {
+            target: mime_atom,
+            type_,
+            format: 8,
+            data: bytes.to_vec(),
+        }];
+        if text && mime_atom != utf8_string {
+            formats.push(X11Format {
+                target: utf8_string,
+                type_: utf8_string,
+                format: 8,
+                data: bytes.to_vec(),
+            });
+        }
+        formats.push(X11Format {
+            target: marker_atom,
+            type_: utf8_string,
+            format: 8,
+            data: SECRET_MARKER.1.to_vec(),
+        });
+        formats
+    }
+
     fn serve_until_cleared(
         connection: &RustConnection,
         atoms: &Atoms,
@@ -1472,6 +1559,43 @@ mod tests {
             1000,
             std::iter::once((1000, "Xwayland-helper\n".to_owned()))
         ));
+    }
+
+    #[test]
+    fn a_transient_wayland_paste_carries_the_secret_marker() {
+        let formats = transient_formats("text/plain;charset=utf-8", b"words");
+        assert_eq!(
+            formats,
+            vec![
+                ("text/plain;charset=utf-8".to_owned(), b"words".to_vec()),
+                ("x-kde-passwordManagerHint".to_owned(), b"secret".to_vec()),
+            ]
+        );
+        assert_eq!(SECRET_MARKER.0, "x-kde-passwordManagerHint");
+        assert_eq!(SECRET_MARKER.1, b"secret");
+    }
+
+    #[test]
+    fn a_transient_x11_text_paste_offers_text_and_the_marker() {
+        // Atom ids are stand-ins: UTF8_STRING 10, the MIME name 20, the marker 30.
+        let formats = x11::transient_x11_formats("text/plain;charset=utf-8", b"words", 10, 20, 30);
+        let targets: Vec<u32> = formats.iter().map(|format| format.target).collect();
+        assert_eq!(targets, vec![20, 10, 30]);
+        assert_eq!(formats[0].type_, 10);
+        assert_eq!(formats[0].data, b"words");
+        assert_eq!(formats[2].data, b"secret");
+        // A MIME that is already UTF8_STRING is not offered twice.
+        let formats = x11::transient_x11_formats("UTF8_STRING", b"words", 10, 10, 30);
+        assert_eq!(formats.len(), 2);
+    }
+
+    #[test]
+    fn a_transient_x11_png_paste_offers_png_and_the_marker() {
+        let formats = x11::transient_x11_formats("image/png", b"png", 10, 20, 30);
+        let targets: Vec<u32> = formats.iter().map(|format| format.target).collect();
+        assert_eq!(targets, vec![20, 30]);
+        assert_eq!(formats[0].type_, 20);
+        assert_eq!(formats[1].data, b"secret");
     }
 
     #[test]

@@ -712,6 +712,15 @@ Ctrl+V. Nothing confirms the target read the paste, so a target stalled past
 the delay can paste the restored clipboard instead (see
 [#24](https://github.com/anomalyco/hex/issues/24)).
 
+Where Voinc owns the selection itself for such a paste — through XWayland
+with the lab below, through data-control, or on X11 — it also offers
+`x-kde-passwordManagerHint` set to `secret` beside the content, the marker
+CopyQ and Klipper honour, so they do not record the transcript during the
+restore window; the restored clipboard is then the only change they see.
+The `wl-copy` fallback, which offers a single format, cannot carry it.
+An explicit copy and Labs › Keep dictation on clipboard stay ordinary,
+unmarked entries.
+
 Labs › Keep dictation on clipboard (`voinc labs on keep-on-clipboard`, off by
 default) leaves each ordinary dictation on the clipboard instead: the paste
 snapshots nothing and schedules no restore, and a restore an earlier paste was
