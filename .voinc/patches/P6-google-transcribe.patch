@@ -1787,7 +1787,7 @@ index 7888c1430..692af34c0 100644
      check_golden("windows-labs", false, PANE_SIZE);
      check_golden("linux-labs", false, PANE_SIZE);
 diff --git a/src/transcription.rs b/src/transcription.rs
-index c2e815d17..9354976e8 100644
+index c2e815d17..075a18433 100644
 --- a/src/transcription.rs
 +++ b/src/transcription.rs
 @@ -14,6 +14,7 @@ pub(crate) mod definitions;
@@ -1806,7 +1806,16 @@ index c2e815d17..9354976e8 100644
  pub(crate) mod stream_tuning;
  pub(crate) mod subtitle_credits;
  pub(crate) mod transcript;
-@@ -84,6 +86,7 @@ pub struct SpeechBackend {
+@@ -57,6 +59,8 @@ use crate::transcription::models::{
+     ModelRuntime, TranscriptionModelId, TranscriptionSelection, validate,
+ };
+ #[cfg(target_os = "macos")]
++use crate::transcription::stream_feed::StreamFeed;
++#[cfg(target_os = "macos")]
+ pub use crate::transcription::transcript::{Transcript, TranscriptSegment};
+ 
+ /// Silence after a Unified English clip (400 ms at 16 kHz), so the model
+@@ -84,6 +88,7 @@ pub struct SpeechBackend {
  pub enum Transcriber {
      Gguf(Box<Parakeet>),
      AppleSpeech(AppleSpeech),
@@ -1814,7 +1823,7 @@ index c2e815d17..9354976e8 100644
  }
  
  #[cfg(target_os = "macos")]
-@@ -105,6 +108,7 @@ impl Transcriber {
+@@ -105,6 +110,7 @@ impl Transcriber {
                  .map(Box::new)
                  .map(Self::Gguf),
              ModelRuntime::AppleSpeech => AppleSpeech::load(selection).map(Self::AppleSpeech),
@@ -1822,7 +1831,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -112,15 +116,18 @@ impl Transcriber {
+@@ -112,15 +118,18 @@ impl Transcriber {
          match self {
              Self::Gguf(model) => model.matches_selection(selection),
              Self::AppleSpeech(model) => model.matches_selection(selection),
@@ -1842,7 +1851,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -133,6 +140,8 @@ impl Transcriber {
+@@ -133,6 +142,8 @@ impl Transcriber {
                  model.transcribe(&samples)
              }
              Self::AppleSpeech(model) => model.transcribe(&samples).map(|result| result.text),
@@ -1851,7 +1860,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -145,6 +154,7 @@ impl Transcriber {
+@@ -145,6 +156,7 @@ impl Transcriber {
                  model.transcribe_segments(&samples)
              }
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1859,7 +1868,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -161,6 +171,8 @@ impl Transcriber {
+@@ -161,6 +173,8 @@ impl Transcriber {
                  model.transcribe_segments_in(&samples, language)
              }
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1868,7 +1877,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -174,6 +186,7 @@ impl Transcriber {
+@@ -174,6 +188,7 @@ impl Transcriber {
              }
              // Apple Speech segments the whole clip itself.
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1876,7 +1885,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  
-@@ -183,6 +196,8 @@ impl Transcriber {
+@@ -183,6 +198,8 @@ impl Transcriber {
          match self {
              Self::Gguf(model) => model.timestamps(),
              Self::AppleSpeech(_) => crate::transcription::transcript::TimestampLevel::Segment,
@@ -1885,7 +1894,7 @@ index c2e815d17..9354976e8 100644
          }
      }
  }
-@@ -239,6 +254,7 @@ impl WarmTranscriber {
+@@ -239,6 +256,7 @@ impl WarmTranscriber {
      pub(crate) fn gguf_selection(&self) -> Option<&TranscriptionSelection> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.selection(),
@@ -1893,7 +1902,7 @@ index c2e815d17..9354976e8 100644
              _ => None,
          }
      }
-@@ -248,6 +264,7 @@ impl WarmTranscriber {
+@@ -248,6 +266,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_trailing_silence(&self) -> usize {
          match &self.active {
              Some(Transcriber::Gguf(model)) => trailing_silence_samples(model.model_id()),
@@ -1901,7 +1910,7 @@ index c2e815d17..9354976e8 100644
              _ => 0,
          }
      }
-@@ -275,6 +292,7 @@ impl WarmTranscriber {
+@@ -275,6 +294,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_options(&self) -> Option<&transcribe_cpp::StreamOptions> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.stream_options(),
@@ -1909,7 +1918,7 @@ index c2e815d17..9354976e8 100644
              _ => None,
          }
      }
-@@ -299,10 +317,11 @@ impl WarmTranscriber {
+@@ -299,10 +319,11 @@ impl WarmTranscriber {
          &mut self,
          stream_options: &transcribe_cpp::StreamOptions,
          cancel: &transcribe_cpp::CancelToken,
