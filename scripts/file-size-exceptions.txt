@@ -4,6 +4,10 @@ crates/capture/src/autocrop.rs 1825
 crates/capture/src/capture.rs 1999
 crates/router/src/routing/jev.rs 1873
 ios/HEXShared/DotScope.swift 1750
-src/capture_host.rs 1934
-src/meeting/query.rs 2265
+src/app_settings.rs 1513
+src/capture_host.rs 1828
+src/desktop/i18n/french.rs 1504
+src/desktop/i18n/portuguese.rs 1504
+src/desktop/i18n/russian.rs 1504
+src/meeting/query.rs 2262
 src/rune_ui/onboarding_kit/game.rs 2080

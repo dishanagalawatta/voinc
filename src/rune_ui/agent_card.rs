@@ -282,7 +282,12 @@ impl AgentCard {
                     skills[0],
                     ".claude/skills/voinc/SKILL.md",
                 ),
-                agent(Agent::Codex, true, skills[1], ".agents/skills/voinc/SKILL.md"),
+                agent(
+                    Agent::Codex,
+                    true,
+                    skills[1],
+                    ".agents/skills/voinc/SKILL.md",
+                ),
                 agent(
                     Agent::OpenCode,
                     true,

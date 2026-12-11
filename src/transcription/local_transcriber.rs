@@ -12,12 +12,30 @@ use crate::transcription::gpu_health;
 use crate::transcription::models::{
     TranscriptionModelId, TranscriptionSelection, download_with_progress, model_path, validate,
 };
+use crate::transcription::stream_feed::StreamFeed;
 use crate::transcription::{pad_gguf_samples, requires_closing_mark, trailing_silence_samples};
+
+mod wrapper;
 
 /// A word or segment's start and end (ms from the clip's start) and text.
 pub type TimedSpan = (i64, i64, String);
 
+/// A loaded transcriber for one selection: the runtime behind it decides
+/// whether weights on this machine or Google's cloud transcribe.
 pub struct LocalTranscriber {
+    runtime: Runtime,
+}
+
+/// One loaded transcriber: a GGUF model on this machine ([`Gguf`]), or
+/// Google Transcribe's cloud runtime ([`crate::transcription::gemini::Gemini`],
+/// Labs › Google Transcribe), which loads no weights.
+enum Runtime {
+    Gguf(Gguf),
+    Gemini(crate::transcription::gemini::Gemini),
+}
+
+/// A loaded GGUF transcriber: the concrete model session and its run options.
+struct Gguf {
     session: OfflineGgufSession,
     selection: TranscriptionSelection,
     options: RunOptions,
@@ -392,16 +410,12 @@ fn read_wav(reader: impl std::io::Read + std::io::Seek) -> Result<Vec<f32>> {
     Ok(samples)
 }
 
-impl LocalTranscriber {
+impl Gguf {
     /// Loads and prewarms `selection` where Settings › Speech engine says:
     /// on Auto a GPU unless it failed before under its current driver
     /// ([`gpu_health`], #856), on GPU the best GPU, on CPU the CPU. A GPU load
     /// or prewarm that fails retries on the CPU, and when the CPU works the
     /// GPU is remembered as failed.
-    pub fn load(selection: &TranscriptionSelection) -> Result<Self> {
-        Self::load_cancellable(selection, &AtomicBool::new(false))
-    }
-
     pub(crate) fn load_cancellable(
         selection: &TranscriptionSelection,
         canceled: &AtomicBool,
@@ -667,7 +681,7 @@ impl LocalTranscriber {
         &mut self,
         stream_options: &transcribe_cpp::StreamOptions,
         cancel: &transcribe_cpp::CancelToken,
-        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
+        drive: impl FnOnce(&mut dyn StreamFeed) -> R,
     ) -> transcribe_cpp::Result<R> {
         self.session
             .with_stream(&self.options, stream_options, cancel, drive)
@@ -707,19 +721,19 @@ impl LocalTranscriber {
 
     /// Transcribes a complete 16 kHz clip, padded as a dictation's clip is:
     /// the minimum duration, then Unified English's trailing silence.
-    pub(crate) fn transcribe_clip(&mut self, mut samples: Vec<f32>) -> Result<String> {
-        pad_gguf_samples(&mut samples, Some(self.model_id()));
+    fn transcribe_clip(&mut self, mut samples: Vec<f32>) -> Result<String> {
+        pad_gguf_samples(&mut samples, Some(self.selection.model));
         self.transcribe(&samples)
     }
 
     /// [`Self::transcribe_clip`] with the model's own segment and word times,
     /// chunked and padded exactly as the untimed run chunks and pads it, so
     /// the text matches and each chunk's times sit on the clip's timeline.
-    pub(crate) fn transcribe_timed(
+    fn transcribe_timed(
         &mut self,
         mut samples: Vec<f32>,
     ) -> Result<crate::transcription::transcript::Transcript> {
-        pad_gguf_samples(&mut samples, Some(self.model_id()));
+        pad_gguf_samples(&mut samples, Some(self.selection.model));
         let options = RunOptions {
             timestamps: self.finest_timestamps,
             ..self.options.clone()
@@ -771,7 +785,7 @@ impl LocalTranscriber {
 
     /// One meeting chunk with segment and word timings, padded as dictation
     /// pads a clip.
-    pub(crate) fn transcribe_segments(
+    fn transcribe_segments(
         &mut self,
         mut samples: Vec<f32>,
     ) -> Result<crate::transcription::transcript::Transcript> {
@@ -991,7 +1005,7 @@ impl LocalTranscriber {
         Ok(timed)
     }
 
-    pub fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
+    pub(crate) fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
         let run = |this: &mut Self| {
             this.session
                 .transcribe_chunked(samples, &this.options, this.max_audio_samples)
@@ -1138,7 +1152,7 @@ impl ModelSwap {
             SwapState::Ready {
                 selection,
                 transcriber,
-            } => (selection, transcriber.preference),
+            } => (selection, transcriber.preference()),
             SwapState::NeedsReload { selection, device } => (selection, *device),
             SwapState::Reloading {
                 wanted,
@@ -1170,11 +1184,11 @@ impl ModelSwap {
     /// because the running model fills the GPU: then it is dropped, and the
     /// engine reloads the selection once its own model is gone.
     fn place(&mut self, selection: TranscriptionSelection, transcriber: LocalTranscriber) {
-        if transcriber.gpu_full {
+        if transcriber.gpu_full() {
             tracing::info!(
                 "the GPU has no room for the new model beside the running one; loading it in its place"
             );
-            let device = transcriber.preference;
+            let device = transcriber.preference();
             drop(transcriber);
             self.state = SwapState::NeedsReload { selection, device };
         } else {
@@ -1373,7 +1387,7 @@ impl ModelSwap {
             unreachable!();
         };
         self.loaded = selection;
-        self.device = transcriber.preference;
+        self.device = transcriber.preference();
         Some(*transcriber)
     }
 

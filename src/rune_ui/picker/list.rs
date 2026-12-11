@@ -256,6 +256,9 @@ fn model_row(ui: &Ui, p: Paint, entry: &Entry) -> El {
     if let Some(note) = crate::rune_ui::model_import::note(p, def) {
         below = below.child(note);
     }
+    if let Some(note) = super::key_note(def, crate::labs::google_transcribe_in(&ui.settings)) {
+        below = below.child(line("key-note", note, p.warning()));
+    }
     if let Some(details) = crate::rune_ui::model_details::section(ui, p, def) {
         below = below.child(details);
     }
@@ -357,7 +360,7 @@ mod tests {
     use super::*;
 
     fn entries(language: &str) -> Vec<Entry> {
-        transcription_models::picker_models(language)
+        transcription_models::picker_models(language, false)
             .into_iter()
             .map(|(def, recommendation)| Entry {
                 supports: def.supports_language(language),

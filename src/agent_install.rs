@@ -878,7 +878,9 @@ mod tests {
         install(&paths, Agent::Pi).unwrap();
         assert_eq!(std::fs::read(&shared).unwrap(), SKILL.as_bytes());
         assert!(
-            !home.join(".pi/agent/skills/voinc-annotate/SKILL.md").exists(),
+            !home
+                .join(".pi/agent/skills/voinc-annotate/SKILL.md")
+                .exists(),
             "no second copy is written"
         );
     }
@@ -1033,7 +1035,8 @@ mod tests {
         );
         assert_eq!(
             overridden.hex_skill_path(Agent::OpenCode),
-            temp.path().join("config-home/opencode/skills/voinc/SKILL.md")
+            temp.path()
+                .join("config-home/opencode/skills/voinc/SKILL.md")
         );
         assert_eq!(
             overridden.hex_skill_path(Agent::Pi),
@@ -1363,7 +1366,8 @@ mod tests {
 
         /// Where a test's launches keep their marker.
         fn marker(env: &Environment) -> PathBuf {
-            env.home.join("Library/Application Support/voinc/cli-linked")
+            env.home
+                .join("Library/Application Support/voinc/cli-linked")
         }
 
         /// Every voinc under `root`, so a test can say nothing was linked.

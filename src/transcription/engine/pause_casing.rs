@@ -184,7 +184,6 @@ const PROPER_NOUNS: &[&str] = &[
     "greek",
     "haskell",
     "hebrew",
-    "voinc",
     "hindi",
     "html",
     "india",
@@ -235,6 +234,7 @@ const PROPER_NOUNS: &[&str] = &[
     "typescript",
     "vercel",
     "vietnamese",
+    "voinc",
     "vue",
     "wednesday",
 ];

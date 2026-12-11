@@ -330,7 +330,7 @@ mod tests {
     /// A small scene with one autocorrect, for the camera's slow motion: the
     /// shipping scene fixes its typos by hand instead.
     fn autocorrected() -> Onboard {
-        const SRC: &str = "title Room\nboss Jay coral\nJay: so?\nstart\ncareful So sorry for the inconvience\nautocorrect inconvience -> inconvenience\nsend\nend removed\nwith\nhex Yes, on my way.\nscore {voinc}\ntyped {secs}\n";
+        const SRC: &str = "title Room\nboss Jay coral\nJay: so?\nstart\ncareful So sorry for the inconvience\nautocorrect inconvience -> inconvenience\nsend\nend removed\nwith\nvoinc Yes, on my way.\nscore {voinc}\ntyped {secs}\n";
         let script: &'static Script = Box::leak(Box::new(scene_script::parse(SRC).unwrap()));
         let mut s = Onboard::new(Flow::Versus);
         s.scene = Scene::play(&s.timing, script);

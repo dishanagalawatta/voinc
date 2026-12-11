@@ -2724,9 +2724,15 @@ mod tests {
     #[test]
     fn suggestions_stop_at_three() {
         let mut flow = Flow::new();
-        let suggested = ["SEER", "VOINC", "HOME", "A VERY LONG SESSION TITLE", "FIFTH"]
-            .map(|name| Dest::new(name, ""))
-            .to_vec();
+        let suggested = [
+            "SEER",
+            "VOINC",
+            "HOME",
+            "A VERY LONG SESSION TITLE",
+            "FIFTH",
+        ]
+        .map(|name| Dest::new(name, ""))
+        .to_vec();
         flow.input(
             Input::Routed(Route::Rule {
                 to: Dest::new("OTHER", "rule"),
@@ -2923,7 +2929,7 @@ mod tests {
         // capsule counts as the move that lets typing search.
         assert_eq!(flow.hover(true, 0.5), []);
         assert_eq!(flow.keys(), Some(CapsuleKeys::SuggestFold { search: true }));
-        for typed in ["h", "e", "x"] {
+        for typed in ["v", "o", "i", "n", "c"] {
             flow.input(Input::Type(typed.into()), 1.0);
         }
         let (query, list) = done(&flow, 1.0).open.unwrap();
@@ -3042,7 +3048,10 @@ mod tests {
             "title and folder"
         );
         assert_eq!(names("ses_3"), ["Voinc release notes"], "the id");
-        assert!(names("voinc search").is_empty(), "every word, in one session");
+        assert!(
+            names("voinc search").is_empty(),
+            "every word, in one session"
+        );
     }
 
     #[test]

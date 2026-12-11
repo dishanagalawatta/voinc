@@ -4,7 +4,7 @@ use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use super::{
-    DemoPlaybackTrack, DemoSourceKind, VOINC_MICROPHONE_SAMPLE_RATE, TunedFilterConfig,
+    DemoPlaybackTrack, DemoSourceKind, TunedFilterConfig, VOINC_MICROPHONE_SAMPLE_RATE,
     WAVEFORM_BARS, compute_peaks, span_for_source,
 };
 

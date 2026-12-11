@@ -51,6 +51,7 @@ pub enum TranscriptionModelId {
     KbWhisperMedium,
     GraniteSpeech5,
     AppleSpeech,
+    GeminiTranscribe,
     Custom(CustomModelId),
 }
 
@@ -92,6 +93,7 @@ impl TranscriptionModelId {
             Self::KbWhisperMedium => "kb_whisper_medium",
             Self::GraniteSpeech5 => "granite_speech_5",
             Self::AppleSpeech => "apple_speech",
+            Self::GeminiTranscribe => "gemini_transcribe",
             Self::Custom(id) => id.as_str(),
         }
     }
@@ -100,11 +102,14 @@ impl TranscriptionModelId {
         matches!(self, Self::Custom(_))
     }
 
-    /// A model behind its own Labs toggle: an import, or Parakeet Ultra. A
-    /// saved choice of one stays saved while it can't run, and the listener
-    /// runs a fallback (`custom_models::runnable`).
+    /// A model behind its own Labs toggle: an import, Parakeet Ultra, or
+    /// Google Transcribe. A saved choice of one stays saved while it can't
+    /// run, and the listener runs a fallback (`custom_models::runnable`).
     pub const fn is_labs_gated(self) -> bool {
-        matches!(self, Self::Custom(_) | Self::ParakeetUltra)
+        matches!(
+            self,
+            Self::Custom(_) | Self::ParakeetUltra | Self::GeminiTranscribe
+        )
     }
 }
 
@@ -135,6 +140,7 @@ impl FromStr for TranscriptionModelId {
             "kb_whisper_medium" => Ok(Self::KbWhisperMedium),
             "granite_speech_5" => Ok(Self::GraniteSpeech5),
             "apple_speech" => Ok(Self::AppleSpeech),
+            "gemini_transcribe" => Ok(Self::GeminiTranscribe),
             _ => CustomModelId::parse(value)
                 .map(Self::Custom)
                 .ok_or_else(|| eyre!("unknown transcription model: {value}")),
@@ -332,11 +338,14 @@ pub(crate) fn choices_for_runtime(language: &str) -> Vec<ModelChoice> {
 /// Every available model in the picker's order for `language`: its
 /// recommendations first, each with its badge, then the other models that
 /// support it, then those that would change the language.
-pub(crate) fn picker_models(language: &str) -> Vec<(ModelRef, Option<Recommendation>)> {
+pub(crate) fn picker_models(
+    language: &str,
+    google_transcribe_lab: bool,
+) -> Vec<(ModelRef, Option<Recommendation>)> {
     let recommended = choices_for_runtime(language);
     let others = MODELS
         .iter()
-        .filter(|model| model.available())
+        .filter(|model| model.available() || model.listed_without_key_with(google_transcribe_lab))
         .filter(|model| recommended.iter().all(|choice| choice.model.id != model.id));
     let (supporting, switching): (Vec<_>, Vec<_>) =
         others.partition(|model| model.supports_language(language));
@@ -507,12 +516,18 @@ pub fn is_installed(model: &ModelDefinition, language: &str) -> bool {
         ModelRuntime::AppleSpeech => crate::apple_speech::AppleSpeech::is_ready(language),
         #[cfg(not(target_os = "macos"))]
         ModelRuntime::AppleSpeech => false,
+        // Google Transcribe installs with the person's API key.
+        ModelRuntime::Gemini => crate::transcription::gemini::api_key().is_some(),
     }
 }
 
 pub fn is_verified(model: &ModelDefinition) -> bool {
     if let TranscriptionModelId::Custom(id) = model.id {
         return super::custom_models::status(id) == super::custom_models::Status::Ready;
+    }
+    if matches!(model.runtime, ModelRuntime::Gemini) {
+        // Nothing to verify against a file: the key is the install.
+        return crate::transcription::gemini::api_key().is_some();
     }
     let Ok(path) = model_path(model) else {
         return false;
@@ -737,6 +752,12 @@ pub fn download_with_stage_progress(
     stage: &AtomicU8,
 ) -> Result<PathBuf> {
     let ModelRuntime::Gguf(artifact) = &model.runtime else {
+        if matches!(model.runtime, ModelRuntime::Gemini) {
+            bail!(
+                "{} has no download: its Gemini API key is its install (Labs › Google Transcribe)",
+                model.name
+            );
+        }
         bail!("{} is installed and managed by macOS", model.name);
     };
     // An import has nothing to download: Voinc checks its own copy. A catalog
@@ -1164,6 +1185,80 @@ mod tests {
     }
 
     #[test]
+    fn gemini_transcribe_is_offered_only_with_its_lab_and_key() {
+        let gemini = definition(TranscriptionModelId::GeminiTranscribe);
+        assert_eq!(
+            gemini.available(),
+            crate::labs::google_transcribe() && crate::transcription::gemini::api_key().is_some()
+        );
+        assert!(gemini.streams && gemini.accepts_language_hint);
+        assert_eq!(gemini.languages.as_ref(), &["*"]);
+        for language in [AUTO_LANGUAGE, "en", "de"] {
+            assert!(
+                choices_for_runtime(language)
+                    .iter()
+                    .all(|choice| choice.model.id != gemini.id),
+                "Google Transcribe is never recommended ({language})"
+            );
+        }
+        let saved = TranscriptionSelection {
+            model: gemini.id,
+            language: "de".into(),
+        };
+        assert!(validate_saved(&saved).is_ok());
+        if !gemini.available() {
+            assert!(validate(&saved).is_err());
+            assert_eq!(
+                super::super::custom_models::runnable(&saved),
+                super::super::custom_models::fallback()
+            );
+        }
+        let settings = crate::app_settings::AppSettings {
+            transcription: saved.clone(),
+            ..Default::default()
+        };
+        assert!(
+            crate::labs::Feature::GoogleTranscribe
+                .off_refusal(&settings)
+                .is_none(),
+            "turning it off while selected is allowed; the listener falls back"
+        );
+        assert!(
+            crate::labs::Feature::BenchmarkDetails
+                .off_refusal(&settings)
+                .is_none()
+        );
+    }
+
+    /// The picker lists Google Transcribe while its lab is on even before
+    /// its key arrives, so the row can say what it needs instead of leaving
+    /// a saved choice and the Labs card with nowhere to point. The lab off
+    /// hides it, as does a lab the OS lacks.
+    ///
+    /// This reads no process state: the rendered proof is the golden scenes
+    /// `picker-google` and `google-settings`, whose picker and General row
+    /// pass `labs::google_transcribe_in(&settings)` — the wiring itself.
+    #[test]
+    fn gemini_transcribe_is_listed_while_its_lab_is_on_even_without_its_key() {
+        let gemini = definition(TranscriptionModelId::GeminiTranscribe);
+        for model in MODELS {
+            let expected = model.id == gemini.id;
+            assert!(
+                !model.listed_without_key_with(false),
+                "{} lists with its lab off",
+                model.name
+            );
+            assert_eq!(
+                model.listed_without_key_with(true),
+                expected,
+                "{} listed with the lab on",
+                model.name
+            );
+        }
+        assert!(!gemini.available(), "the key is missing, so it can't run");
+    }
+
+    #[test]
     fn hebrew_recommends_the_ivrit_fine_tune_with_its_hint() {
         use Recommendation::{Recommended, Vocabulary};
         use TranscriptionModelId::{IvritWhisperLargeV3Turbo, WhisperLargeV3Turbo};
@@ -1398,7 +1493,7 @@ mod tests {
             .iter()
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::AppleSpeech | ModelRuntime::Gemini => None,
             })
             .chain([&SPEECH_DETECTOR_ARTIFACT]);
         for artifact in artifacts {
@@ -1437,7 +1532,7 @@ mod tests {
             .iter()
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::AppleSpeech | ModelRuntime::Gemini => None,
             })
             .chain([&SPEECH_DETECTOR_ARTIFACT]);
         for artifact in artifacts {
@@ -1462,10 +1557,12 @@ mod tests {
         // clips.
         let streaming = MODELS
             .iter()
-            .filter(|model| model.streams)
+            .filter(|model| model.streams && matches!(model.runtime, ModelRuntime::Gguf(_)))
             .map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => artifact.variant.to_string(),
-                ModelRuntime::AppleSpeech => panic!("a streaming model has a GGUF artifact"),
+                ModelRuntime::AppleSpeech | ModelRuntime::Gemini => {
+                    panic!("a streaming model has a GGUF artifact")
+                }
             })
             .collect::<Vec<_>>();
         assert_eq!(
@@ -1725,7 +1822,7 @@ mod tests {
     #[test]
     fn the_picker_lists_every_model_with_the_language_s_recommendations_first() {
         let ids = |language| {
-            picker_models(language)
+            picker_models(language, false)
                 .into_iter()
                 .map(|(model, recommendation)| (model.id, recommendation))
                 .collect::<Vec<_>>()
@@ -1967,6 +2064,7 @@ mod tests {
                 UnderdogBark3Clean,
                 ParakeetUltra,
                 Nemotron35Asr,
+                GeminiTranscribe,
             ]
         );
     }

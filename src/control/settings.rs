@@ -224,6 +224,12 @@ fn unknown(name: &str) -> ControlError {
     )
 }
 
+/// The one setting whose value is a secret.
+const GOOGLE_API_KEY: &str = "google_transcribe.api_key";
+
+/// What `get` and `list` show for a saved secret instead of the secret.
+const SECRET_SHOWN: &str = "saved in your system's keychain";
+
 fn value_of(key: &Key, json: &Value) -> SettingValue {
     describe(key, json, &access::Environment::current())
 }
@@ -240,6 +246,11 @@ fn describe(key: &Key, json: &Value, environment: &access::Environment<'_>) -> S
             _ => Value::Null,
         },
         Kind::NumberChoice(_) => Value::String(raw.to_string()),
+        // A saved secret is never printed; whether one is saved is.
+        _ if key.key == GOOGLE_API_KEY => match raw {
+            Value::Null => Value::Null,
+            _ => Value::String(SECRET_SHOWN.into()),
+        },
         _ => raw,
     };
     SettingValue {
@@ -884,6 +895,10 @@ mod tests {
                 audio_retention: Some(crate::app_settings::MeetingRetention::Day),
                 opencode_model: Some("anthropic/claude-haiku".into()),
                 recording_indicator_display: Some(r"\\.\DISPLAY2".into()),
+                ..Default::default()
+            },
+            google_transcribe: crate::app_settings::GoogleTranscribeSettings {
+                api_key: Some("test-key".into()),
                 ..Default::default()
             },
             ..Default::default()
@@ -2296,6 +2311,33 @@ mod tests {
                 "invalid-value",
                 "{bad}"
             );
+        }
+    }
+    /// The Gemini key is a secret: `get` and `list` show whether one is
+    /// saved, never the key itself.
+    #[test]
+    fn the_gemini_key_is_never_printed() {
+        let mut settings = AppSettings::default();
+        settings.google_transcribe.api_key = Some("test-key-do-not-print".into());
+        for value in get(&settings, GOOGLE_API_KEY).unwrap() {
+            assert_eq!(value.value, Value::String(SECRET_SHOWN.into()));
+        }
+        let listed = list(&settings);
+        let key = listed
+            .iter()
+            .find(|value| value.key == GOOGLE_API_KEY)
+            .unwrap();
+        assert_eq!(key.value, Value::String(SECRET_SHOWN.into()));
+        assert!(
+            !serde_json::to_string(&listed)
+                .unwrap()
+                .contains("test-key-do-not-print"),
+            "the key must not appear anywhere in the listing"
+        );
+
+        settings.google_transcribe.api_key = None;
+        for value in get(&settings, GOOGLE_API_KEY).unwrap() {
+            assert_eq!(value.value, Value::Null);
         }
     }
 }

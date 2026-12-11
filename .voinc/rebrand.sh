@@ -192,7 +192,7 @@ if [ "${#FILES[@]}" -gt 0 ]; then
     # string fixtures (the lookbehind reads the escape `n` as a word
     # character). The rune colour parser is library API and keeps its own
     # name: undo the general rule where it appears.
-    if ($ARGV =~ m{/onboarding_kit/scene_script\.rs$}) {
+    if ($ARGV =~ m{/onboarding_kit/(scene_script|typing)\.rs$|/versus/stage_fx\.rs$}) {
       s{(?<![0-9A-Za-z_])hex: (?!f64)}{voinc: }g;
       s{(\\n)hex( )}{${1}voinc${2}}g;
     }
@@ -202,12 +202,36 @@ if [ "${#FILES[@]}" -gt 0 ]; then
     if ($ARGV =~ m{/rune_ui/meeting_capsules/panel\.rs$}) {
       s{(fn agent_prompt\()hex: }{${1}voinc: }g;
     }
+    if ($ARGV =~ m{/pause_casing\.rs$}) {
+      s{    "hebrew",\n    "voinc",\n}{    "hebrew",\n};
+      s{(    "vietnamese",\n)}{${1}    "voinc",\n};
+    }
     s{rune::color::voinc\(}{rune::color::hex(}g;
     # --- restore protected tokens ---
     s{\x01([ABGKPDTPXYHMU])(\d+)\x01}{ $m{$1.$2} }ge;
   '
 fi
 say "  (done: ${#FILES[@]} files)"
+
+# site/public/skill.md is embedded by agent_install.rs and shipped to coding
+# agents, so its `hex ...` command examples must name voinc even though
+# site/ stays pristine. Same protections as the main pass (anoma.ly URLs and
+# upstream conversation links keep their spelling; the bare repo URL becomes
+# the fork's, as everywhere else).
+if [ -f site/public/skill.md ]; then
+  perl -0777 -i -pe '
+    my %m; my $n = 0;
+    s{(github\.com/anomalyco/hex/(?:issues|pull|discussions)\S*)}{ $m{"P".++$n}=$1; "\x01P$n\x01" }ge;
+    s{anomalyco/hex}{dishanagalawatta/voinc}g;
+    s{(github\.com/anomalyco\S*)}{ $m{"G".++$n}=$1; "\x01G$n\x01" }ge;
+    s{([\w.-]*anoma\.ly\S*)}{ $m{"A".++$n}=$1; "\x01A$n\x01" }ge;
+    s{\bHex\b}{Voinc}g;
+    s{\bHEX\b}{VOINC}g;
+    s{(?<![0-9A-Za-z_])hex(?![0-9A-Za-z_:])}{voinc}g;
+    s{\x01([PGA])(\d+)\x01}{ $m{$1.$2} }ge;
+  ' site/public/skill.md
+  say "  (site/public/skill.md commands renamed for the fork)"
+fi
 
 # ---------------------------------------------------------------------------
 # 2b. Cargo.lock: rename the workspace's own package entries.

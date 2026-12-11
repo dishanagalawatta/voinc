@@ -1,4 +1,5 @@
 use super::*;
+use crate::transcription::stream_feed::StreamFeed;
 
 /// Latest sample offset (1 s at 16 kHz) at which an empty-vocabulary stream
 /// may reopen once focused-window screen terms land, before any partial was
@@ -104,33 +105,6 @@ impl Drop for LiveStream {
         if !self.finished {
             let _ = self.commands.send(Command::Cancel { stream: self.id });
         }
-    }
-}
-
-/// Feeds whatever part of the clip the stream has not seen, then finalizes.
-/// The clip is authoritative: a stream fed well past its trimmed end, or one
-/// that produced nothing, is reported unusable so the caller falls back.
-/// The live stream as the worker drives it.
-pub(super) trait StreamFeed {
-    fn feed(&mut self, samples: &[f32]) -> Result<(), String>;
-    fn finalize(&mut self) -> Result<String, String>;
-    fn partial(&self) -> Partial;
-    /// Raises the clip samples the opening check ignores. Only ever increases.
-    fn raise_ignored_head(&mut self, _head: usize) {}
-    /// Where the stream's text starts in the audio it heard, in milliseconds,
-    /// once it has finalized; `None` when the model gives no timing.
-    fn text_start_ms(&self) -> Option<u64> {
-        None
-    }
-    /// Where the stream's text ends in the audio it heard, in milliseconds,
-    /// once it has finalized; `None` when the model gives no timing.
-    fn text_end_ms(&self) -> Option<u64> {
-        None
-    }
-    /// The distinct language tags the model's raw decode carries, in order of
-    /// first appearance, once it has finalized; empty when it emits none.
-    fn language_tags(&self) -> Vec<String> {
-        Vec::new()
     }
 }
 
@@ -386,7 +360,7 @@ const STEADY_NOISE_MAX_DB: f32 = -40.0;
 /// capture's own sounds (the pre-roll, the start tone) are ignored at the
 /// head. A raw decode carrying two different language tags means it changed
 /// language mid-clip, so the whole clip decides too.
-pub(super) struct PauseCap<'a, S> {
+pub(super) struct PauseCap<'a, S: ?Sized> {
     stream: &'a mut S,
     speech: crate::transcription::pause_segmenter::SpeechFrames,
     /// Samples not yet a whole 20 ms frame.
@@ -418,7 +392,7 @@ pub(super) struct PauseCap<'a, S> {
     opening_slack: usize,
 }
 
-impl<'a, S: StreamFeed> PauseCap<'a, S> {
+impl<'a, S: StreamFeed + ?Sized> PauseCap<'a, S> {
     pub(super) fn new(stream: &'a mut S, trailing_silence: usize) -> Self {
         Self {
             stream,
@@ -523,7 +497,7 @@ impl<'a, S: StreamFeed> PauseCap<'a, S> {
     }
 }
 
-impl<S: StreamFeed> StreamFeed for PauseCap<'_, S> {
+impl<S: StreamFeed + ?Sized> StreamFeed for PauseCap<'_, S> {
     fn raise_ignored_head(&mut self, head: usize) {
         self.head_ignored = self.head_ignored.max(head);
     }
@@ -734,7 +708,7 @@ pub(super) struct FeedStats {
 /// command interrupts the stream.
 pub(super) fn drive_stream(
     id: u64,
-    stream: &mut impl StreamFeed,
+    stream: &mut dyn StreamFeed,
     commands: &Receiver<Command>,
     stalled: &AtomicBool,
     partials: Option<&Partials>,
@@ -827,7 +801,7 @@ pub(super) fn drive_stream(
 /// begin or finish, model work, shutdown) closes it and is returned.
 pub(super) fn drive_yielding(
     id: u64,
-    stream: &mut impl StreamFeed,
+    stream: &mut dyn StreamFeed,
     commands: &Receiver<Command>,
     yielding: Yielding,
     deferred: &mut VecDeque<Command>,
@@ -871,7 +845,7 @@ pub(super) fn drive_yielding(
 }
 
 pub(super) fn finish_stream(
-    stream: &mut impl StreamFeed,
+    stream: &mut dyn StreamFeed,
     clip: &[f32],
     fed: usize,
 ) -> Result<String, String> {
@@ -893,6 +867,16 @@ pub(super) fn finish_stream(
         return Err("the stream returned no text".into());
     }
     Ok(text)
+}
+
+impl super::TranscriptionEngine {
+    /// Asks the engine to re-read whether the loaded model can stream now:
+    /// Google Transcribe's batch-only choice gates its live sessions from
+    /// outside the engine, so saving that choice sends this instead of
+    /// waiting for the next dictation's command.
+    pub fn note_streams_setting_changed(&self) {
+        let _ = self.commands.send(super::Command::PublishStreams);
+    }
 }
 
 #[cfg(test)]

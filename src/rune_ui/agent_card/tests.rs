@@ -77,7 +77,9 @@ fn window(scene: &str, home: &std::path::Path, env: Option<cli::Environment>) ->
 fn mac(root: &TempDir) -> (cli::Environment, std::path::PathBuf) {
     let home = root.path().join("home");
     let homebrew = root.path().join("homebrew");
-    let exe = root.path().join("Applications/Voinc.app/Contents/MacOS/voinc");
+    let exe = root
+        .path()
+        .join("Applications/Voinc.app/Contents/MacOS/voinc");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&homebrew).unwrap();
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
