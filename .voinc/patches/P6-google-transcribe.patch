@@ -5109,3 +5109,16 @@ index 000000000..8d3d627e8
 +        Vec::new()
 +    }
 +}
+diff --git a/src/parakeet.rs b/src/parakeet.rs
+index cc8917749..fc4e3ed64 100644
+--- a/src/parakeet.rs
++++ b/src/parakeet.rs
+@@ -1219,7 +1219,7 @@ impl Parakeet {
+         &mut self,
+         stream_options: &transcribe_cpp::StreamOptions,
+         cancel: &transcribe_cpp::CancelToken,
+-        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
++        drive: impl FnOnce(&mut dyn crate::transcription::stream_feed::StreamFeed) -> R,
+     ) -> transcribe_cpp::Result<R> {
+         let options = self.stream_run_options();
+         self.session
