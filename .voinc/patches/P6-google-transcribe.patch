@@ -1787,7 +1787,7 @@ index 7888c1430..692af34c0 100644
      check_golden("windows-labs", false, PANE_SIZE);
      check_golden("linux-labs", false, PANE_SIZE);
 diff --git a/src/transcription.rs b/src/transcription.rs
-index c2e815d17..075a18433 100644
+index c2e815d17..b1311d265 100644
 --- a/src/transcription.rs
 +++ b/src/transcription.rs
 @@ -14,6 +14,7 @@ pub(crate) mod definitions;
@@ -1894,7 +1894,15 @@ index c2e815d17..075a18433 100644
          }
      }
  }
-@@ -239,6 +256,7 @@ impl WarmTranscriber {
+@@ -231,6 +248,7 @@ impl WarmTranscriber {
+         match &self.active {
+             Some(Transcriber::Gguf(model)) => model.model_id(),
+             Some(Transcriber::AppleSpeech(_)) => Some(TranscriptionModelId::AppleSpeech),
++            Some(Transcriber::Gemini(model)) => Some(model.model_id()),
+             None => None,
+         }
+     }
+@@ -239,6 +257,7 @@ impl WarmTranscriber {
      pub(crate) fn gguf_selection(&self) -> Option<&TranscriptionSelection> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.selection(),
@@ -1902,7 +1910,7 @@ index c2e815d17..075a18433 100644
              _ => None,
          }
      }
-@@ -248,6 +266,7 @@ impl WarmTranscriber {
+@@ -248,6 +267,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_trailing_silence(&self) -> usize {
          match &self.active {
              Some(Transcriber::Gguf(model)) => trailing_silence_samples(model.model_id()),
@@ -1910,7 +1918,7 @@ index c2e815d17..075a18433 100644
              _ => 0,
          }
      }
-@@ -275,6 +294,7 @@ impl WarmTranscriber {
+@@ -275,6 +295,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_options(&self) -> Option<&transcribe_cpp::StreamOptions> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.stream_options(),
@@ -1918,7 +1926,7 @@ index c2e815d17..075a18433 100644
              _ => None,
          }
      }
-@@ -299,10 +319,11 @@ impl WarmTranscriber {
+@@ -299,10 +320,11 @@ impl WarmTranscriber {
          &mut self,
          stream_options: &transcribe_cpp::StreamOptions,
          cancel: &transcribe_cpp::CancelToken,
@@ -5109,16 +5117,3 @@ index 000000000..8d3d627e8
 +        Vec::new()
 +    }
 +}
-diff --git a/src/parakeet.rs b/src/parakeet.rs
-index cc8917749..fc4e3ed64 100644
---- a/src/parakeet.rs
-+++ b/src/parakeet.rs
-@@ -1219,7 +1219,7 @@ impl Parakeet {
-         &mut self,
-         stream_options: &transcribe_cpp::StreamOptions,
-         cancel: &transcribe_cpp::CancelToken,
--        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
-+        drive: impl FnOnce(&mut dyn crate::transcription::stream_feed::StreamFeed) -> R,
-     ) -> transcribe_cpp::Result<R> {
-         let options = self.stream_run_options();
-         self.session
