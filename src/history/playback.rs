@@ -271,8 +271,10 @@ mod tests {
 
     #[test]
     fn start_validates_recording_and_finishes_silently_without_opening_output() {
-        let directory =
-            std::env::temp_dir().join(format!("voinc-playback-silent-{}", crate::history::now_ms()));
+        let directory = std::env::temp_dir().join(format!(
+            "voinc-playback-silent-{}",
+            crate::history::now_ms()
+        ));
         recordings::write(
             &directory,
             11,

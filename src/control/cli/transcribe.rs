@@ -269,24 +269,31 @@ fn refusal(status: u16, code: &str, model: &str) -> ControlReply {
             "model-unavailable",
             format!("Voinc can't use `{model}`; run `voinc model list` to see what it has"),
         ),
-        "invalid-request" => ControlReply::error("failed", "Voinc refused the request; update Voinc"),
+        "invalid-request" => {
+            ControlReply::error("failed", "Voinc refused the request; update Voinc")
+        }
         "unsupported-audio" | "invalid-audio" => ControlReply::error(
             "failed",
             "Voinc couldn't read the audio it was sent; update Voinc",
         ),
-        "length-required" => ControlReply::error("failed", "Voinc refused the upload; update Voinc"),
+        "length-required" => {
+            ControlReply::error("failed", "Voinc refused the upload; update Voinc")
+        }
         "resource-exhausted" => ControlReply::error(
             "resource-exhausted",
             "Voinc says the audio is too large or too long to transcribe",
         ),
         "model-not-ready" => ControlReply::error("model-unavailable", not_ready(model)),
-        "queue-full" => {
-            ControlReply::error("busy", "Voinc is busy with another transcription; try again")
-        }
+        "queue-full" => ControlReply::error(
+            "busy",
+            "Voinc is busy with another transcription; try again",
+        ),
         "upload-timeout" => {
             ControlReply::error("failed", "Voinc timed out reading the audio; try again")
         }
-        "cancelled" => ControlReply::error("failed", "Voinc cancelled the transcription; try again"),
+        "cancelled" => {
+            ControlReply::error("failed", "Voinc cancelled the transcription; try again")
+        }
         "service-gone" => ControlReply::error(
             "unavailable",
             "Voinc's transcription service stopped; try again",
@@ -306,7 +313,10 @@ fn refusal(status: u16, code: &str, model: &str) -> ControlReply {
                 "resource-exhausted",
                 "Voinc says the audio is too large to transcribe",
             ),
-            429 => ControlReply::error("busy", "Voinc is busy with another transcription; try again"),
+            429 => ControlReply::error(
+                "busy",
+                "Voinc is busy with another transcription; try again",
+            ),
             _ if code.is_empty() || code.starts_with("http-") => {
                 ControlReply::error("failed", format!("Voinc answered HTTP {status}"))
             }

@@ -247,7 +247,8 @@ mod tests {
     }
     #[test]
     fn failed_system_track_keeps_microphone_and_stats() {
-        let dir = std::env::temp_dir().join(format!("voinc-write-isolation-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("voinc-write-isolation-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("system.wav")).unwrap();
         let (sender, receiver) = std::sync::mpsc::sync_channel(8);
         sender

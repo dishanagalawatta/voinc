@@ -101,6 +101,7 @@ rodio = { version = "0.23.0", default-features = false, features = ["playback", 
 rubato = "5.0.1"
 rustfft = "6.4.1"
 same-file = "1.0.6"
+base64 = "0.22.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["unbounded_depth"] }
 serde_path_to_error = "0.1"
@@ -121,6 +122,12 @@ zeroize = "1.9.0"
 # `native-tls`, not `native-tls-no-default`: ureq 3.4 checks the former's
 # name and panics on any https request without it.
 ureq = { version = "3.4.2", default-features = false, features = ["native-tls"] }
+# The Gemini Live API's WebSocket (`transcription::gemini`): TLS through the
+# same `native-tls` ureq uses, so a managed network's roots are trusted.
+tungstenite = { version = "0.28.0", default-features = false, features = ["handshake", "native-tls"] }
+# The TLS of Google's Live WebSocket, over the same roots ureq trusts; a
+# direct dependency so the session can wrap its own socket and tunnels.
+native-tls = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 capture-core = { path = "crates/capture-core" }
@@ -137,6 +144,8 @@ objc2-foundation = "0.3.2"
 objc2-service-management = { version = "0.3.2", features = ["SMAppService"] }
 ratatui = "0.30.2"
 screencapturekit = { version = "=11.0.0", features = ["macos_15_0"] }
+# The OS keychain holds the Gemini API key (`transcription::gemini::key_store`).
+keyring = { version = "3.6.3", features = ["apple-native"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The `xx-hotkey-v1` modifiers `wayland_scanner` generates in
@@ -161,6 +170,10 @@ x11rb = { version = "0.14.0", features = ["xkb", "xtest", "randr"] }
 # no library to the link; the `wayland` feature's memmap path is unused.
 xkbcommon = { version = "=0.9.0", default-features = false }
 zbus = { version = "6.1.0", default-features = false, features = ["tokio", "proxy"] }
+# The Secret Service of the session bus holds the Gemini API key
+# (`transcription::gemini::key_store`), over zbus and Rust crypto, so no
+# system dbus library is required.
+keyring = { version = "3.6.3", features = ["async-secret-service", "async-io", "crypto-rust"] }
 
 # The desktop UI, and Annotate (Scrawl's capture engine), compiled into
 # every desktop build (`capture.enabled`).
@@ -185,6 +198,9 @@ wgpu = { version = "30", default-features = false, features = ["std", "parking_l
 
 [target.'cfg(target_os = "windows")'.dependencies]
 arboard = { version = "3.6.1", default-features = false, features = ["image-data"] }
+# Credential Manager holds the Gemini API key
+# (`transcription::gemini::key_store`).
+keyring = { version = "3.6.3", features = ["windows-native"] }
 # The Schannel connector `net::tls12` builds; the same crate and version ureq
 # already uses for TLS, so nothing new is compiled.
 native-tls = { version = "0.2.18", default-features = false }

@@ -661,6 +661,16 @@ pub(crate) fn transcription_terms(max_terms: usize, max_chars: usize) -> Vec<Str
     terms_for(&transcription_entries(), max_terms, max_chars)
 }
 
+/// The terms a Bias model rides with its decode (Google Transcribe's
+/// customVocabulary): the same boost gate [`transcription_bias`] reads,
+/// capped at `max_terms` and `max_chars`.
+pub(crate) fn biasing_terms(max_terms: usize, max_chars: usize) -> Vec<String> {
+    if VocabularyBoost::from_index(BOOST.load(Ordering::Relaxed)) == VocabularyBoost::Off {
+        return Vec::new();
+    }
+    transcription_terms(max_terms, max_chars)
+}
+
 fn terms_for(entries: &[VocabularyEntry], max_terms: usize, max_chars: usize) -> Vec<String> {
     entries[..vocabulary_terms_count(entries, max_terms, max_chars)]
         .iter()
@@ -1463,7 +1473,8 @@ mod tests {
 
     #[test]
     fn saved_entries_read_without_loading_settings() {
-        let directory = std::env::temp_dir().join(format!("voinc-vocabulary-{}", std::process::id()));
+        let directory =
+            std::env::temp_dir().join(format!("voinc-vocabulary-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("settings.json");
         assert_eq!(read_from(&path).unwrap(), []);

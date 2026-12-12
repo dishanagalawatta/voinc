@@ -241,6 +241,9 @@ mod tests {
             append("I love Voinc", "Voinc", true),
             Some("I love Voinc\nHex".to_owned())
         );
-        assert_eq!(append_with("we ship friday, Voinc", "Voinc", true, true), None);
+        assert_eq!(
+            append_with("we ship friday, Voinc", "Voinc", true, true),
+            None
+        );
     }
 }

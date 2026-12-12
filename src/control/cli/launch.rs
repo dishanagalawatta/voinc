@@ -124,7 +124,9 @@ fn start_reply() -> ControlReply {
     }
     let executable = match std::env::current_exe() {
         Ok(executable) => executable,
-        Err(error) => return ControlReply::error("failed", format!("couldn't find voinc: {error}")),
+        Err(error) => {
+            return ControlReply::error("failed", format!("couldn't find voinc: {error}"));
+        }
     };
     let mut command = std::process::Command::new(executable);
     command

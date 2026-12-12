@@ -85,6 +85,10 @@ pub enum ModelRuntime {
     /// A GGUF file: the catalog's pinned artifact, or an import's own.
     Gguf(Cow<'static, GgufArtifact>),
     AppleSpeech,
+    /// Google Transcribe: Google's Gemini speech models in the cloud,
+    /// behind the person's own Gemini API key (Labs › Google Transcribe).
+    /// It downloads nothing; the key is its install.
+    Gemini,
 }
 
 impl ModelRuntime {
@@ -145,6 +149,10 @@ impl ModelDefinition {
     pub(crate) fn available_where(&self, k_quants: bool, parakeet_ultra: bool) -> bool {
         match (&self.runtime, self.id) {
             (ModelRuntime::AppleSpeech, _) => false,
+            (ModelRuntime::Gemini, _) => {
+                crate::labs::google_transcribe()
+                    && crate::transcription::gemini::api_key().is_some()
+            }
             (ModelRuntime::Gguf(_), TranscriptionModelId::Custom(id)) => {
                 super::custom_models::usable(id)
                     && (!super::custom_models::uses_k_quants(id) || k_quants)
@@ -152,6 +160,17 @@ impl ModelDefinition {
             (ModelRuntime::Gguf(_), TranscriptionModelId::ParakeetUltra) => parakeet_ultra,
             (ModelRuntime::Gguf(_), _) => true,
         }
+    }
+
+    /// Whether the picker lists the model while it can't run yet, so its
+    /// row can say what it needs: Google Transcribe's install is its key,
+    /// and hiding the model would leave its Labs card and any saved choice
+    /// with nowhere to point. Every other reader keeps [`Self::available`].
+    /// The lab state comes from the caller — the window's render reads
+    /// `labs::google_transcribe_in(&settings)`, so a fixture scene can name
+    /// it without moving what other scenes render.
+    pub(crate) fn listed_without_key_with(&self, google_transcribe_lab: bool) -> bool {
+        matches!(self.runtime, ModelRuntime::Gemini) && google_transcribe_lab
     }
 
     pub fn supports_language(&self, language: &str) -> bool {
@@ -242,6 +261,7 @@ impl ModelDefinition {
     pub fn size_label(&self) -> String {
         match &self.runtime {
             ModelRuntime::AppleSpeech => "Managed".into(),
+            ModelRuntime::Gemini => "Cloud".into(),
             ModelRuntime::Gguf(artifact) if artifact.bytes >= 1_000_000_000 => {
                 format!("{:.1} GB", artifact.bytes as f64 / 1_000_000_000.0)
             }
@@ -258,6 +278,9 @@ impl ModelDefinition {
                 super::readiness::vocabulary_use_for_architecture(artifact.architecture)
             }
             ModelRuntime::AppleSpeech => VocabularyUse::None,
+            // Google's customVocabulary biases its decode toward the terms,
+            // like Parakeet's heads do.
+            ModelRuntime::Gemini => VocabularyUse::Bias,
         }
     }
 
@@ -271,6 +294,10 @@ impl ModelDefinition {
             ModelRuntime::Gguf(artifact) => {
                 crate::dictation::vocabulary::terms_read(entries, artifact.architecture)
             }
+            // Google takes the first terms in list order, at most 1000.
+            ModelRuntime::Gemini => entries
+                .len()
+                .min(crate::transcription::gemini::MAX_VOCABULARY),
             _ => 0,
         }
     }
@@ -307,7 +334,7 @@ impl ModelDefinition {
     pub fn download_bytes(&self) -> Option<u64> {
         match &self.runtime {
             ModelRuntime::Gguf(artifact) => Some(artifact.bytes),
-            ModelRuntime::AppleSpeech => None,
+            ModelRuntime::AppleSpeech | ModelRuntime::Gemini => None,
         }
     }
 }
@@ -641,5 +668,17 @@ pub const MODELS: &[ModelDefinition] = &[
         languages: languages(&["*"]),
         accepts_language_hint: true,
         supports_language_detection: false,
+    },
+    ModelDefinition {
+        id: TranscriptionModelId::GeminiTranscribe,
+        name: text("Google Transcribe (Gemini)"),
+        realtime: "Cloud",
+        // Google publishes no comparable error rate for these models.
+        word_error_rate: None,
+        streams: true,
+        runtime: ModelRuntime::Gemini,
+        languages: languages(&["*"]),
+        accepts_language_hint: true,
+        supports_language_detection: true,
     },
 ];

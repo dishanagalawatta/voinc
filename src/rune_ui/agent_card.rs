@@ -329,7 +329,12 @@ impl AgentCard {
                     skills[1],
                     ".claude/skills/voinc/SKILL.md",
                 ),
-                agent(Agent::Codex, true, skills[2], ".agents/skills/voinc/SKILL.md"),
+                agent(
+                    Agent::Codex,
+                    true,
+                    skills[2],
+                    ".agents/skills/voinc/SKILL.md",
+                ),
                 agent(Agent::Pi, false, Missing, ".pi/agent/skills/voinc/SKILL.md"),
             ],
             cli: Some(cli::Status {

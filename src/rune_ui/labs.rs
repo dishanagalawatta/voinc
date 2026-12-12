@@ -8,6 +8,7 @@
 
 mod backup_microphone;
 mod clipboard_phrase;
+mod google_transcribe;
 mod group;
 #[cfg(target_os = "macos")]
 mod hud_height;
@@ -221,6 +222,16 @@ pub(super) struct Store {
     pub(super) clipboard_phrase: TextEdit,
     /// Whether `clipboard_phrase` started from the saved phrase.
     pub(super) clipboard_phrase_synced: bool,
+    /// The Gemini API key being typed, and the saved key it was seeded
+    /// from. A draft whose text still equals the seed changes nothing, so
+    /// `drafted()` never rewrites a saved key while Labs stays closed.
+    pub(super) api_key: TextEdit,
+    pub(super) api_key_seeded: Option<String>,
+    /// Whether the store opened at all: an unopened store projects
+    /// nothing, so another editor's draft save never touches the key.
+    /// The saved key is `None` when there is none — that must not read as
+    /// unopened, or a first key could never be saved through the field.
+    pub(super) api_key_open: bool,
     /// Labs › HUD height's slider while it drags: the point gap shown
     /// before release saves it.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -410,6 +421,29 @@ impl Store {
         self.project_stop_phrase(settings);
         self.project_signature(settings);
         self.project_clipboard_phrase(settings);
+        self.project_api_key(settings);
+    }
+
+    /// Writes the typed key into the candidate settings, once it differs
+    /// from the seed the store opened with (an empty draft clears it).
+    pub(super) fn project_api_key(&self, settings: &mut crate::app_settings::AppSettings) {
+        if !self.api_key_open {
+            return;
+        }
+        let text = self.api_key.text.trim();
+        let key = (!text.is_empty()).then(|| text.to_owned());
+        if self.api_key_seeded.as_deref() != Some(text) {
+            settings.google_transcribe.api_key = key;
+        }
+    }
+
+    /// Re-seeds the API-key draft from the saved settings: the Labs page's
+    /// single entry point runs it, so a save elsewhere (CLI, older store)
+    /// is picked up on the next open.
+    pub(super) fn seed_api_key(&mut self, settings: &crate::app_settings::AppSettings) {
+        self.api_key_seeded = settings.google_transcribe.api_key.clone();
+        self.api_key = TextEdit::new(self.api_key_seeded.clone().unwrap_or_default());
+        self.api_key_open = true;
     }
 
     /// Which lab fields hold typing `settings` don't have yet.
@@ -554,6 +588,7 @@ fn open(ui: &mut Ui, tx: &mut Tx) {
         .sync_signature(&ui.settings.labs.signature_text);
     ui.lab_store
         .sync_clipboard_phrase(&ui.settings.labs.clipboard_phrase_text);
+    ui.lab_store.seed_api_key(&ui.settings);
     tx.settle();
 }
 
@@ -1179,6 +1214,12 @@ fn flip(ui: &mut Ui, lab: Lab) {
 /// A lab's own settings, on its card while it's on: how long the model sits
 /// unused before it unloads, or the screenshot shortcut and folder.
 fn extras(ui: &Ui, p: Paint, entry: &Row, layer: &mut Vec<El>) -> Option<El> {
+    // The key shows whether Google Transcribe is on or off: it is what makes
+    // the runtime available at all. Skip live streaming shows while it is
+    // on: it is how dictation runs then.
+    if matches!(entry.lab, Lab::Feature(Feature::GoogleTranscribe)) {
+        return Some(google_transcribe::body(ui, p, entry.on));
+    }
     if !entry.on {
         return None;
     }

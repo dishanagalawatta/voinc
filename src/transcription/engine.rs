@@ -63,9 +63,9 @@ pub(crate) type Offline = Box<dyn FnOnce(&mut Model, Vec<f32>) -> Result<String,
 /// `None` instead of the model when dictation claimed the engine first.
 pub(crate) type Background = Box<dyn FnOnce(Option<&mut Model>) + Send>;
 
-/// A healthy finish decodes at most a couple of seconds of buffered audio.
-/// Past this the stream is aborted and the clip is transcribed offline.
-const STREAM_FINISH_DEADLINE: Duration = Duration::from_millis(1_500);
+/// A healthy finish decodes at most a couple of seconds of buffered audio
+/// (Google's live session needs up to 2.5 s to settle). Past this, offline.
+const STREAM_FINISH_DEADLINE: Duration = Duration::from_millis(3_000);
 /// Audio fed past the clip's trimmed end (a release handled late) that the
 /// stream may still keep. The audio owner caps live feeding at the release
 /// plus the base tail (`DictationCapture::limit_stream_to`), but audio that
@@ -193,6 +193,9 @@ pub(crate) enum Command {
         selection: crate::transcription::models::TranscriptionSelection,
         reply: SyncSender<std::result::Result<(), String>>,
     },
+    /// A save asks the engine to re-read whether the loaded model can
+    /// stream now (Google Transcribe's batch-only choice).
+    PublishStreams,
     Background {
         /// The dictation generation when the work was submitted.
         generation: u64,
@@ -1265,6 +1268,9 @@ impl Worker {
                     let current = self.requests.load(Ordering::Acquire) == generation;
                     work(if current { self.model() } else { None });
                 }
+                // A save asked the engine to re-read whether the loaded
+                // model can stream; the publish below does it.
+                Command::PublishStreams => {}
                 Command::Shutdown => return,
                 // Stale input for a stream that already ended.
                 Command::Feed { .. } | Command::Cancel { .. } => {}
@@ -1559,6 +1565,7 @@ impl Worker {
 
 #[cfg(test)]
 mod tests {
+    use super::super::stream_feed::StreamFeed;
     use super::*;
 
     #[test]
@@ -1587,6 +1594,17 @@ mod tests {
         assert!(matches!(ended, StreamEnd::Cancelled));
         assert!(deferred.is_empty());
         assert_eq!(fake.fed.len(), 16);
+    }
+
+    #[test]
+    fn a_batch_only_save_asks_the_engine_to_re_read_its_streams() {
+        let (engine, commands) = TranscriptionEngine::for_test();
+        engine.note_streams_setting_changed();
+        let received: Vec<_> = commands.try_iter().collect();
+        assert!(
+            matches!(received.as_slice(), [Command::PublishStreams]),
+            "the save sends exactly one PublishStreams"
+        );
     }
 
     #[test]

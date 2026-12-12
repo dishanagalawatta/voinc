@@ -77,7 +77,9 @@ fn window(scene: &str, home: &std::path::Path, env: Option<cli::Environment>) ->
 fn mac(root: &TempDir) -> (cli::Environment, std::path::PathBuf) {
     let home = root.path().join("home");
     let homebrew = root.path().join("homebrew");
-    let exe = root.path().join("Applications/Voinc.app/Contents/MacOS/voinc");
+    let exe = root
+        .path()
+        .join("Applications/Voinc.app/Contents/MacOS/voinc");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&homebrew).unwrap();
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
@@ -752,7 +754,8 @@ fn the_sheet_keeps_its_height_and_fits_the_smallest_window() {
         "/usr/local/bin/hex: Permission denied (os error 13), and a good deal more to say about it than fits on one line"
             .to_owned(),
     );
-    failed.error = Some("/Users/you/.claude/skills/voinc/SKILL.md: Read-only file system".to_owned());
+    failed.error =
+        Some("/Users/you/.claude/skills/voinc/SKILL.md: Read-only file system".to_owned());
     let rt = sheet(failed, small);
     let dialog = rect(&rt, "agent-setup");
     assert!(

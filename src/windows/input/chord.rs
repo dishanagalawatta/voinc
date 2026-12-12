@@ -14,8 +14,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 use super::modifiers::{LeftControl, altgr_only, note_left_control};
 use super::{
-    CAPTURE_NAMED_KEYS, VOINC_INJECTED, MOUSE_KEYS, ModifierState, NUMPAD_DOWN, NUMPAD_ENTER,
-    VK_CAPITAL, WindowsHotkey, key_down, track_numpad,
+    CAPTURE_NAMED_KEYS, MOUSE_KEYS, ModifierState, NUMPAD_DOWN, NUMPAD_ENTER, VK_CAPITAL,
+    VOINC_INJECTED, WindowsHotkey, key_down, track_numpad,
 };
 use crate::app_settings::{HotkeyModifiers, ModifierSide};
 

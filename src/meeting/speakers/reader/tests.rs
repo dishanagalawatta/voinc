@@ -297,8 +297,10 @@ fn untrusted(at_ms: u64, reason: Untrusted) -> Evidence {
 }
 
 fn folder(name: &str) -> std::path::PathBuf {
-    let folder =
-        std::env::temp_dir().join(format!("voinc-speaker-reader-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!(
+        "voinc-speaker-reader-{name}-{}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
