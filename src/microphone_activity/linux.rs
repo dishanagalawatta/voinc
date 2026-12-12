@@ -756,14 +756,14 @@ mod tests {
             apps,
             [
                 PlayingApplication {
-                    id: "voinc-player".into(),
-                    name: "voinc-player".into(),
-                    targets: vec!["5".into()],
-                },
-                PlayingApplication {
                     id: "spotify".into(),
                     name: "spotify".into(),
                     targets: vec!["4".into()],
+                },
+                PlayingApplication {
+                    id: "voinc-player".into(),
+                    name: "voinc-player".into(),
+                    targets: vec!["5".into()],
                 },
             ]
         );

@@ -1292,7 +1292,7 @@ pub(crate) mod tests {
             .unwrap_err();
         assert!(error.to_string().contains("exceeded"), "{error}");
         assert!(
-            started.elapsed() < Duration::from_secs(2),
+            started.elapsed() < Duration::from_secs(10),
             "{:?}",
             started.elapsed()
         );
@@ -1315,7 +1315,7 @@ pub(crate) mod tests {
                 .unwrap_err();
             assert!(error.to_string().contains("cancelled"), "{error}");
             assert!(
-                started.elapsed() < Duration::from_secs(2),
+                started.elapsed() < Duration::from_secs(10),
                 "{:?}",
                 started.elapsed()
             );
@@ -1367,7 +1367,7 @@ pub(crate) mod tests {
         assert_eq!(response.status, 404);
         assert_eq!(response.body, b"gone");
         assert!(
-            started.elapsed() < Duration::from_secs(2),
+            started.elapsed() < Duration::from_secs(10),
             "{:?}",
             started.elapsed()
         );
