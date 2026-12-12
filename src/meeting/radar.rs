@@ -1,4 +1,4 @@
-//! Labs › Meeting radar: mute call playback to your ears while Hex keeps
+//! Labs › Meeting radar: mute call playback to your ears while Voinc keeps
 //! recording and transcribing, and watch remote (`MeetingSource::System`)
 //! transcript turns in two stages (0 ms local word-boundary matching first,
 //! plus an optional throttled Jev semantic check over `crate::net`) with a

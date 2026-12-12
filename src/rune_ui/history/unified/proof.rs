@@ -41,7 +41,7 @@ fn select(rt: &mut Runtime<Ui>, label: &str) {
     settle(rt);
 }
 fn frames() -> impl FnMut(&mut Runtime<Ui>, &str) {
-    let target = std::env::var_os("HEX_UNIFIED_HISTORY_RENDER_DIR").map(|dir| {
+    let target = std::env::var_os("VOINC_UNIFIED_HISTORY_RENDER_DIR").map(|dir| {
         fs::create_dir_all(&dir).unwrap();
         let gpu = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None).unwrap();
         let renderer = offscreen::renderer(&gpu.device);
@@ -70,7 +70,7 @@ fn actual_cancel_to_mixed_history() {
 
 fn walkthrough(recover: bool) {
     let mut frame = frames();
-    let root = std::env::temp_dir().join(format!("hex-one-history-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("voinc-one-history-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
     let now = crate::history::now_ms();
     let mut store = HistoryStore::open(root.join("history.json"), HistoryRetention::Day, now);
@@ -103,13 +103,13 @@ fn walkthrough(recover: bool) {
     let h = History::new(store);
     if recover {
         use crate::transcription::{Transcriber, WarmTranscriber, engine::TranscriptionEngine};
-        let path = PathBuf::from(std::env::var_os("HEX_PROOF_MODEL").unwrap());
+        let path = PathBuf::from(std::env::var_os("VOINC_PROOF_MODEL").unwrap());
         let model = crate::parakeet::Parakeet::load_for_benchmark(&path).unwrap();
         let engine = TranscriptionEngine::start(WarmTranscriber::serving(Transcriber::Gguf(
             Box::new(model),
         )))
         .unwrap();
-        let mut wav = hound::WavReader::open(std::env::var_os("HEX_PROOF_WAV").unwrap()).unwrap();
+        let mut wav = hound::WavReader::open(std::env::var_os("VOINC_PROOF_WAV").unwrap()).unwrap();
         assert_eq!((wav.spec().sample_rate, wav.spec().channels), (48000, 1));
         let pcm = wav
             .samples::<i16>()
@@ -146,7 +146,7 @@ fn walkthrough(recover: bool) {
         let ext = if i == 0 { "hexannotation" } else { "scrawl" };
         let b = root.join(format!("{at}.{ext}"));
         fs::create_dir(&b).unwrap();
-        let m: scrawl_capture::model::ScrawlBundle = serde_json::from_value(serde_json::json!({"version":1,"id":at.to_string(),"createdAtMs":at,"durationMs":3200,"target":{"mode":"display","displayId":1,"frame":{"x":0,"y":0,"width":64,"height":48,"scale":1}},"transcript":{"source":"hex","text":words,"segments":[],"words":[]},"keyframes":[],"strokes":[],"marks":[],"events":[],"contactSheet":"contact-sheet.png"})).unwrap();
+        let m: scrawl_capture::model::ScrawlBundle = serde_json::from_value(serde_json::json!({"version":1,"id":at.to_string(),"createdAtMs":at,"durationMs":3200,"target":{"mode":"display","displayId":1,"frame":{"x":0,"y":0,"width":64,"height":48,"scale":1}},"transcript":{"source":"voinc","text":words,"segments":[],"words":[]},"keyframes":[],"strokes":[],"marks":[],"events":[],"contactSheet":"contact-sheet.png"})).unwrap();
         scrawl_capture::bundle::publish(&b, &m).unwrap();
         if i == 0 {
             crate::capture_host::paste_source::mark_ready(&b, now - 1000).unwrap();
@@ -154,7 +154,7 @@ fn walkthrough(recover: bool) {
             let copy = root.join(format!("{at}-copy.hexannotation"));
             fs::create_dir(&copy).unwrap();
             fs::copy(b.join("annotation.json"), copy.join("annotation.json")).unwrap();
-            fs::copy(b.join(".hex-annotate-v1"), copy.join(".hex-annotate-v1")).unwrap();
+            fs::copy(b.join(".voinc-annotate-v1"), copy.join(".voinc-annotate-v1")).unwrap();
         }
     }
     let mut index = saved::CaptureStore::open(root.join("index"));

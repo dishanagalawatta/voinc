@@ -463,7 +463,7 @@ fn separator(p: Paint, key: String) -> El {
 }
 
 /// A folder as a label for the row that chooses it: a path under the home
-/// folder reads from `~` ("~/Pictures/Hex Shots"), else it reads whole.
+/// folder reads from `~` ("~/Pictures/Voinc Shots"), else it reads whole.
 pub(super) fn folder_label(folder: &std::path::Path) -> String {
     crate::app_paths::home_dir()
         .and_then(|home| {
@@ -1062,7 +1062,7 @@ pub(super) enum ButtonKind {
     Danger,
 }
 
-/// Builds push buttons at Hex's sizes, which keep tighter padding and
+/// Builds push buttons at Voinc's sizes, which keep tighter padding and
 /// corners than the kit's `ControlSize`s of the same height.
 pub(super) trait PushSize {
     /// 28 pt, the kit's Large height.
@@ -1373,13 +1373,13 @@ impl Highlight {
 }
 
 pub(super) static PLAY: rune::Icon = rune::Icon {
-    name: "hex-play",
+    name: "voinc-play",
     view: 20.0,
     body: r#"<path d="M6.5 5.1v9.8c0 .5.5.8.9.5l7.6-4.9c.4-.2.4-.8 0-1L7.4 4.6c-.4-.3-.9 0-.9.5Z" fill="currentColor"/>"#,
 };
 
 pub(super) static PAUSE: rune::Icon = rune::Icon {
-    name: "hex-pause",
+    name: "voinc-pause",
     view: 20.0,
     body: r#"<rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/>"#,
 };

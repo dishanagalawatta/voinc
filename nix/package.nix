@@ -63,7 +63,7 @@ let
       libva
     ];
     ALSA_PLUGIN_DIR = symlinkJoin {
-      name = "hex-alsa-plugins";
+      name = "voinc-alsa-plugins";
       paths = [
         "${pipewire}/lib/alsa-lib"
         "${alsa-plugins}/lib/alsa-lib"
@@ -101,7 +101,7 @@ let
   );
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "hex";
+  pname = "voinc";
   version = (builtins.fromTOML (builtins.readFile ../Cargo.toml)).package.version;
 
   src = lib.fileset.toSource {
@@ -125,7 +125,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
       ../ios/HEXMobile/CleanupV3/CleanupV3Engine.swift
       # The Labs registry's published copy: a Rust test compares it to the registry.
       ../site/src/labs.json
-      # The general Hex agent skill embedded by src/agent_install.rs.
+      # The general Voinc agent skill embedded by src/agent_install.rs.
       ../site/public/skill.md
       # Third-party model and component notices: verified by Rust tests and shipped with the package.
       ../THIRD_PARTY_NOTICES.md
@@ -254,22 +254,22 @@ rustPlatform.buildRustPackage (finalAttrs: {
   dontUseCmakeConfigure = true;
   env = buildEnv;
   # Skip the 4,000+ single-threaded `cargo test` run inside the Nix sandbox
-  # (~19 min on CI and on every `nix profile upgrade hex`): `check-linux / test`
+  # (~19 min on CI and on every `nix profile upgrade voinc`): `check-linux / test`
   # runs the full isolated suite in parallel via nextest on the same commit, and
   # `nix/checks.nix` (`checks.package`) smoke-tests the wrapped binary here.
   doCheck = false;
 
   postInstall = ''
-    install -Dm644 ${../packaging/anomaly.hex.desktop} $out/share/applications/anomaly.hex.desktop
-    install -Dm644 ${../THIRD_PARTY_NOTICES.md} $out/share/licenses/hex/THIRD_PARTY_NOTICES.md
+    install -Dm644 ${../packaging/io.voinc.voinc.desktop} $out/share/applications/io.voinc.voinc.desktop
+    install -Dm644 ${../THIRD_PARTY_NOTICES.md} $out/share/licenses/voinc/THIRD_PARTY_NOTICES.md
     mkdir -p $out/share/icons
     cp -R ${../packaging/linux/icons/hicolor} $out/share/icons/hicolor
-    substituteInPlace $out/share/applications/anomaly.hex.desktop \
-      --replace-fail '@HEX_BIN@' "$out/bin/hex"
+    substituteInPlace $out/share/applications/io.voinc.voinc.desktop \
+      --replace-fail '@VOINC_BIN@' "$out/bin/voinc"
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/hex \
+    wrapProgram $out/bin/voinc \
       --prefix PATH : ${lib.makeBinPath runtimePackages} \
       --prefix LD_LIBRARY_PATH : ${runtimeEnv.LD_LIBRARY_PATH} \
       --set ALSA_PLUGIN_DIR ${runtimeEnv.ALSA_PLUGIN_DIR}
@@ -289,7 +289,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "Local-first voice dictation (Linux beta)";
     homepage = "https://anoma.ly/hex/";
     license = lib.licenses.mit;
-    mainProgram = "hex";
+    mainProgram = "voinc";
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

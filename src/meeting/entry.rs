@@ -12,7 +12,7 @@ pub struct TranscriptEntry {
     pub start_ms: u64,
     pub end_ms: u64,
     pub text: String,
-    /// Who said it, when Hex is sure: an id in the meeting's speaker table.
+    /// Who said it, when Voinc is sure: an id in the meeting's speaker table.
     /// Absent from the saved line otherwise, which is every line written
     /// before speakers existed.
     #[serde(

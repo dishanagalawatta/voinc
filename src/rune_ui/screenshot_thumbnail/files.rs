@@ -10,7 +10,7 @@ use crate::desktop::i18n::tr;
 /// The file on the clipboard, and a shot's picture with it. Card `id`
 /// says what was copied once the clipboard has it, or that it wasn't.
 pub(super) fn copy(path: PathBuf, recording: bool, overlay: Option<OverlayHandle<Cards>>, id: u64) {
-    spawn("hex-card-copy", move || {
+    spawn("voinc-card-copy", move || {
         #[cfg(target_os = "macos")]
         let copied = crate::screenshots::save::copy_saved(&path, recording);
         #[cfg(not(target_os = "macos"))]
@@ -104,7 +104,7 @@ pub(crate) fn open_in_preview_sync(path: &Path) -> anyhow::Result<()> {
 
 /// Opens `path` in Preview / the default viewer off the main thread.
 pub(crate) fn open_in_preview(path: PathBuf) {
-    spawn("hex-card-preview", move || {
+    spawn("voinc-card-preview", move || {
         if let Err(error) = open_in_preview_sync(&path) {
             tracing::warn!(%error, path = %path.display(), "could not open the capture in Preview");
         }
@@ -112,7 +112,7 @@ pub(crate) fn open_in_preview(path: PathBuf) {
 }
 
 pub(crate) fn trash(path: PathBuf) {
-    spawn("hex-card-trash", move || {
+    spawn("voinc-card-trash", move || {
         #[cfg(target_os = "macos")]
         match crate::screenshots::save::trash(&path) {
             Ok(()) => {

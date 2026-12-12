@@ -28,7 +28,7 @@ pub(super) fn publication_window(directory: &Path, window: Window) {
 
 fn fixture(name: &str) -> (PathBuf, PathBuf) {
     let id = format!("write-{name}-{}", std::process::id());
-    let base = std::env::temp_dir().join(format!("hex-{id}"));
+    let base = std::env::temp_dir().join(format!("voinc-{id}"));
     let directory = base.join(&id);
     fs::create_dir_all(&directory).unwrap();
     let export = base.join("2026-10-15 1418 Meeting.md");

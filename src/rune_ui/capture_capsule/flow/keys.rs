@@ -1,4 +1,4 @@
-//! The keys the capsule takes from Hex's tap, and what the capture shortcut
+//! The keys the capsule takes from Voinc's tap, and what the capture shortcut
 //! does over a finished capsule that shows Paste.
 use super::*;
 
@@ -35,7 +35,7 @@ impl Flow {
             .then(Open::arrows)
     }
 
-    /// The keys the capsule takes from Hex's tap: the picker's, an open
+    /// The keys the capsule takes from Voinc's tap: the picker's, an open
     /// list's (Escape only in a list Kit opened, an Undo reopened, or the
     /// picker), the `Always…` configurator's Escape, a compact finished
     /// capsule's shortcut to open session search, or, with Labs › Shortcut

@@ -1,5 +1,5 @@
-//! Whether the window opens when Hex starts. macOS tells a login-item launch
-//! apart in the open-application Apple event, so Launch at login starts Hex
+//! Whether the window opens when Voinc starts. macOS tells a login-item launch
+//! apart in the open-application Apple event, so Launch at login starts Voinc
 //! quietly in the menu bar even with the Dock icon shown (#1321).
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
@@ -16,25 +16,25 @@ const OPEN_APPLICATION: u32 = u32::from_be_bytes(*b"oapp");
 const PROP_DATA: u32 = u32::from_be_bytes(*b"prdt");
 const LAUNCHED_AS_LOGIN_ITEM: u32 = u32::from_be_bytes(*b"lgit");
 
-/// What the window does when Hex starts.
+/// What the window does when Voinc starts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub(crate) enum LaunchWindow {
     /// Setup needs the user, or the menu bar can't bring the window back.
     Open,
-    /// The Dock icon is shown: open, unless macOS started Hex at login.
+    /// The Dock icon is shown: open, unless macOS started Voinc at login.
     OpenUnlessLoginItem,
     /// Menu-bar only.
     Quiet,
 }
 
 impl LaunchWindow {
-    /// `hidden` is `hex app --hidden`: menu-bar only, as on Linux and
+    /// `hidden` is `voinc app --hidden`: menu-bar only, as on Linux and
     /// Windows, even before setup, since the menu bar opens the window.
     /// start_in_menu_bar is Labs > Start in the menu bar: a set-up launch
     /// stays windowless even with the Dock icon shown, and only the menu bar
     /// opens the window. Setup and the first-run tour still open it, since
-    /// there would be nothing to open Hex from.
+    /// there would be nothing to open Voinc from.
     pub(crate) fn decide(
         hidden: bool,
         start_in_menu_bar: bool,
@@ -67,7 +67,7 @@ impl LaunchWindow {
     }
 }
 
-/// Set by a launch that didn't open the window, until Hex's first
+/// Set by a launch that didn't open the window, until Voinc's first
 /// activation, which macOS sends with the launch and must not open it (see
 /// [`super::activation`]).
 static LAUNCH_ACTIVATION_IGNORED: AtomicBool = AtomicBool::new(false);
@@ -112,7 +112,7 @@ pub(super) fn observe_launch(target: &MenuTarget) {
     }
 }
 
-/// Whether macOS started Hex as a login item. Valid only while AppKit
+/// Whether macOS started Voinc as a login item. Valid only while AppKit
 /// finishes launching, inside the open-application Apple event.
 pub(super) fn launched_as_login_item() -> bool {
     let Some(event) = NSAppleEventManager::sharedAppleEventManager().currentAppleEvent() else {

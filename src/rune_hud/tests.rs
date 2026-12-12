@@ -173,8 +173,8 @@ fn place_on(
         plate: (f64::from(width) - 24.0, f64::from(dot_scope::PLATE_HEIGHT)),
         island_spread: f64::from(tuning.island_spread),
     };
-    // `HEX_HUD_EARS=1` places Labs' notch indicator instead.
-    if std::env::var("HEX_HUD_EARS").as_deref() == Ok("1")
+    // `VOINC_HUD_EARS=1` places Labs' notch indicator instead.
+    if std::env::var("VOINC_HUD_EARS").as_deref() == Ok("1")
         && let Some(placed) = crate::rune_hud::hud_placement::ears(screen, content)
     {
         return placed;
@@ -216,22 +216,22 @@ fn backdrop(
 /// at 60 fps over a desktop colour, from a fixed schedule:
 ///
 /// ```sh
-/// HEX_HUD_FRAMES=/tmp/frames cargo test --bin hex rune_hud_frames -- --ignored
+/// VOINC_HUD_FRAMES=/tmp/frames cargo test --bin voinc rune_hud_frames -- --ignored
 /// ```
 ///
-/// `HEX_HUD_TUNING` overrides Dot scope's tuning as JSON, such as
+/// `VOINC_HUD_TUNING` overrides Dot scope's tuning as JSON, such as
 /// `{"processing": "pulse", "placement": "notch"}`, placed on a 14-inch
-/// MacBook Pro, or with `HEX_HUD_SCREEN=studio` on a Studio Display (no
-/// notch); `HEX_HUD_EARS=1` draws Labs' notch indicator; `HEX_HUD_THEME=light` draws over a light desktop. `HEX_HUD_DUMP=<file>` also writes
+/// MacBook Pro, or with `VOINC_HUD_SCREEN=studio` on a Studio Display (no
+/// notch); `VOINC_HUD_EARS=1` draws Labs' notch indicator; `VOINC_HUD_THEME=light` draws over a light desktop. `VOINC_HUD_DUMP=<file>` also writes
 /// every frame's shader inputs, for rendering the same frames elsewhere.
 #[test]
 #[ignore = "writes frames for a review clip"]
 fn rune_hud_frames() {
-    let out = std::path::PathBuf::from(std::env::var("HEX_HUD_FRAMES").expect("HEX_HUD_FRAMES"));
+    let out = std::path::PathBuf::from(std::env::var("VOINC_HUD_FRAMES").expect("VOINC_HUD_FRAMES"));
     std::fs::create_dir_all(&out).unwrap();
-    let dark = std::env::var("HEX_HUD_THEME").as_deref() != Ok("light");
+    let dark = std::env::var("VOINC_HUD_THEME").as_deref() != Ok("light");
     let mut fields = serde_json::to_value(Tuning::default()).unwrap();
-    if let Ok(json) = std::env::var("HEX_HUD_TUNING") {
+    if let Ok(json) = std::env::var("VOINC_HUD_TUNING") {
         let overrides: serde_json::Value = serde_json::from_str(&json).unwrap();
         for (key, value) in overrides.as_object().unwrap() {
             fields[key] = value.clone();
@@ -239,7 +239,7 @@ fn rune_hud_frames() {
     }
     let tuning: Tuning = serde_json::from_value(fields).unwrap();
     let start = Instant::now();
-    let screen = if std::env::var("HEX_HUD_SCREEN").as_deref() == Ok("studio") {
+    let screen = if std::env::var("VOINC_HUD_SCREEN").as_deref() == Ok("studio") {
         studio_display()
     } else {
         macbook()
@@ -254,9 +254,9 @@ fn rune_hud_frames() {
     let instance =
         wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
     let adapter = block_on(instance.request_adapter(&Default::default())).expect("a GPU adapter");
-    // `HEX_HUD_BUFFERS=1` draws through the uniform buffer, as a device
+    // `VOINC_HUD_BUFFERS=1` draws through the uniform buffer, as a device
     // without immediates does.
-    let features = if std::env::var("HEX_HUD_BUFFERS").as_deref() == Ok("1") {
+    let features = if std::env::var("VOINC_HUD_BUFFERS").as_deref() == Ok("1") {
         wgpu::Features::empty()
     } else {
         adapter.features() & Painter::FEATURES
@@ -349,7 +349,7 @@ fn rune_hud_frames() {
             backdrop,
         );
     }
-    if let Ok(path) = std::env::var("HEX_HUD_DUMP") {
+    if let Ok(path) = std::env::var("VOINC_HUD_DUMP") {
         std::fs::write(path, dump).unwrap();
     }
 }
@@ -671,7 +671,7 @@ fn a_late_first_frame_keeps_its_backoff_and_its_hud() {
     assert!(!first_frame.start(start + FIRST_FRAME + Duration::from_secs(2), 1));
 }
 
-/// A blocked show only stops Hex from creating one; it never takes down a HUD a
+/// A blocked show only stops Voinc from creating one; it never takes down a HUD a
 /// late frame put up. A fresh start tears down whatever an older recording left,
 /// while building nothing (#2175).
 #[test]
@@ -830,7 +830,7 @@ fn a_backing_off_hud_still_reports_its_last_failure() {
     assert!(first_frame.backing_off(start + FIRST_FRAME + Duration::from_secs(1)));
 }
 
-/// `reshow_due` is the recording's own recovery: a HUD Rune declined or Hex hid
+/// `reshow_due` is the recording's own recovery: a HUD Rune declined or Voinc hid
 /// is asked for once, after its frames stop, and never again in that recording
 /// (#1793).
 #[test]
@@ -932,7 +932,7 @@ fn an_armed_timer_draws_for_meters_and_a_stopped_one_lets_a_meter_draw() {
 /// The timer arms from a start's own time, before any frame it draws, so the
 /// first frame after the show asks for the next one. It stops arming once no
 /// frame has drawn for `RESHOW_AFTER`: a show that fails draws nothing, and an
-/// always-asking timer would turn Rune's loop at 60 Hz with Hex idle. A hidden
+/// always-asking timer would turn Rune's loop at 60 Hz with Voinc idle. A hidden
 /// HUD arms nothing either.
 #[test]
 fn the_timer_arms_from_a_start_and_stops_when_frames_stop() {

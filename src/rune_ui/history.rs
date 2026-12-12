@@ -650,7 +650,7 @@ fn transcribe_again(
     let (sender, receiver) = channel();
     let waker = ui.modes.waker.clone();
     let started = std::thread::Builder::new()
-        .name("hex-transcribe-again".into())
+        .name("voinc-transcribe-again".into())
         .spawn(move || {
             let _ = sender.send(crate::history::recordings::retranscribe(&path, selection));
             if let Some(waker) = &waker {
@@ -1503,7 +1503,7 @@ mod tests {
     #[test]
     fn search_keystrokes_filter_entries_without_recomputing_store_stats() {
         let dir = std::env::temp_dir().join(format!(
-            "hex-ui-history-search-stats-{}-{}",
+            "voinc-ui-history-search-stats-{}-{}",
             std::process::id(),
             crate::history::now_ms()
         ));

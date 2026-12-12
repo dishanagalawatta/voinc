@@ -2,11 +2,11 @@
 
 ## Reference Baseline
 
-Hex targets the OpenCode V2 HTTP service contract ([official V2 API reference](https://opencode.ai/v2/docs/api/), verified from OpenCode commit [`6c392355`](https://github.com/anomalyco/opencode/tree/6c392355dd6c4f15889d28273c6e3dbf69c4548c) onward across loopback registration, catalog reads, and generation with 1 MB JSON bodies, cancellation, and deadline expiry).
+Voinc targets the OpenCode V2 HTTP service contract ([official V2 API reference](https://opencode.ai/v2/docs/api/), verified from OpenCode commit [`6c392355`](https://github.com/anomalyco/opencode/tree/6c392355dd6c4f15889d28273c6e3dbf69c4548c) onward across loopback registration, catalog reads, and generation with 1 MB JSON bodies, cancellation, and deadline expiry).
 
 ## Integration Contract
 
-Hex never runs an OpenCode executable, never starts or restarts the service,
+Voinc never runs an OpenCode executable, never starts or restarts the service,
 and never searches for or probes an installed CLI. It only talks to an already
 running service (`src/desktop/opencode_service.rs`):
 
@@ -63,12 +63,12 @@ running service (`src/desktop/opencode_service.rs`):
   cancellation. Credentials never reach diagnostics.
 
 When no service answers, features report "OpenCode isn't running" and link to
-the OpenCode docs; Hex starts nothing.
+the OpenCode docs; Voinc starts nothing.
 
-Hex reads `/api/model` and `/api/model/default` through authenticated HTTP, avoiding
+Voinc reads `/api/model` and `/api/model/default` through authenticated HTTP, avoiding
 large piped CLI responses. It supplies `x-opencode-directory` for its Application
 Support workspace; a service found in WSL gets a Linux workspace instead
-(`<home>/.local/share/hex/opencode`), because a Windows path is relative to a
+(`<home>/.local/share/voinc/opencode`), because a Windows path is relative to a
 Linux server. Model selections use the catalog's `id`, not the upstream
 provider's `modelID`. Available text-output models remain selectable regardless
 of release status, including alpha and beta. Selecting a thinking variant for the
@@ -77,15 +77,15 @@ model selections are preserved.
 
 One-shot generation accepts a prompt and optional model reference and returns
 `data.text`. Current OpenCode serves it at `/api/experimental/generate/text`
-(with `/api/experimental/generate` as a deprecated alias); Hex falls back to
+(with `/api/experimental/generate` as a deprecated alias); Voinc falls back to
 `/api/experimental/generate` and then the older `/api/generate` only when the
 server answers a route with an untagged HTTP 404, within the same generation
 deadline. OpenCode can answer "Model not found" or "Model unavailable" while a
 workspace it evicted when idle boots again, whether or not the request names a
-model; Hex waits briefly and asks once more within the same deadline. It is stateless and uses the server's base configuration, not the
+model; Voinc waits briefly and asks once more within the same deadline. It is stateless and uses the server's base configuration, not the
 catalog request's directory header. Existing saved selections whose catalog and
 upstream IDs match need no migration. Previously broken alias selections can be
-fixed by reselecting the model; Hex does not guess an ID migration.
+fixed by reselecting the model; Voinc does not guess an ID migration.
 
 ## Updating The Baseline
 

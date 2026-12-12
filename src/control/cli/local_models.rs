@@ -1,5 +1,5 @@
-//! `hex model import|rename|repair|remove`: run in this process on every OS,
-//! against Hex's models folder and the import registry.
+//! `voinc model import|rename|repair|remove`: run in this process on every OS,
+//! against Voinc's models folder and the import registry.
 
 use std::sync::atomic::AtomicBool;
 
@@ -8,8 +8,8 @@ use color_eyre::eyre::{bail, eyre};
 use crate::transcription::custom_models;
 use crate::transcription::models::{self, CustomModelId, TranscriptionModelId};
 
-/// `hex model import`: checks, copies, and records the file here, in this
-/// process; a running Hex lists it at once.
+/// `voinc model import`: checks, copies, and records the file here, in this
+/// process; a running Voinc lists it at once.
 pub(super) fn import(path: &std::path::Path, name: Option<&str>) -> color_eyre::Result<()> {
     let id = custom_models::import(path, name, &AtomicBool::new(false))?;
     let definition = custom_models::definition(id);
@@ -17,7 +17,7 @@ pub(super) fn import(path: &std::path::Path, name: Option<&str>) -> color_eyre::
     Ok(())
 }
 
-/// `hex model rename`: an import's picker name.
+/// `voinc model rename`: an import's picker name.
 pub(super) fn rename(model: &str, name: &str) -> color_eyre::Result<()> {
     let id = imported(model)?;
     custom_models::rename(id, name)?;
@@ -25,7 +25,7 @@ pub(super) fn rename(model: &str, name: &str) -> color_eyre::Result<()> {
     Ok(())
 }
 
-/// `hex model repair`: rehashes Hex's copy (or a found file).
+/// `voinc model repair`: rehashes Voinc's copy (or a found file).
 pub(super) fn repair(model: &str) -> color_eyre::Result<()> {
     let id = imported(model)?;
     custom_models::repair(id, &AtomicBool::new(false))?;
@@ -37,10 +37,10 @@ pub(super) fn repair(model: &str) -> color_eyre::Result<()> {
 fn imported(model: &str) -> color_eyre::Result<CustomModelId> {
     CustomModelId::parse(model)
         .filter(|id| custom_models::is_registered(*id))
-        .ok_or_else(|| eyre!("no imported model is {model}; run `hex model list`"))
+        .ok_or_else(|| eyre!("no imported model is {model}; run `voinc model list`"))
 }
 
-/// `hex model remove`: deletes a downloaded catalog model or Hex's copy of
+/// `voinc model remove`: deletes a downloaded catalog model or Voinc's copy of
 /// an import, as the picker's Delete does (a found file is only forgotten).
 /// Refuses the selected model.
 pub(super) fn remove(model: &str) -> color_eyre::Result<()> {
@@ -56,7 +56,7 @@ pub(super) fn remove(model: &str) -> color_eyre::Result<()> {
         let _ = crate::transcription::found_models::scan();
         let path = models::model_path(&definition)?;
         if !path.exists() && !path.with_extension("gguf.partial").exists() {
-            bail!("{} is not downloaded; run `hex model list`", id.as_str());
+            bail!("{} is not downloaded; run `voinc model list`", id.as_str());
         }
     }
     models::remove_installed(&definition)?;
@@ -70,7 +70,7 @@ fn refuse_selected(
 ) -> color_eyre::Result<()> {
     if settings.transcription.model == id {
         bail!(
-            "{} is the selected model; choose another with `hex model use` first",
+            "{} is the selected model; choose another with `voinc model use` first",
             id.as_str()
         );
     }

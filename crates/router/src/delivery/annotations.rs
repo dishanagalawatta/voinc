@@ -1,4 +1,4 @@
-//! A portable package cannot authorize a send. Hex writes the other half
+//! A portable package cannot authorize a send. Voinc writes the other half
 //! of a pending delivery in its own private support folder, never on open.
 use super::{Forward, Pending, Report};
 use crate::bundle::{MANIFEST, manifest_name, read_manifest};
@@ -39,7 +39,7 @@ pub fn forget(queue: &Path, path: &Path) {
     }
 }
 
-/// Only after Hex attempted a send and the delivery layer wrote its marker.
+/// Only after Voinc attempted a send and the delivery layer wrote its marker.
 pub fn remember(queue: &Path, path: &Path, session: &str) -> Result<()> {
     ensure!(
         manifest_name(path) == Some(MANIFEST),
@@ -130,7 +130,7 @@ mod tests {
     fn hex_annotation_retries_only_the_explicit_path_and_destination() {
         let tmp = std::env::temp_dir().join(crate::util::make_bundle_id());
         let root = tmp.join("shared");
-        let queue = tmp.join("hex-private");
+        let queue = tmp.join("voinc-private");
         let own = root.join("ours.hexannotation");
         let other = root.join("copy.hexannotation");
         fs::create_dir_all(&own).unwrap();

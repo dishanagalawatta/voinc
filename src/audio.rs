@@ -1,4 +1,4 @@
-//! The microphone Hex captures from: the inputs Settings offers, the one
+//! The microphone Voinc captures from: the inputs Settings offers, the one
 //! stream it keeps open and reopens, and the routes that say when the OS's
 //! devices changed.
 
@@ -129,9 +129,9 @@ fn env_disables_audio_output(value: Option<&std::ffi::OsStr>) -> bool {
             .is_some_and(|text| text == "0" || text.eq_ignore_ascii_case("false"))
 }
 
-/// Whether live speaker output is disabled (`#[cfg(test)]` or `HEX_NO_AUDIO`).
+/// Whether live speaker output is disabled (`#[cfg(test)]` or `VOINC_NO_AUDIO`).
 pub(crate) fn audio_output_disabled() -> bool {
-    cfg!(test) || env_disables_audio_output(std::env::var_os("HEX_NO_AUDIO").as_deref())
+    cfg!(test) || env_disables_audio_output(std::env::var_os("VOINC_NO_AUDIO").as_deref())
 }
 
 /// Opens the system default output as a rodio sink. Windows tries the
@@ -175,7 +175,7 @@ pub(crate) fn open_default_output_sink()
     }
 }
 
-/// Whether `HEX_AUDIO_FIXTURE` names a WAV file that stands in for every
+/// Whether `VOINC_AUDIO_FIXTURE` names a WAV file that stands in for every
 /// microphone (benchmarks and tests; see `audio/fixture.rs`).
 pub fn uses_fixture() -> bool {
     fixture::path().is_some()

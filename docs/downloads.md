@@ -5,34 +5,34 @@
 ```ts
 anoma.ly/release/hex/                      the Anomaly release service (docs/releasing.md)
 ├── index.json, desktop/stable.json        what the site, installers, and apps read
-└── files/<sha256>/<name>                  hex-<v>-macos-arm64.{zip,dmg}, hex-<v>-windows-<arch>.exe,
-                                           hex-setup-<v>-windows-<arch>.exe,
-                                           hex-<v>-linux-<x64|arm64>{,.deb,.rpm}
-anoma.ly/hex                               the one site: platform-aware download (Worker hex-production-site)
+└── files/<sha256>/<name>                  voinc-<v>-macos-arm64.{zip,dmg}, voinc-<v>-windows-<arch>.exe,
+                                           voinc-setup-<v>-windows-<arch>.exe,
+                                           voinc-<v>-linux-<x64|arm64>{,.deb,.rpm}
+anoma.ly/hex                               the one site: platform-aware download (Worker voinc-production-site)
 ├── download/<target>                      302 to anoma.ly/release/hex/desktop/stable/<target> once stable.json
 │                                          exists, else to .../dev/<target> (the newest dev build)
 ├── install-linux.sh, install-windows.ps1  installers (copied from .github/release/ at the site build)
 └── files/…                                the one owner of every release file (same Worker)
     ├── install-linux.sh, install-windows.ps1, appcast.xml  built and served with the site
     ├── dev-notes.json                                    the Release workflow's dev-notes branch
-    └── linux-update.json, windows-update.json, windows-aarch64-update.json, releases/HEX-2.3.1-…
-                                                          frozen 2.3.1 history in hex-production-files,
+    └── linux-update.json, windows-update.json, windows-aarch64-update.json, releases/VOINC-2.3.1-…
+                                                          frozen 2.3.1 history in voinc-production-files,
                                                           read-only from the Worker binding
 dev.anoma.ly/hex                           the dev site (reads anoma.ly/release; the service's dev stage
                                            is only for testing the service)
-hex.kitlangton.com, .dev                   legacy site; 301s to anoma.ly/hex (nothing links to it)
+voinc.kitlangton.com, .dev                   legacy site; 301s to anoma.ly/hex (nothing links to it)
 downloads.hex.kitlangton.dev, .com         legacy bucket, frozen at 2.3.1; releases up to 2.3.1
                                            compiled it, so it stays up forever; the Worker in
                                            packaging/legacy-downloads redirects it to
                                            anoma.ly/hex/files (same bytes) once deployed
-github.com/anomalyco/hex/releases/tag/v<version>       identical-byte mirror of every file (app-v through 2.3.1)
+github.com/dishanagalawatta/voinc/releases/tag/v<version>       identical-byte mirror of every file (app-v through 2.3.1)
 ```
 
 `docs/releasing.md` describes the Worker config, the workflow that publishes
 these, the credentials, and the transition from the legacy bucket.
-`hex-production-files` was seeded with byte copies of everything the old bucket
+`voinc-production-files` was seeded with byte copies of everything the old bucket
 served. A Configuration Rule in the anoma.ly zone disables **Browser Integrity
-Check** for `/hex/files/` on anoma.ly and dev.anoma.ly: the zone check returned
+Check** for `/voinc/files/` on anoma.ly and dev.anoma.ly: the zone check returned
 HTTP 403 to Python's default user agent. Keep browser challenges off download
 and updater routes.
 
@@ -47,14 +47,14 @@ name the release service or an explicit `v<version>` tag.
 The site reads the stable manifest when it builds, so the production deploy
 that follows a stable release updates every link. Bump the README's explicit
 app mirror link by hand; the Release workflow pushes
-`anomalyco/homebrew-tap/Casks/hex.rb`.
+`anomalyco/homebrew-tap/Casks/voinc.rb`.
 `bun run --cwd site check:downloads` must pass; then verify the live links.
 
 ## Network Recovery
 
 App and model downloads have different hosts. Managed networks may need to allow:
 
-- `anoma.ly` (paths `/release/` and, for 2.3.1, `/hex/files/`) for app
+- `anoma.ly` (paths `/release/` and, for 2.3.1, `/voinc/files/`) for app
   downloads and updates (`downloads.hex.kitlangton.dev` too for releases up to
   2.3.1, which reach it through a redirect).
 - GitHub release downloads and their asset delivery host for the alternative DMG
@@ -62,18 +62,18 @@ App and model downloads have different hosts. Managed networks may need to allow
 - `huggingface.co` and its model download CDN for dictation-model setup.
   Where huggingface.co is blocked or slow, set `HF_ENDPOINT` to an HTTPS
   Hugging Face mirror (for example `HF_ENDPOINT=https://hf-mirror.com`) in
-  the environment Hex starts from; model and speech-detector downloads then
+  the environment Voinc starts from; model and speech-detector downloads then
   go there, and failures name that host. Every file is still checked against
-  its pinned SHA-256, so a mirror can't change what Hex runs. Hex reads it
-  once per run, at the first model download (restart Hex after changing it); an `http://` URL, a user name or password, a query, or an
-  unparseable value is ignored (logged) and Hex uses huggingface.co. Source
+  its pinned SHA-256, so a mirror can't change what Voinc runs. Voinc reads it
+  once per run, at the first model download (restart Voinc after changing it); an `http://` URL, a user name or password, a query, or an
+  unparseable value is ignored (logged) and Voinc uses huggingface.co. Source
   and license links always point at huggingface.co. Unset it to go back.
   `scripts/setup-parakeet.sh` honours it too, with the same rules (surrounding
   whitespace and trailing slashes are trimmed), but refuses an invalid value
   instead of falling back. Choosing a model file stays the
   fallback when no host is reachable.
 
-On Windows, Hex's HTTPS (downloads, update checks, transforms' `fetch`) asks
+On Windows, Voinc's HTTPS (downloads, update checks, transforms' `fetch`) asks
 Schannel for TLS 1.2 at most: through some managed proxies, TLS 1.3
 connections failed mid-download with `SEC_E_INVALID_TOKEN` (os error
 -2146893048) or a reset, while TLS 1.2 succeeded (#3593).
@@ -84,7 +84,7 @@ HTTP 200. This is an observed delivery host, not a permanent exhaustive CDN list
 No model body was downloaded for that check.
 
 Model downloads, update checks, and transformation scripts' `fetch` go through
-Hex's own HTTPS client (`src/net.rs`, #894), which behaves like a browser on a
+Voinc's own HTTPS client (`src/net.rs`, #894), which behaves like a browser on a
 managed network:
 
 - Proxy: `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, and `NO_PROXY` on every OS
@@ -92,7 +92,7 @@ managed network:
   user's proxy (Settings › Network › Proxy, Internet Options), its PAC file or
   WPAD, then the machine's WinHTTP proxy (`netsh winhttp set proxy`). macOS:
   the network's HTTP and HTTPS proxies and their exceptions; a PAC file isn't
-  evaluated, so Hex passes over it to the next HTTP or HTTPS proxy in the list
+  evaluated, so Voinc passes over it to the next HTTP or HTTPS proxy in the list
   (#1235), and a PAC-only network needs `HTTPS_PROXY`. Linux: the environment only. A proxy that
   needs a sign-in (NTLM, Kerberos) fails with "the proxy needs a sign-in".
 - TLS: the platform's own (SChannel, Security.framework, OpenSSL) with the
@@ -101,12 +101,12 @@ managed network:
   trusted".
 - Failures: one line naming the host, the proxy, and the cause ("Couldn't
   reach huggingface.co through the proxy proxy.corp:8080: …"), then what to
-  try. Hex's log names each host's proxy (without its user name or password)
+  try. Voinc's log names each host's proxy (without its user name or password)
   and the setting it came from: the environment (or `NO_PROXY`), the Windows
   user's PAC file or WPAD, the Windows user's settings, the machine's WinHTTP
   proxy, or macOS' network settings. When `NO_PROXY`, a Windows PAC answer, or
   a Windows bypass list sends a host direct, the log says so and names the
-  setting. Otherwise a host Hex reaches without a proxy isn't logged (on macOS
+  setting. Otherwise a host Voinc reaches without a proxy isn't logged (on macOS
   that includes the network's exceptions list and PAC-only networks).
   Downloads go in ranged pieces over one kept-alive connection per host,
   with a 5 minute bound each, so a stalled connection fails instead of

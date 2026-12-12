@@ -26,8 +26,8 @@ pub enum PermissionState {
     Ready,
     NeedsRequest,
     NeedsSettings,
-    /// Switched on in System Settings, but macOS applies it to Hex only
-    /// after Hex restarts.
+    /// Switched on in System Settings, but macOS applies it to Voinc only
+    /// after Voinc restarts.
     NeedsRestart,
 }
 
@@ -48,9 +48,9 @@ pub enum PermissionAction {
     RequestMicrophone,
     /// Everything else is turned on in System Settings, with the guide.
     ShowGuide(PermissionKind),
-    /// Clear stale TCC entries for Hex and reopen the prompt and guide.
+    /// Clear stale TCC entries for Voinc and reopen the prompt and guide.
     ResetAndPrompt(PermissionKind),
-    /// Granted, waiting for Hex to restart.
+    /// Granted, waiting for Voinc to restart.
     Restart,
 }
 
@@ -148,7 +148,7 @@ pub enum ItemStatus {
     Stale,
     /// Refused once: only System Settings can turn it on.
     Denied,
-    /// Switched on; macOS applies it once Hex restarts.
+    /// Switched on; macOS applies it once Voinc restarts.
     Restart,
     /// Downloading, with progress from zero through one.
     Downloading(f32),
@@ -178,7 +178,7 @@ pub enum Practice {
     Waiting,
     Listening,
     Transcribing,
-    /// Released before Hex kept any audio, or the clip was silent.
+    /// Released before Voinc kept any audio, or the clip was silent.
     TooShort,
     /// Transcribed, but no words came back.
     NothingHeard,
@@ -199,7 +199,7 @@ pub enum Input {
         relaunch_allowed: bool,
     },
     Reopen,
-    /// "Restart Hex" once every permission is on and one waits for it.
+    /// "Restart Voinc" once every permission is on and one waits for it.
     Restart,
     /// A relaunch requested by the tour could not start, so Restart or Reopen
     /// stays available.
@@ -210,7 +210,7 @@ pub enum Input {
 pub enum Effect {
     None,
     RequestMicrophone,
-    /// Open the Privacy pane with the guide beside it: drag Hex into the
+    /// Open the Privacy pane with the guide beside it: drag Voinc into the
     /// list, or (for a refused microphone) switch it on.
     ShowGuide(PermissionKind),
     /// Clear stale TCC entries for this permission and reopen the prompt and
@@ -220,7 +220,7 @@ pub enum Effect {
     /// Every permission just turned on: move to the next step after a beat,
     /// so the last check is seen.
     AdvanceSoon,
-    /// Quit and reopen Hex, resuming the tour: at the practice step, or
+    /// Quit and reopen Voinc, resuming the tour: at the practice step, or
     /// at setup while setup is unfinished.
     Relaunch,
     /// Close the tour.
@@ -234,10 +234,10 @@ pub struct View {
     pub accessibility: ItemStatus,
     pub model: ItemStatus,
     pub practice: Practice,
-    /// The listener needs a restart Hex will not do by itself again.
+    /// The listener needs a restart Voinc will not do by itself again.
     pub reopen: bool,
-    /// Every permission is on, and at least one applies only after Hex
-    /// restarts: setup's primary action restarts Hex.
+    /// Every permission is on, and at least one applies only after Voinc
+    /// restarts: setup's primary action restarts Voinc.
     pub restart: bool,
 }
 
@@ -245,7 +245,7 @@ pub struct View {
 enum RelaunchState {
     #[default]
     Idle,
-    /// The listener needs a restart Hex will not do by itself again, or a
+    /// The listener needs a restart Voinc will not do by itself again, or a
     /// listener-failure relaunch could not start.
     ReopenNeeded,
     /// A relaunch is in flight; `restore_reopen` records whether failure
@@ -279,7 +279,7 @@ pub struct Flow {
     relaunch: RelaunchState,
     /// macOS 27.3 split Accessibility from System & App Protection Override,
     /// where posting key events (pasting) lives. The post-event preflight can
-    /// stay false after a grant until Hex restarts, so a stale row offers a
+    /// stay false after a grant until Voinc restarts, so a stale row offers a
     /// restart there rather than a TCC reset that would drop the grant.
     post_event_split: bool,
     /// The one restart for that grant was already used (a marker survives the
@@ -358,18 +358,18 @@ impl Flow {
     }
 
     /// Whether macOS 27.3 split Accessibility from System & App Protection
-    /// Override, so a grant there reads as untrusted until Hex restarts.
+    /// Override, so a grant there reads as untrusted until Voinc restarts.
     pub fn set_post_event_split(&mut self, split: bool) {
         self.post_event_split = split;
     }
 
-    /// Whether Restart Hex was already used for that grant: then a row that
+    /// Whether Restart Voinc was already used for that grant: then a row that
     /// still reads untrusted takes the reset flow instead of restarting again.
     pub fn set_post_event_restart_done(&mut self, done: bool) {
         self.post_event_restart_done = done;
     }
 
-    /// Whether the Restart Hex the tour offers now is the one for macOS 27.3's
+    /// Whether the Restart Voinc the tour offers now is the one for macOS 27.3's
     /// keystroke grant, rather than another permission's restart.
     pub fn restarts_for_post_event(&self) -> bool {
         self.stale_after_grant()
@@ -435,7 +435,7 @@ impl Flow {
     /// A macOS 27.3 grant the post-event preflight cannot see yet: the
     /// preflight keeps its launch-time answer, so only a fresh launch can read
     /// it. A TCC reset here would drop the grant the person just made, so the
-    /// tour offers Restart Hex once; after that restart a row still untrusted
+    /// tour offers Restart Voinc once; after that restart a row still untrusted
     /// takes the reset flow (see `record_post_event_restart`).
     fn stale_after_grant(&self) -> bool {
         self.post_event_split
@@ -621,8 +621,8 @@ impl Flow {
                 {
                     Effect::ResetPermission(PermissionKind::Accessibility)
                 } else {
-                    // macOS 27.3's preflight can't see a fresh grant until Hex
-                    // restarts, so its first stale row offers Restart Hex
+                    // macOS 27.3's preflight can't see a fresh grant until Voinc
+                    // restarts, so its first stale row offers Restart Voinc
                     // instead of dropping the grant. Once that restart is
                     // spent, the reset flow comes back.
                     Effect::ShowGuide(PermissionKind::Accessibility)
@@ -653,8 +653,8 @@ fn grantable(state: PermissionState) -> bool {
     )
 }
 
-/// Bundle identifiers of older macOS Hex releases (2.3.1 and the Swift app)
-/// whose stale TCC rows can shadow or confuse grants for `anomaly.hex`.
+/// Bundle identifiers of older macOS Voinc releases (2.3.1 and the Swift app)
+/// whose stale TCC rows can shadow or confuse grants for `io.voinc.voinc`.
 pub const LEGACY_MAC_BUNDLE_IDS: [&str; 3] = [
     "com.kitlangton.hex2",
     "com.kitlangton.Hex",
@@ -668,9 +668,9 @@ pub enum TccResetOutcome {
     Failed,
 }
 
-/// TCC services cleared for retired Hex bundle IDs when `kind` is missing.
+/// TCC services cleared for retired Voinc bundle IDs when `kind` is missing.
 /// Both screen and system-audio lists live on the same System Settings pane, so
-/// clearing both leaves no duplicate Hex rows on either list.
+/// clearing both leaves no duplicate Voinc rows on either list.
 pub const fn legacy_tcc_services(kind: PermissionKind) -> &'static [&'static str] {
     match kind {
         PermissionKind::Accessibility => &["Accessibility"],
@@ -681,7 +681,7 @@ pub const fn legacy_tcc_services(kind: PermissionKind) -> &'static [&'static str
     }
 }
 
-/// TCC services reset for the running Hex bundle on `"Still grey? Fix it"`.
+/// TCC services reset for the running Voinc bundle on `"Still grey? Fix it"`.
 /// Resets only the stuck service so a working Screen Recording grant is never
 /// cleared while fixing System Audio, or vice versa.
 pub const fn own_tcc_services(kind: PermissionKind) -> &'static [&'static str] {
@@ -713,17 +713,17 @@ pub fn classify_tccutil_reset(code: Option<i32>, stderr: &str) -> TccResetOutcom
 /// unavailable (such as a loose binary).
 pub fn default_mac_bundle_id(test_build: Option<&str>) -> &'static str {
     if test_build == Some("1") {
-        "anomaly.hex.test"
+        "io.voinc.voinc.test"
     } else {
-        "anomaly.hex"
+        "io.voinc.voinc"
     }
 }
 
 /// How long after returning from System Settings an asked permission must stay
-/// untrusted before Hex offers `"Still grey? Fix it"`.
+/// untrusted before Voinc offers `"Still grey? Fix it"`.
 pub const STALE_RETURN_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
 /// Fallback when System Settings stayed side-by-side without taking focus (such
-/// as under a tiling window manager) while Hex remained active and untrusted.
+/// as under a tiling window manager) while Voinc remained active and untrusted.
 pub const STALE_SIDE_BY_SIDE_DELAY: std::time::Duration = std::time::Duration::from_secs(6);
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -739,7 +739,7 @@ enum PermissionAsk {
     Idle,
     /// Asked at `at`; System Settings has not taken focus yet.
     Asked { at: std::time::Instant },
-    /// System Settings was seen active (or open while Hex was inactive);
+    /// System Settings was seen active (or open while Voinc was inactive);
     /// `returned_at` tracks the return grace window once focus leaves Settings.
     SeenSettings {
         returned_at: Option<std::time::Instant>,
@@ -748,9 +748,9 @@ enum PermissionAsk {
     Stale,
 }
 
-/// Tracks one asked permission across System Settings focus changes so Hex
+/// Tracks one asked permission across System Settings focus changes so Voinc
 /// offers `"Still grey? Fix it"` only after the person went to System Settings,
-/// came back (or closed it), and Hex is still untrusted.
+/// came back (or closed it), and Voinc is still untrusted.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct StalePermissionTracker {
     state: PermissionAsk,
@@ -774,9 +774,9 @@ impl StalePermissionTracker {
             self.clear();
             return false;
         }
-        // While System Settings' window is open and Hex is inactive (including
+        // While System Settings' window is open and Voinc is inactive (including
         // during Touch ID / password sheets or dragging from Finder), the
-        // person has not returned to Hex yet.
+        // person has not returned to Voinc yet.
         let away_in_settings =
             focus.settings_open && (focus.settings_frontmost || !focus.hex_active);
         match self.state {
@@ -817,12 +817,12 @@ impl StalePermissionTracker {
 }
 
 /// How long after a grant System Settings may take to come back to the
-/// front (an authentication sheet closing) before Hex stops waiting to
+/// front (an authentication sheet closing) before Voinc stops waiting to
 /// return.
 pub const RETURN_FROM_SETTINGS_WINDOW: std::time::Duration = std::time::Duration::from_secs(3);
 
-/// Brings Hex back after the person grants an asked permission in System
-/// Settings, so the tour is in front again. Hex returns only while System
+/// Brings Voinc back after the person grants an asked permission in System
+/// Settings, so the tour is in front again. Voinc returns only while System
 /// Settings is still the frontmost app: someone who moved on to another app
 /// keeps it.
 #[derive(Clone, Copy, Debug, Default)]
@@ -839,7 +839,7 @@ impl ReturnFromSettings {
         self.granted_at.is_some()
     }
 
-    /// Whether to bring Hex forward now.
+    /// Whether to bring Voinc forward now.
     pub fn poll(&mut self, now: std::time::Instant, focus: SettingsFocus) -> bool {
         let Some(granted_at) = self.granted_at else {
             return false;
@@ -872,7 +872,7 @@ fn next_practice(current: Practice, observation: Observation) -> Practice {
 }
 
 /// A relaunch the tour started at most this long ago keeps it from
-/// relaunching again, so a grant that never reaches Hex cannot loop.
+/// relaunching again, so a grant that never reaches Voinc cannot loop.
 pub const RELAUNCH_GUARD_MS: u64 = 120_000;
 
 static LISTENER_FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -903,7 +903,7 @@ pub fn relaunch_allowed(now_ms: u64) -> bool {
         .unwrap_or(false)
 }
 
-/// The step a relaunched Hex resumes at, consumed once.
+/// The step a relaunched Voinc resumes at, consumed once.
 pub fn take_resume() -> Option<Step> {
     let directory = crate::app_paths::support_dir().ok()?;
     take_resume_at(&directory, unix_ms())
@@ -927,7 +927,7 @@ pub(crate) fn relaunch_allowed_at(directory: &Path, now_ms: u64) -> bool {
     relaunched_at(directory).is_none_or(|at| now_ms.saturating_sub(at) >= RELAUNCH_GUARD_MS)
 }
 
-/// A relaunch older than the guard is stale (Hex was quit and reopened
+/// A relaunch older than the guard is stale (Voinc was quit and reopened
 /// later), so the tour does not resume from it.
 pub(crate) fn take_resume_at(directory: &Path, now_ms: u64) -> Option<Step> {
     let at = relaunched_at(directory)?;
@@ -943,13 +943,13 @@ fn relaunched_at_consumed(marker: &Path) -> Option<u64> {
     fs::read_to_string(marker).ok()?.trim().parse().ok()
 }
 
-/// The marker for a Restart Hex already spent on macOS 27.3's missing
+/// The marker for a Restart Voinc already spent on macOS 27.3's missing
 /// keystroke grant. The post-event preflight re-reads only on launch, so one
 /// restart is offered per pending grant; after it, a row that stays untrusted
 /// falls back to the TCC reset flow. Cleared once Accessibility reads Ready.
 const POST_EVENT_RESTART: &str = "onboarding-accessibility-restart";
 
-/// Records that Restart Hex was used while macOS 27.3's keystroke grant was
+/// Records that Restart Voinc was used while macOS 27.3's keystroke grant was
 /// missing, so the next stale Accessibility row offers the reset flow instead
 /// of another restart. Nothing is recorded below 27.3 or off macOS.
 pub fn record_post_event_restart() {
@@ -1069,7 +1069,7 @@ pub(crate) fn completion_recorded_at(directory: &Path) -> bool {
     true
 }
 
-/// Once per settings file from before `anomaly.hex` (2.3.1 shared the `hex`
+/// Once per settings file from before `io.voinc.voinc` (2.3.1 shared the `voinc`
 /// folder): macOS gave the new identity none of the old grants, so setup
 /// that is not ready at launch reopens the tour instead of counting the old
 /// completion. Setup that is ready changes nothing.
@@ -1212,7 +1212,7 @@ pub fn setup_settled(status: SetupStatus, model_installed: bool) -> bool {
 /// Whether a macOS launch can proceed: every permission and a model whose
 /// file is here, even while its pinned check is pending. The macOS loader
 /// uses the installed file as it is, so recognition must not wait for the
-/// check that only Settings and `hex model use` run.
+/// check that only Settings and `voinc model use` run.
 pub fn launch_ready(selection: &TranscriptionSelection) -> bool {
     setup_settled(status(selection), model_installed(selection))
 }
@@ -1221,7 +1221,7 @@ pub fn launch_ready(selection: &TranscriptionSelection) -> bool {
 pub fn status_with_transcription_model(transcription_model: bool) -> SetupStatus {
     SetupStatus {
         microphone: microphone_state(),
-        // Accessibility also grants the listen-event access Hex's shortcut
+        // Accessibility also grants the listen-event access Voinc's shortcut
         // taps need, so Input Monitoring is never asked for. macOS 27.3
         // moved posting key events (the paste) to System & App Protection
         // Override, where AX trust alone proves nothing.
@@ -1250,7 +1250,7 @@ pub fn status_with_transcription_model(transcription_model: bool) -> SetupStatus
     }
 }
 
-/// Windows Settings' "Where Hex turns the microphone on".
+/// Windows Settings' "Where Voinc turns the microphone on".
 #[cfg(target_os = "windows")]
 pub const WINDOWS_MICROPHONE_SETTINGS: &str = "ms-settings:privacy-microphone";
 
@@ -1301,8 +1301,8 @@ pub fn request_microphone() {
 }
 
 /// Reopens the installed app once this process exits. Returns false outside
-/// an app bundle (a development binary), where the person reopens Hex.
-/// The relaunch keeps this process's `HEX_*` environment.
+/// an app bundle (a development binary), where the person reopens Voinc.
+/// The relaunch keeps this process's `VOINC_*` environment.
 #[cfg(target_os = "macos")]
 pub fn spawn_relaunch() -> bool {
     let Ok(executable) = std::env::current_exe() else {
@@ -1340,7 +1340,7 @@ fn relaunch_arguments(
         "pid=$1; shift; while kill -0 \"$pid\" 2>/dev/null; do sleep 0.1; done; \
          exec /usr/bin/open \"$@\""
             .into(),
-        "hex-relaunch".into(),
+        "voinc-relaunch".into(),
         pid.to_string().into(),
     ];
     arguments.extend(open_env_arguments(vars));
@@ -1348,10 +1348,10 @@ fn relaunch_arguments(
     arguments
 }
 
-/// `open --env` arguments for every `HEX_*` variable in `vars`
-/// (HEX_RETAIN_DICTATION_AUDIO, HEX_ENABLE_LLM, HEX_EXPERIMENTAL_MIC, …), sorted.
+/// `open --env` arguments for every `VOINC_*` variable in `vars`
+/// (VOINC_RETAIN_DICTATION_AUDIO, VOINC_ENABLE_LLM, VOINC_EXPERIMENTAL_MIC, …), sorted.
 /// LaunchServices starts apps without the caller's environment, so a
-/// relaunch or `hex start` passes these explicitly. Values go only to
+/// relaunch or `voinc start` passes these explicitly. Values go only to
 /// `open`'s arguments; never log them.
 #[cfg(target_os = "macos")]
 pub fn open_env_arguments(
@@ -1359,7 +1359,7 @@ pub fn open_env_arguments(
 ) -> Vec<std::ffi::OsString> {
     let mut forwarded = vars
         .into_iter()
-        .filter(|(key, _)| key.to_str().is_some_and(|key| key.starts_with("HEX_")))
+        .filter(|(key, _)| key.to_str().is_some_and(|key| key.starts_with("VOINC_")))
         .collect::<Vec<_>>();
     forwarded.sort();
     forwarded
@@ -1395,7 +1395,7 @@ unsafe extern "C" {
     fn hex_microphone_preflight() -> i32;
 }
 
-/// Accessibility reaches a running Hex: `AXIsProcessTrusted` follows the
+/// Accessibility reaches a running Voinc: `AXIsProcessTrusted` follows the
 /// switch, and the listener's event taps, created only once setup is ready,
 /// are allowed (macOS offers no "Quit & Reopen" for it, as it does for Input
 /// Monitoring). Only the post-event preflight keeps its launch-time answer,
@@ -1404,9 +1404,9 @@ unsafe extern "C" {
 ///
 /// macOS 27.3 split the old grant: the Accessibility list now holds assistive
 /// technologies, and posting key events (pasting) needs System & App
-/// Protection Override. There AX trust no longer proves Hex can paste, so only
+/// Protection Override. There AX trust no longer proves Voinc can paste, so only
 /// the post-event preflight counts. That preflight can stay false after a
-/// grant until Hex restarts, so the tour offers a restart instead of a TCC
+/// grant until Voinc restarts, so the tour offers a restart instead of a TCC
 /// reset there (see `Flow::stale_after_grant`).
 #[cfg(any(target_os = "macos", test))]
 const fn accessibility_state(
@@ -1423,7 +1423,7 @@ const fn accessibility_state(
 
 /// The microphone from AVFoundation's `status` and TCC's own `preflight`
 /// (0 granted, 1 refused, 2 not asked, -1 unavailable). AVFoundation keeps
-/// the answer it read first until Hex itself asks, so a grant or refusal
+/// the answer it read first until Voinc itself asks, so a grant or refusal
 /// that came another way shows only in the preflight.
 #[cfg(any(target_os = "macos", test))]
 const fn microphone_authorization_state(status: isize, preflight: i32) -> PermissionState {
@@ -1474,7 +1474,7 @@ mod tests {
         use crate::transcription::custom_models::{self, CustomModelId, FallbackReason};
         use crate::transcription::models::{self, ModelRuntime, TranscriptionModelId};
         let directory =
-            std::env::temp_dir().join(format!("hex-lost-import-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-lost-import-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         models::set_test_models_dir(Some(directory.clone()));
@@ -1518,13 +1518,13 @@ mod tests {
     fn relaunch_forwards_only_the_hex_environment() {
         let vars = [
             ("PATH", "/usr/bin"),
-            ("HEX_RETAIN_DICTATION_AUDIO", "1"),
-            ("HEX_ENABLE_LLM", "1"),
-            ("HEX_EXPERIMENTAL_MIC", "a=b,c"),
+            ("VOINC_RETAIN_DICTATION_AUDIO", "1"),
+            ("VOINC_ENABLE_LLM", "1"),
+            ("VOINC_EXPERIMENTAL_MIC", "a=b,c"),
             ("HEXAGON", "no"),
         ]
         .map(|(key, value)| (key.into(), value.into()));
-        let arguments = relaunch_arguments(42, Path::new("/Applications/Hex.app"), vars);
+        let arguments = relaunch_arguments(42, Path::new("/Applications/Voinc.app"), vars);
         let arguments = arguments
             .iter()
             .map(|argument| argument.to_str().unwrap())
@@ -1534,15 +1534,15 @@ mod tests {
         assert_eq!(
             arguments[2..],
             [
-                "hex-relaunch",
+                "voinc-relaunch",
                 "42",
                 "--env",
-                "HEX_ENABLE_LLM=1",
+                "VOINC_ENABLE_LLM=1",
                 "--env",
-                "HEX_EXPERIMENTAL_MIC=a=b,c",
+                "VOINC_EXPERIMENTAL_MIC=a=b,c",
                 "--env",
-                "HEX_RETAIN_DICTATION_AUDIO=1",
-                "/Applications/Hex.app",
+                "VOINC_RETAIN_DICTATION_AUDIO=1",
+                "/Applications/Voinc.app",
             ]
         );
     }
@@ -1636,7 +1636,7 @@ mod tests {
     #[test]
     fn existing_rust_settings_migrate_onboarding_completion() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-migration-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-migration-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         fs::write(directory.join("settings.json"), b"{}").unwrap();
@@ -1656,7 +1656,7 @@ mod tests {
     #[test]
     fn reset_replays_onboarding_and_keeps_data() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-reset-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-reset-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(directory.join("models")).unwrap();
         fs::write(
@@ -1688,7 +1688,7 @@ mod tests {
     #[test]
     fn a_tour_quit_part_way_stays_unfinished_until_it_finishes() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-unfinished-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-unfinished-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         // Settings the tour saved, with no pending marker (Linux and Windows).
@@ -1713,7 +1713,7 @@ mod tests {
     #[test]
     fn fresh_install_does_not_skip_onboarding() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-fresh-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-fresh-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
 
@@ -1726,7 +1726,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     fn identity_directory(name: &str) -> std::path::PathBuf {
         let directory = std::env::temp_dir().join(format!(
-            "hex-onboarding-identity-{name}-{}",
+            "voinc-onboarding-identity-{name}-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -1777,7 +1777,7 @@ mod tests {
         assert_eq!(saved["sound_effects"], false);
         let migrations = saved["migrations"].as_array().unwrap();
         assert_eq!(migrations[0], "streaming-english-model");
-        assert_eq!(migrations.last().unwrap(), "anomaly-hex-identity");
+        assert_eq!(migrations.last().unwrap(), "voinc-identity");
 
         // Finishing the tour sticks: the check does not run again.
         record_completion_at(&directory).unwrap();
@@ -2277,7 +2277,7 @@ mod tests {
     #[test]
     fn relaunch_guard_and_resume_marker() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-relaunch-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-relaunch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
 
@@ -2369,7 +2369,7 @@ mod tests {
         assert_eq!(
             accessibility_state(false, true, true),
             PermissionState::NeedsSettings,
-            "27.3: AX trust no longer proves Hex may post ⌘V"
+            "27.3: AX trust no longer proves Voinc may post ⌘V"
         );
         assert_eq!(
             accessibility_state(true, false, true),
@@ -2401,7 +2401,7 @@ mod tests {
         // keeps its launch-time answer, so only a restart can read the grant.
         flow.set_accessibility_stale(true);
         assert_eq!(flow.view().accessibility, ItemStatus::Restart);
-        assert!(flow.view().restart, "Restart Hex is the way forward");
+        assert!(flow.view().restart, "Restart Voinc is the way forward");
         assert_eq!(
             flow.on(Input::Grant(SetupItem::Accessibility)),
             Effect::ShowGuide(PermissionKind::Accessibility),
@@ -2441,13 +2441,13 @@ mod tests {
         after.set_post_event_restart_done(false);
         after.set_accessibility_stale(true);
         assert_eq!(after.view().accessibility, ItemStatus::Restart);
-        assert!(after.view().restart, "a new cycle offers Restart Hex again");
+        assert!(after.view().restart, "a new cycle offers Restart Voinc again");
     }
 
     #[test]
     fn the_one_restart_marker_clears_with_a_setup_reset() {
         let directory =
-            std::env::temp_dir().join(format!("hex-post-event-restart-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-post-event-restart-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         assert!(!post_event_restart_recorded_at(&directory));
         record_post_event_restart_at(&directory).unwrap();
@@ -2495,7 +2495,7 @@ mod tests {
     #[test]
     fn the_tour_step_is_saved_for_the_next_launch() {
         let directory =
-            std::env::temp_dir().join(format!("hex-onboarding-step-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-onboarding-step-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         assert_eq!(saved_step_at(&directory), None);
         record_step_at(&directory, Step::Setup).unwrap();
@@ -2542,9 +2542,9 @@ mod tests {
                 "com.kitlangton.Hex.debug"
             ]
         );
-        assert_eq!(default_mac_bundle_id(None), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("0")), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("1")), "anomaly.hex.test");
+        assert_eq!(default_mac_bundle_id(None), "io.voinc.voinc");
+        assert_eq!(default_mac_bundle_id(Some("0")), "io.voinc.voinc");
+        assert_eq!(default_mac_bundle_id(Some("1")), "io.voinc.voinc.test");
 
         assert_eq!(
             own_tcc_services(PermissionKind::Accessibility),
@@ -2610,7 +2610,7 @@ mod tests {
         assert!(!tracker.poll(t0 + Duration::from_secs(1), true, in_settings));
         assert!(!tracker.poll(t0 + Duration::from_secs(12), true, touch_id_over_settings));
 
-        // Returning to Hex starts the 2 s grace window; granting clears it.
+        // Returning to Voinc starts the 2 s grace window; granting clears it.
         assert!(!tracker.poll(t0 + Duration::from_secs(13), true, back_in_hex));
         assert!(!tracker.poll(t0 + Duration::from_millis(14_900), true, back_in_hex));
         assert!(tracker.poll(t0 + Duration::from_secs(15), true, back_in_hex));
@@ -2623,7 +2623,7 @@ mod tests {
         assert!(!tracker.poll(t0 + Duration::from_secs(2), true, settings_closed));
         assert!(tracker.poll(t0 + Duration::from_secs(4), true, settings_closed));
 
-        // Tiling window managers where Hex stays active beside System Settings
+        // Tiling window managers where Voinc stays active beside System Settings
         // fall back after STALE_SIDE_BY_SIDE_DELAY.
         tracker.note_asked(t0);
         assert!(!tracker.poll(t0 + Duration::from_secs(5), true, back_in_hex));
@@ -2652,7 +2652,7 @@ mod tests {
         let mut returning = ReturnFromSettings::default();
         assert!(!returning.poll(t0, in_settings));
 
-        // Granted with System Settings in front: Hex comes back once.
+        // Granted with System Settings in front: Voinc comes back once.
         returning.note_granted(t0);
         assert!(returning.poll(t0, in_settings));
         assert!(!returning.is_pending());
@@ -2663,13 +2663,13 @@ mod tests {
         assert!(!returning.poll(t0, sheet_closing));
         assert!(returning.poll(t0 + Duration::from_secs(1), in_settings));
 
-        // Another app in front (or the sheet never clearing): Hex stays put.
+        // Another app in front (or the sheet never clearing): Voinc stays put.
         returning.note_granted(t0);
         assert!(!returning.poll(t0 + Duration::from_secs(1), sheet_closing));
         assert!(!returning.poll(t0 + Duration::from_secs(4), in_settings));
         assert!(!returning.is_pending());
 
-        // Already back in Hex: nothing to do.
+        // Already back in Voinc: nothing to do.
         returning.note_granted(t0);
         assert!(!returning.poll(t0, back_in_hex));
         assert!(!returning.is_pending());
@@ -2702,7 +2702,7 @@ mod tests {
     #[test]
     fn failed_relaunch_restores_restart_and_reopen_affordances() {
         // Setup Restart: a failed relaunch clears the in-flight state so
-        // Restart Hex stays available and can be retried.
+        // Restart Voinc stays available and can be retried.
         let mut setup = Flow::new(Step::Setup, fresh_status(), true, true);
         setup.on(Input::Status(
             SetupStatus {
@@ -2719,7 +2719,7 @@ mod tests {
             "in-flight relaunch suppresses double-click"
         );
         assert_eq!(setup.on(Input::RelaunchFailed), Effect::None);
-        assert!(setup.view().restart, "failed relaunch restores Restart Hex");
+        assert!(setup.view().restart, "failed relaunch restores Restart Voinc");
         assert!(!setup.view().reopen);
         assert_eq!(setup.on(Input::Restart), Effect::Relaunch);
 
@@ -2774,7 +2774,7 @@ mod tests {
         tracker.note_asked(t0);
         assert!(!tracker.poll(t0 + Duration::from_secs(20), true, another_app));
 
-        // Returning to Hex briefly, then going back to System Settings before
+        // Returning to Voinc briefly, then going back to System Settings before
         // STALE_RETURN_DELAY resets the return grace clock.
         assert!(!tracker.poll(t0 + Duration::from_secs(21), true, in_settings));
         assert!(!tracker.poll(t0 + Duration::from_secs(22), true, back_in_hex));

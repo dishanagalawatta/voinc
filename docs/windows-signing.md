@@ -3,7 +3,7 @@
 Windows releases are Authenticode-signed with Anomaly's Azure Artifact Signing
 (formerly Trusted Signing) account from GitHub Actions. Signing is separate
 from the release service: Authenticode is what Windows and SmartScreen check,
-and Hex's updater checks it again (with the manifest's SHA-256) before
+and Voinc's updater checks it again (with the manifest's SHA-256) before
 installing an update.
 
 ## Pipeline
@@ -17,7 +17,7 @@ Windows signing runs as `sign-windows` → `setup-engine` → `sign-windows-engi
   and writes "not Authenticode-signed" to its summary; everything else still
   runs, including the installer tests.
 - Setup runs from a copy of its engine that it extracts to `%TEMP%` at launch,
-  and the uninstaller it writes (`hex\uninstall\unins000.exe`) is another copy
+  and the uninstaller it writes (`voinc\uninstall\unins000.exe`) is another copy
   of the same engine. Neither is the outer Setup.exe, so signing that exe
   afterwards does not sign them, and Windows 11 Smart App Control
   (VerifiedAndReputableDesktop) blocks the unsigned copy: setup aborts with
@@ -28,7 +28,7 @@ Windows signing runs as `sign-windows` → `setup-engine` → `sign-windows-engi
   job has no credentials, so the engine is signed in its own passes, and only
   when Windows is signed (`setup-engine` waits for `sign-windows`):
 
-1. `setup-engine` compiles `packaging/windows/hex.iss` with
+1. `setup-engine` compiles `packaging/windows/voinc.iss` with
    `SignedUninstaller=yes` and a `SignedUninstallerDir`. With no SignTool
    configured, ISCC writes the unsigned `uninst-<inno version>-<hash>.e32`
    there and aborts as a compile failure (exit 2), asking for that file to be
@@ -65,13 +65,13 @@ Setup.exe (signed after compile)
 - Test builds and any run without the Azure values compile the installer once
   with no `SignedUninstaller` define: unchanged, unsigned, and no engine pass
   at all.
-- Self-updates download `hex.exe` through Hex itself, so SmartScreen is not
+- Self-updates download `voinc.exe` through Voinc itself, so SmartScreen is not
   involved there either. The manifest's SHA-256 and the Authenticode check
   protect it.
 
 ## Configuration
 
-The workflow uses OpenCode's names. In anomalyco/hex, these are `release`
+The workflow uses OpenCode's names. In dishanagalawatta/voinc, these are `release`
 environment secrets:
 
 - `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`: the Entra app
@@ -83,7 +83,7 @@ environment secrets:
 
 The identity needs a federated credential with issuer
 `https://token.actions.githubusercontent.com`, subject
-`repo:anomalyco/hex:environment:release`, and audience
+`repo:dishanagalawatta/voinc:environment:release`, and audience
 `api://AzureADTokenExchange`. It also needs the *Artifact Signing Certificate
 Profile Signer* role on the profile. Anomaly infrastructure owns the Azure
 self-service setup.

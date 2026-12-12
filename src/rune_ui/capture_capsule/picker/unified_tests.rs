@@ -761,12 +761,12 @@ fn the_bar_steps_below_a_capsule_in_its_place_and_the_hud_below_the_bar() {
     );
 }
 
-/// `HEX_UNIFIED_PICKER_SNAPS=<folder>` writes light & dark overlay stills for
+/// `VOINC_UNIFIED_PICKER_SNAPS=<folder>` writes light & dark overlay stills for
 /// visual review (Area idle, Area dragged, Window, Screen, Record bar).
 #[test]
-#[ignore = "writes stills only when HEX_UNIFIED_PICKER_SNAPS is set"]
+#[ignore = "writes stills only when VOINC_UNIFIED_PICKER_SNAPS is set"]
 fn renders_unified_picker_stills() {
-    let Some(folder) = std::env::var_os("HEX_UNIFIED_PICKER_SNAPS") else {
+    let Some(folder) = std::env::var_os("VOINC_UNIFIED_PICKER_SNAPS") else {
         return;
     };
     let folder = std::path::PathBuf::from(folder);

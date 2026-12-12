@@ -36,7 +36,7 @@ pub enum KeySoundStyle {
     /// Rounded 22 ms low-pitch warm droplet.
     #[cfg_attr(not(test), allow(dead_code))]
     Soft,
-    /// Silent typing (only Hex's dictation tones play).
+    /// Silent typing (only Voinc's dictation tones play).
     #[cfg_attr(not(test), allow(dead_code))]
     Silent,
 }
@@ -86,10 +86,10 @@ pub enum OnboardingTone {
     PermissionTick,
     /// `"Almost ready"` appearing while finishing a slow model download.
     AlmostReady,
-    /// One of the Hex logo's three hexagons landing on `"Hex is ready"`,
+    /// One of the Voinc logo's three hexagons landing on `"Voinc is ready"`,
     /// outside in (`0..3`), rising to resolve on the last.
     Build(u8),
-    /// A message arriving in the `"Without Hex"` conversation.
+    /// A message arriving in the `"Without Voinc"` conversation.
     Incoming,
     /// A reply leaving the field.
     Sent,
@@ -107,11 +107,11 @@ pub enum OnboardingTone {
     SlowDown,
     /// A comic title slamming onto the stage: a heavy bass hit.
     Slam,
-    /// Confetti bursting over `"With Hex"`: a popper and falling paper.
+    /// Confetti bursting over `"With Voinc"`: a popper and falling paper.
     Confetti,
-    /// Fireworks over `"With Hex"`: a whistle, a boom, and crackle.
+    /// Fireworks over `"With Voinc"`: a whistle, a boom, and crackle.
     Fireworks,
-    /// The triumphant sting as `"With Hex"` peaks: one of the candidates
+    /// The triumphant sting as `"With Voinc"` peaks: one of the candidates
     /// (`0..TRIUMPHS`) still being chosen between.
     Triumph(u8),
     /// A word shooting out of the HUD, one of three (`0..3`) so a burst
@@ -119,7 +119,7 @@ pub enum OnboardingTone {
     Word(u8),
     /// A card struck by lightning and dissolving.
     Burn,
-    /// `"Voice-first mode"` called as `"With Hex"` takes over: a rising
+    /// `"Voice-first mode"` called as `"With Voinc"` takes over: a rising
     /// whoosh into a bright chord.
     ModeVoice,
 }
@@ -218,7 +218,7 @@ fn feedback_volume() -> Option<f32> {
 ///
 /// On macOS an open output is a live CoreAudio IO client: coreaudiod services
 /// its render callbacks and keeps an idle-sleep assertion for it. coreaudiod
-/// logged client timeouts against Hex's open output (#1531), and a
+/// logged client timeouts against Voinc's open output (#1531), and a
 /// shorter grace reduces how long such a client exists, so macOS releases the
 /// output about ten seconds after the last tone. Ten seconds still covers a
 /// quick start-tone to stop-tone dictation, though a dictation held past about
@@ -609,7 +609,7 @@ pub fn play_at(tone: Tone, percent: u8) {
 pub enum SoundSet {
     /// One kalimba-like voice playing one motif across a dictation.
     Signature = 0,
-    /// The sounds Hex played before the signature set. It has no done tone,
+    /// The sounds Voinc played before the signature set. It has no done tone,
     /// and errors play macOS Basso as they did.
     #[default]
     Classic = 1,
@@ -1165,7 +1165,7 @@ impl<S: Source> Source for Retractable<S> {
 }
 
 /// Opening an output device that also records (a USB headset, a Mac VM's one
-/// sound device) makes macOS show its microphone prompt, so until Hex has
+/// sound device) makes macOS show its microphone prompt, so until Voinc has
 /// asked for the microphone, tones stay silent on such a device.
 #[cfg(target_os = "macos")]
 fn output_waits_for_microphone() -> bool {
@@ -1366,7 +1366,7 @@ pub(crate) fn mix_offline_wav(
     Ok(())
 }
 
-/// Decodes one of Hex's bundled 16-bit PCM sounds.
+/// Decodes one of Voinc's bundled 16-bit PCM sounds.
 /// `sound` played `cents` higher: the same samples at a faster rate.
 fn detune(sound: &SamplesBuffer, cents: f64) -> SamplesBuffer {
     let rate = f64::from(sound.sample_rate().get()) * 2f64.powf(cents / 1200.0);
@@ -1655,7 +1655,7 @@ mod tests {
 
         // Offline mix with gain 0.0 writes pure silence; gain 0.5 writes audible cues.
         let dir = std::env::temp_dir().join(format!(
-            "hex-sfx-test-{}-{}",
+            "voinc-sfx-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2059,7 +2059,7 @@ mod tests {
     /// until that sample is presented. Route the default output to a virtual
     /// device first so nothing sounds aloud.
     #[test]
-    #[ignore = "opens the native default output; route it to a silent device or set HEX_TONE_MUTED"]
+    #[ignore = "opens the native default output; route it to a silent device or set VOINC_TONE_MUTED"]
     fn native_start_tone_path_latency() {
         use std::sync::Mutex;
 
@@ -2090,7 +2090,7 @@ mod tests {
         }
 
         // A muted probe times a real speaker path without sounding.
-        let gain = if std::env::var_os("HEX_TONE_MUTED").is_some() {
+        let gain = if std::env::var_os("VOINC_TONE_MUTED").is_some() {
             0.0
         } else {
             1.0

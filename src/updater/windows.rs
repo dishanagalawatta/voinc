@@ -1,8 +1,8 @@
 //! Windows installs: the per-user version layout our installers receipt
-//! (`%APPDATA%\hex\install.json`) updates itself by staging the
-//! new `hex.exe` and its console entry point `hex.com` (crates/console) into
+//! (`%APPDATA%\voinc\install.json`) updates itself by staging the
+//! new `voinc.exe` and its console entry point `voinc.com` (crates/console) into
 //! their own version directory and switching the `current-version` pointer.
-//! `bin\hex.com`, the copy PATH names, follows. Before anything runs, every
+//! `bin\voinc.com`, the copy PATH names, follows. Before anything runs, every
 //! download must carry a valid Authenticode signature from Anomaly's
 //! Artifact Signing identity. Administrators turn updates off with the
 //! `DisableUpdates` policy value.
@@ -36,12 +36,12 @@ pub const DOWNLOAD_TARGET: &str = "windows-arm64-setup";
 /// Anomaly (as on OpenCode's signed Windows builds); updates signed by
 /// anyone else are refused.
 pub const AUTHENTICODE_SIGNER: &str = "Anomaly Innovations, Inc https://anoma.ly/";
-/// `HKLM` (or `HKCU`) `\SOFTWARE\Policies\Anomaly\Hex`, value `DisableUpdates`.
-const POLICY_KEY: &str = r"SOFTWARE\Policies\Anomaly\Hex";
-/// The Apps & Features entry that packaging/windows/hex.iss registers.
+/// `HKLM` (or `HKCU`) `\SOFTWARE\Policies\Anomaly\Voinc`, value `DisableUpdates`.
+const POLICY_KEY: &str = r"SOFTWARE\Policies\Anomaly\Voinc";
+/// The Apps & Features entry that packaging/windows/voinc.iss registers.
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{6ED48C92-5177-41F4-B8D6-37B7B02CFDF4}_is1";
 
-/// The activated `hex.exe`.
+/// The activated `voinc.exe`.
 #[derive(Clone, Debug)]
 pub struct Staged(PathBuf);
 
@@ -52,12 +52,12 @@ impl Staged {
     }
 }
 
-/// Why this copy of Hex can't update itself; the window says so beside
+/// Why this copy of Voinc can't update itself; the window says so beside
 /// Download update, with what to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Ineligible {
     /// Not running from `<support>\versions\<version>`: a downloaded or
-    /// copied `hex.exe`, or a build.
+    /// copied `voinc.exe`, or a build.
     NotInstalled,
     /// The data folder is outside the user's own profile.
     OutsideProfile,
@@ -69,13 +69,13 @@ impl Ineligible {
     fn message(self) -> &'static str {
         match self {
             Self::NotInstalled => {
-                "This copy of Hex can't update itself because the Hex installer didn't install it. Install Hex from anoma.ly/hex to get updates in the app."
+                "This copy of Voinc can't update itself because the Voinc installer didn't install it. Install Voinc from anoma.ly/hex to get updates in the app."
             }
             Self::OutsideProfile => {
-                "This copy of Hex can't update itself because it's installed outside your user folder. Reinstall Hex from anoma.ly/hex to get updates in the app."
+                "This copy of Voinc can't update itself because it's installed outside your user folder. Reinstall Voinc from anoma.ly/hex to get updates in the app."
             }
             Self::Receipt => {
-                "This copy of Hex can't update itself because its install record is from another installer. Reinstall Hex from anoma.ly/hex to get updates in the app."
+                "This copy of Voinc can't update itself because its install record is from another installer. Reinstall Voinc from anoma.ly/hex to get updates in the app."
             }
         }
     }
@@ -88,13 +88,13 @@ pub fn method() -> Method {
     match eligibility() {
         Ok(channel) => Method::Direct { channel },
         Err(why) => {
-            tracing::warn!(?why, "this Hex can't update itself");
+            tracing::warn!(?why, "this Voinc can't update itself");
             Method::Unknown
         }
     }
 }
 
-/// What the window shows when this Hex can't update itself.
+/// What the window shows when this Voinc can't update itself.
 pub fn blocked() -> Option<&'static str> {
     eligibility().err().map(Ineligible::message)
 }
@@ -204,7 +204,7 @@ pub fn updates_disabled_by_policy() -> bool {
         })
 }
 
-/// Stages `file` (hex.exe) and `console` (hex.com), when the release has
+/// Stages `file` (voinc.exe) and `console` (voinc.com), when the release has
 /// one, as `version`.
 pub fn stage(file: &Path, console: Option<&Path>, version: &str) -> Result<Staged> {
     verify_authenticode(file, AUTHENTICODE_SIGNER)?;
@@ -220,11 +220,11 @@ pub fn stage(file: &Path, console: Option<&Path>, version: &str) -> Result<Stage
         .open(support.join("updates").join("update.lock"))?;
     lock.try_lock_exclusive()
         .wrap_err("another Windows update is already in progress")?;
-    let staging = support.join("updates").join("hex.exe.staging");
-    let console_staging = support.join("updates").join("hex.com.staging");
+    let staging = support.join("updates").join("voinc.exe.staging");
+    let console_staging = support.join("updates").join("voinc.com.staging");
     let _ = fs::remove_file(&staging);
     let _ = fs::remove_file(&console_staging);
-    // Both paths live under %APPDATA%\hex\updates on the same NTFS volume:
+    // Both paths live under %APPDATA%\voinc\updates on the same NTFS volume:
     // hard-linking avoids writing the entire binary a second time and avoids an
     // extra Defender on-close scan, falling back to copy across volumes.
     link_or_copy(file, &staging)?;
@@ -247,18 +247,18 @@ pub fn stage(file: &Path, console: Option<&Path>, version: &str) -> Result<Stage
         }
     }
     let executable = activation?;
-    // A release without hex.com keeps the one in bin, which finds hex.exe
+    // A release without voinc.com keeps the one in bin, which finds voinc.exe
     // through current-version.
     if console.is_some()
-        && let Err(error) = publish_console(&support, &executable.with_file_name("hex.com"))
+        && let Err(error) = publish_console(&support, &executable.with_file_name("voinc.com"))
     {
-        tracing::warn!(%error, "could not put the updated hex.com on PATH");
+        tracing::warn!(%error, "could not put the updated voinc.com on PATH");
     }
     if let Err(error) = crate::windows::login_item::repoint(&executable) {
-        tracing::warn!(%error, "could not repoint Launch at login to the updated Hex");
+        tracing::warn!(%error, "could not repoint Launch at login to the updated Voinc");
     }
     if let Err(error) = repoint_shortcuts(&support, &executable) {
-        tracing::warn!(%error, "could not repoint shortcuts to the updated Hex");
+        tracing::warn!(%error, "could not repoint shortcuts to the updated Voinc");
     }
     if let Err(error) = update_uninstall_entry(version) {
         tracing::warn!(%error, "could not update the Apps & Features version");
@@ -274,11 +274,11 @@ pub fn verify_authenticode(file: &Path, signer: &str) -> Result<()> {
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "$s = Get-AuthenticodeSignature -LiteralPath $env:HEX_UPDATE_FILE; \
+            "$s = Get-AuthenticodeSignature -LiteralPath $env:VOINC_UPDATE_FILE; \
              [Console]::Out.Write(\"$($s.Status)`n\"); \
              if ($s.SignerCertificate) { [Console]::Out.Write($s.SignerCertificate.GetNameInfo('SimpleName', $false)) }",
         ])
-        .env("HEX_UPDATE_FILE", file)
+        .env("VOINC_UPDATE_FILE", file)
         // A PowerShell 7 parent's module path breaks Windows PowerShell's
         // own modules, Microsoft.PowerShell.Security among them.
         .env_remove("PSModulePath")
@@ -298,7 +298,7 @@ pub fn verify_authenticode(file: &Path, signer: &str) -> Result<()> {
 
 /// Retarget every shortcut that belongs to this install in one PowerShell
 /// run: the Start Menu, Desktop, and taskbar pins. Only a shortcut whose
-/// target is `hex.exe` in this install's `versions\<version>` folder is
+/// target is `voinc.exe` in this install's `versions\<version>` folder is
 /// touched; its arguments and name stay, and an icon from an old version
 /// follows. A managed Start Menu link that still exists but reads as empty
 /// (zero-filled, for example) is recreated as the installer writes it. One bad
@@ -341,12 +341,12 @@ fn retarget_shortcuts(folders: &[PathBuf; 3], support: &Path, executable: &Path)
             "-Command",
             SHORTCUT_REPOINT_SCRIPT,
         ])
-        .env("HEX_PROGRAMS", programs)
-        .env("HEX_DESKTOP", desktop)
-        .env("HEX_TASKBAR", taskbar)
-        .env("HEX_VERSIONS", support.join("versions"))
-        .env("HEX_STAGING", &staging)
-        .env("HEX_EXECUTABLE", executable)
+        .env("VOINC_PROGRAMS", programs)
+        .env("VOINC_DESKTOP", desktop)
+        .env("VOINC_TASKBAR", taskbar)
+        .env("VOINC_VERSIONS", support.join("versions"))
+        .env("VOINC_STAGING", &staging)
+        .env("VOINC_EXECUTABLE", executable)
         .env_remove("PSModulePath")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -373,7 +373,7 @@ fn link_or_copy(source: &Path, target: &Path) -> std::io::Result<()> {
     fs::hard_link(source, target).or_else(|_| fs::copy(source, target).map(|_| ()))
 }
 
-/// Waits for `child` via `WaitForSingleObject` without blocking Hex's update
+/// Waits for `child` via `WaitForSingleObject` without blocking Voinc's update
 /// lock forever: a redirected Desktop on an unreachable network share can keep
 /// PowerShell from finishing.
 fn wait_for_exit(child: &mut std::process::Child) -> Result<std::process::ExitStatus> {
@@ -410,17 +410,17 @@ fn wait_for_exit(child: &mut std::process::Child) -> Result<std::process::ExitSt
 const SHORTCUT_REPOINT_SCRIPT: &str = "\
     $ErrorActionPreference = 'Stop'; \
     $shell = New-Object -ComObject WScript.Shell; \
-    $executable = $env:HEX_EXECUTABLE; \
+    $executable = $env:VOINC_EXECUTABLE; \
     $working = if ($env:USERPROFILE) { $env:USERPROFILE } else { [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($executable))) }; \
-    $versions = $env:HEX_VERSIONS.TrimEnd('\\') + '\\'; \
-    $staging = $env:HEX_STAGING; \
+    $versions = $env:VOINC_VERSIONS.TrimEnd('\\') + '\\'; \
+    $staging = $env:VOINC_STAGING; \
     $temp = if ($staging) { Join-Path $staging 'shortcut.tmp.lnk' } else { '' }; \
-    $folders = @($env:HEX_PROGRAMS, $env:HEX_TASKBAR, $env:HEX_DESKTOP); \
+    $folders = @($env:VOINC_PROGRAMS, $env:VOINC_TASKBAR, $env:VOINC_DESKTOP); \
     $failed = $false; \
-    $programs = $env:HEX_PROGRAMS; \
+    $programs = $env:VOINC_PROGRAMS; \
     if ($programs) { \
       try { \
-        $managed = Join-Path $programs 'Hex.lnk'; \
+        $managed = Join-Path $programs 'Voinc.lnk'; \
         $broken = $false; \
         if (Test-Path -LiteralPath $managed -PathType Leaf -ErrorAction SilentlyContinue) { \
           try { $existing = $shell.CreateShortcut($managed); if (-not [string]$existing.TargetPath) { $broken = $true } } catch { $broken = $true } } \
@@ -430,7 +430,7 @@ const SHORTCUT_REPOINT_SCRIPT: &str = "\
           $fresh = $shell.CreateShortcut($temp); \
           $fresh.TargetPath = $executable; \
           $fresh.Arguments = 'app'; \
-          $fresh.Description = 'Hex managed install'; \
+          $fresh.Description = 'Voinc managed install'; \
           $fresh.WorkingDirectory = $working; \
           $fresh.Save(); \
           $fs = [IO.File]::Open($temp, 'Open', 'ReadWrite'); \
@@ -455,7 +455,7 @@ const SHORTCUT_REPOINT_SCRIPT: &str = "\
             $s = $shell.CreateShortcut($file.FullName); \
             $target = [string]$s.TargetPath; \
             if (-not $target -or -not $target.StartsWith($versions, [StringComparison]::OrdinalIgnoreCase)) { continue } \
-            if ([IO.Path]::GetFileName($target) -ine 'hex.exe') { continue } \
+            if ([IO.Path]::GetFileName($target) -ine 'voinc.exe') { continue } \
             $relative = $target.Substring($versions.Length).Split('\\'); \
             if ($relative.Count -ne 2 -or -not $relative[0]) { continue } \
             $matched = $true; \
@@ -469,7 +469,7 @@ const SHORTCUT_REPOINT_SCRIPT: &str = "\
             $cleanIcon = [Environment]::ExpandEnvironmentVariables($iconPath.Trim().Trim('\"')); \
             if ($cleanIcon.StartsWith($versions, [StringComparison]::OrdinalIgnoreCase)) { \
               $iconRelative = $cleanIcon.Substring($versions.Length).Split('\\'); \
-              if ($iconRelative.Count -eq 2 -and $iconRelative[0] -and $iconRelative[1] -ieq 'hex.exe') { \
+              if ($iconRelative.Count -eq 2 -and $iconRelative[0] -and $iconRelative[1] -ieq 'voinc.exe') { \
                 $index = if ($comma -ge 0) { $icon.Substring($comma) } else { ',0' }; \
                 $newIcon = $executable + $index; \
                 if (-not [string]::Equals($icon, $newIcon, [StringComparison]::OrdinalIgnoreCase)) { $changed = $true } } } \
@@ -506,7 +506,7 @@ const SHORTCUT_REPOINT_SCRIPT: &str = "\
     if ($failed) { exit 1 }";
 
 /// Show the activated version in Apps & Features when Setup.exe installed
-/// Hex; script installs have no entry and are left alone.
+/// Voinc; script installs have no entry and are left alone.
 fn update_uninstall_entry(version: &str) -> Result<()> {
     use winreg::RegKey;
     use winreg::enums::{HKEY_CURRENT_USER, KEY_WRITE};
@@ -539,53 +539,53 @@ fn validate_executable(path: &Path, version: &str) -> Result<()> {
     Ok(())
 }
 
-/// `hex.com --version` runs the `hex.exe` beside it and reports its version.
+/// `voinc.com --version` runs the `voinc.exe` beside it and reports its version.
 fn validate_console(path: &Path, version: &str) -> Result<()> {
     let output = background_process::command(path)
         .arg("--version")
         .stdin(Stdio::null())
         .output()
-        .wrap_err("could not start the downloaded hex.com")?;
+        .wrap_err("could not start the downloaded voinc.com")?;
     if !output.status.success()
         || String::from_utf8_lossy(&output.stdout)
             .split_whitespace()
             .last()
             != Some(version)
     {
-        bail!("the downloaded hex.com doesn't run this version's hex.exe");
+        bail!("the downloaded voinc.com doesn't run this version's voinc.exe");
     }
     Ok(())
 }
 
-/// Whether this install lacks `hex.com` beside the running `hex.exe` or in
-/// `bin`: Setup and updaters before it installed only `hex.exe`.
+/// Whether this install lacks `voinc.com` beside the running `voinc.exe` or in
+/// `bin`: Setup and updaters before it installed only `voinc.exe`.
 pub fn console_missing() -> bool {
     let (Ok(executable), Ok(support)) = (std::env::current_exe(), crate::app_paths::support_dir())
     else {
         return false;
     };
-    !executable.with_file_name("hex.com").is_file()
-        || !support.join("bin").join("hex.com").is_file()
+    !executable.with_file_name("voinc.com").is_file()
+        || !support.join("bin").join("voinc.com").is_file()
 }
 
-/// Adds a release's verified `hex.com` beside the running `hex.exe` and on
-/// PATH, for an install whose updater predates it. hex.com only starts the
-/// `hex.exe` beside it, so any release's copy serves this version.
+/// Adds a release's verified `voinc.com` beside the running `voinc.exe` and on
+/// PATH, for an install whose updater predates it. voinc.com only starts the
+/// `voinc.exe` beside it, so any release's copy serves this version.
 pub fn install_console(file: &Path) -> Result<()> {
     verify_authenticode(file, AUTHENTICODE_SIGNER)?;
     let support = crate::app_paths::support_dir()?;
-    let beside = std::env::current_exe()?.with_file_name("hex.com");
+    let beside = std::env::current_exe()?.with_file_name("voinc.com");
     replace_file(file, &beside)?;
     validate_console(&beside, crate::VERSION)?;
     publish_console(&support, &beside)
 }
 
-/// Copies `console` to `bin\hex.com` and keeps `bin` on the user's PATH,
-/// where a terminal finds `hex` across updates.
+/// Copies `console` to `bin\voinc.com` and keeps `bin` on the user's PATH,
+/// where a terminal finds `voinc` across updates.
 fn publish_console(support: &Path, console: &Path) -> Result<()> {
     let bin = support.join("bin");
     fs::create_dir_all(&bin)?;
-    replace_file(console, &bin.join("hex.com"))?;
+    replace_file(console, &bin.join("voinc.com"))?;
     add_to_path(&bin)
 }
 
@@ -651,7 +651,7 @@ fn add_to_path(folder: &Path) -> Result<()> {
     let vtype = existing.map_or(REG_EXPAND_SZ, |value| value.vtype);
     environment
         .set_raw_value("Path", &RegValue { bytes, vtype })
-        .wrap_err("could not add Hex to PATH")?;
+        .wrap_err("could not add Voinc to PATH")?;
     let name: Vec<u16> = "Environment".encode_utf16().chain([0]).collect();
     // SAFETY: `name` is NUL-terminated and outlives the call; a hung window
     // is skipped after the timeout.
@@ -684,7 +684,7 @@ fn sync_file(path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Stage the executable, and hex.com beside it when there is one, into its
+/// Stage the executable, and voinc.com beside it when there is one, into its
 /// version directory and switch the `current-version` pointer atomically;
 /// the running version's files are never touched, and every version but the
 /// new, running, and previous one is pruned.
@@ -697,16 +697,16 @@ pub(super) fn activate(
     let versions = support.join("versions");
     let version_dir = versions.join(version);
     fs::create_dir_all(&version_dir)?;
-    let executable = version_dir.join("hex.exe");
-    let staged = version_dir.join("hex.exe.partial");
+    let executable = version_dir.join("voinc.exe");
+    let staged = version_dir.join("voinc.exe.partial");
     let _ = fs::remove_file(&staged);
     crate::durable::rename_atomic(staging, &staged)?;
     // FlushFileBuffers requires write access on Windows, unlike fsync.
     sync_file(&staged)?;
     crate::durable::rename_atomic(&staged, &executable)?;
     if let Some(console) = console {
-        let installed = version_dir.join("hex.com");
-        let staged = version_dir.join("hex.com.partial");
+        let installed = version_dir.join("voinc.com");
+        let staged = version_dir.join("voinc.com.partial");
         let _ = fs::remove_file(&staged);
         crate::durable::rename_atomic(console, &staged)?;
         sync_file(&staged)?;
@@ -734,7 +734,7 @@ pub(super) fn activate(
             && is_version_name(name)
             && let Err(error) = fs::remove_dir_all(entry.path())
         {
-            tracing::warn!(%error, path = %entry.path().display(), "could not prune an old Hex version");
+            tracing::warn!(%error, path = %entry.path().display(), "could not prune an old Voinc version");
         }
     }
     Ok(executable)
@@ -757,7 +757,7 @@ fn spawn_restart_watcher(pid: u32, executable: &Path) -> Result<std::process::Ch
     let script = restart_script(pid);
     let mut cmd = background_process::command("powershell.exe");
     cmd.args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
-        .env("HEX_EXECUTABLE", executable)
+        .env("VOINC_EXECUTABLE", executable)
         .env_remove("PSModulePath")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -765,7 +765,7 @@ fn spawn_restart_watcher(pid: u32, executable: &Path) -> Result<std::process::Ch
     if let Some(home) = std::env::var_os("USERPROFILE") {
         cmd.current_dir(home);
     }
-    // Break away from any parent Job Object so exiting Hex to apply the update
+    // Break away from any parent Job Object so exiting Voinc to apply the update
     // cannot terminate the restart watcher; fall back if the job forbids it.
     // Do not combine DETACHED_PROCESS with CREATE_NO_WINDOW: Windows ignores
     // CREATE_NO_WINDOW when DETACHED_PROCESS is set, and Windows PowerShell 5.1
@@ -774,7 +774,7 @@ fn spawn_restart_watcher(pid: u32, executable: &Path) -> Result<std::process::Ch
     cmd.creation_flags(base_flags | CREATE_BREAKAWAY_FROM_JOB)
         .spawn()
         .or_else(|_| cmd.creation_flags(base_flags).spawn())
-        .wrap_err("could not schedule the updated Hex version")
+        .wrap_err("could not schedule the updated Voinc version")
 }
 
 /// The watcher waits on its own handle to the old process and asks that
@@ -785,8 +785,8 @@ fn restart_script(pid: u32) -> String {
     format!(
         "$old = Get-Process -Id {pid} -ErrorAction SilentlyContinue; \
          if ($old -and -not $old.WaitForExit(300000)) {{ exit 1 }}; \
-         $cwd = if ($env:USERPROFILE) {{ $env:USERPROFILE }} else {{ [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($env:HEX_EXECUTABLE))) }}; \
-         Start-Process -FilePath $env:HEX_EXECUTABLE -ArgumentList 'app' -WorkingDirectory $cwd"
+         $cwd = if ($env:USERPROFILE) {{ $env:USERPROFILE }} else {{ [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($env:VOINC_EXECUTABLE))) }}; \
+         Start-Process -FilePath $env:VOINC_EXECUTABLE -ArgumentList 'app' -WorkingDirectory $cwd"
     )
 }
 
@@ -794,15 +794,15 @@ fn restart_script(pid: u32) -> String {
 mod tests {
     use super::*;
 
-    /// A profile with `<profile>\hex\versions\3.3.0\hex.exe`, the layout both
+    /// A profile with `<profile>\voinc\versions\3.3.0\voinc.exe`, the layout both
     /// Setup.exe and install-windows.ps1 create (#1352).
     fn installed(name: &str) -> (PathBuf, PathBuf, PathBuf) {
-        let profile = std::env::temp_dir().join(format!("hex-win-{name}-{}", std::process::id()));
+        let profile = std::env::temp_dir().join(format!("voinc-win-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&profile);
-        let support = profile.join("hex");
+        let support = profile.join("voinc");
         fs::create_dir_all(support.join(r"versions\3.3.0")).unwrap();
-        let executable = support.join(r"versions\3.3.0\hex.exe");
-        fs::write(&executable, b"hex").unwrap();
+        let executable = support.join(r"versions\3.3.0\voinc.exe");
+        fs::write(&executable, b"voinc").unwrap();
         let canonical = |path: &Path| path.canonicalize().unwrap();
         (
             canonical(&profile),
@@ -815,8 +815,8 @@ mod tests {
     fn the_installed_layout_is_eligible_and_others_say_why() {
         let (profile, support, executable) = installed("layout");
         assert_eq!(check_layout(&executable, &support, &profile), Ok(()));
-        let loose = profile.join("hex.exe");
-        fs::write(&loose, b"hex").unwrap();
+        let loose = profile.join("voinc.exe");
+        fs::write(&loose, b"voinc").unwrap();
         assert_eq!(
             check_layout(&loose.canonicalize().unwrap(), &support, &profile),
             Err(Ineligible::NotInstalled)
@@ -832,10 +832,10 @@ mod tests {
     #[test]
     fn both_installers_receipts_verify_and_an_ansi_one_is_repaired() {
         let (profile, support, _) = installed("receipt");
-        let root = profile.join("hex");
+        let root = profile.join("voinc");
         let receipt = |root: &str| {
             format!(
-                r#"{{"app":"hex","artifact":"desktop","channel":"dev","method":"direct","root":"{}"}}"#,
+                r#"{{"app":"voinc","artifact":"desktop","channel":"dev","method":"direct","root":"{}"}}"#,
                 root.replace('\\', "\\\\")
             )
         };
@@ -871,7 +871,7 @@ mod tests {
         // A record another installer wrote is left alone.
         fs::write(
             root.join("install.json"),
-            r#"{"app":"hex","artifact":"desktop","channel":"stable","method":"msix","root":"x"}"#,
+            r#"{"app":"voinc","artifact":"desktop","channel":"stable","method":"msix","root":"x"}"#,
         )
         .unwrap();
         assert_eq!(repair_receipt(&root), Err(Ineligible::Receipt));
@@ -880,14 +880,14 @@ mod tests {
 
     #[test]
     fn activation_switches_the_pointer_without_removing_the_old_version() {
-        let root = std::env::temp_dir().join(format!("hex-win-activate-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-win-activate-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("versions/1.0.0")).unwrap();
-        fs::write(root.join("versions/1.0.0/hex.exe"), b"old").unwrap();
+        fs::write(root.join("versions/1.0.0/voinc.exe"), b"old").unwrap();
         fs::create_dir_all(root.join("versions/0.9.0")).unwrap();
-        fs::write(root.join("versions/0.9.0/hex.exe"), b"older").unwrap();
+        fs::write(root.join("versions/0.9.0/voinc.exe"), b"older").unwrap();
         fs::write(root.join("current-version"), "1.0.0\n").unwrap();
-        let staging = root.join("hex.exe.staging");
+        let staging = root.join("voinc.exe.staging");
         fs::write(&staging, b"new").unwrap();
 
         let executable = activate(&root, "1.1.0", &staging, None).unwrap();
@@ -900,7 +900,7 @@ mod tests {
             "1.1.0"
         );
         assert_eq!(
-            fs::read(root.join("versions/1.0.0/hex.exe")).unwrap(),
+            fs::read(root.join("versions/1.0.0/voinc.exe")).unwrap(),
             b"old"
         );
         assert!(!root.join("versions/0.9.0").exists());
@@ -909,10 +909,10 @@ mod tests {
 
     #[test]
     fn path_entries_match_without_case_or_a_trailing_backslash() {
-        let path = r"C:\Windows;C:\Users\Jo\AppData\Roaming\hex\bin\;D:\tools";
-        assert!(path_contains(path, r"c:\users\jo\appdata\roaming\HEX\bin"));
-        assert!(!path_contains(path, r"C:\Users\Jo\AppData\Roaming\hex"));
-        assert!(!path_contains("", r"C:\hex\bin"));
+        let path = r"C:\Windows;C:\Users\Jo\AppData\Roaming\voinc\bin\;D:\tools";
+        assert!(path_contains(path, r"c:\users\jo\appdata\roaming\VOINC\bin"));
+        assert!(!path_contains(path, r"C:\Users\Jo\AppData\Roaming\voinc"));
+        assert!(!path_contains("", r"C:\voinc\bin"));
     }
 
     /// Creates all three shortcuts in one PowerShell process and returns the
@@ -925,24 +925,24 @@ mod tests {
             "-Command",
             "$shell = New-Object -ComObject WScript.Shell; \
              foreach ($n in 1..3) { \
-               $s = $shell.CreateShortcut([Environment]::GetEnvironmentVariable('HEX_LINK_' + $n)); \
-               $s.TargetPath = [Environment]::GetEnvironmentVariable('HEX_TARGET_' + $n); \
-               $s.Description = [Environment]::GetEnvironmentVariable('HEX_DESC_' + $n); \
-               $s.Arguments = [Environment]::GetEnvironmentVariable('HEX_ARGS_' + $n); \
-               $icon = [Environment]::GetEnvironmentVariable('HEX_ICON_' + $n); \
+               $s = $shell.CreateShortcut([Environment]::GetEnvironmentVariable('VOINC_LINK_' + $n)); \
+               $s.TargetPath = [Environment]::GetEnvironmentVariable('VOINC_TARGET_' + $n); \
+               $s.Description = [Environment]::GetEnvironmentVariable('VOINC_DESC_' + $n); \
+               $s.Arguments = [Environment]::GetEnvironmentVariable('VOINC_ARGS_' + $n); \
+               $icon = [Environment]::GetEnvironmentVariable('VOINC_ICON_' + $n); \
                if ($icon) { $s.IconLocation = $icon }; \
                $s.Save() }; \
-             $check = $shell.CreateShortcut($env:HEX_LINK_1); \
+             $check = $shell.CreateShortcut($env:VOINC_LINK_1); \
              [Console]::Out.Write($check.IconLocation)",
         ]);
         for (index, (link, target, description, arguments, icon)) in links.iter().enumerate() {
             let number = index + 1;
             command
-                .env(format!("HEX_LINK_{number}"), link)
-                .env(format!("HEX_TARGET_{number}"), target)
-                .env(format!("HEX_DESC_{number}"), description)
-                .env(format!("HEX_ARGS_{number}"), arguments)
-                .env(format!("HEX_ICON_{number}"), icon);
+                .env(format!("VOINC_LINK_{number}"), link)
+                .env(format!("VOINC_TARGET_{number}"), target)
+                .env(format!("VOINC_DESC_{number}"), description)
+                .env(format!("VOINC_ARGS_{number}"), arguments)
+                .env(format!("VOINC_ICON_{number}"), icon);
         }
         let output = command
             .env_remove("PSModulePath")
@@ -967,12 +967,12 @@ mod tests {
             "$shell = New-Object -ComObject WScript.Shell; \
              $nl = [Environment]::NewLine; \
              foreach ($n in 1..3) { \
-               $s = $shell.CreateShortcut([Environment]::GetEnvironmentVariable('HEX_LINK_' + $n)); \
+               $s = $shell.CreateShortcut([Environment]::GetEnvironmentVariable('VOINC_LINK_' + $n)); \
                [Console]::Out.Write($s.TargetPath + $nl + $s.WorkingDirectory + $nl + $s.Arguments + $nl + $s.IconLocation + $nl) }; \
              [Console]::Out.Write('END')",
         ]);
         for (index, link) in links.iter().enumerate() {
-            command.env(format!("HEX_LINK_{}", index + 1), link);
+            command.env(format!("VOINC_LINK_{}", index + 1), link);
         }
         let output = command
             .env_remove("PSModulePath")
@@ -1009,19 +1009,19 @@ mod tests {
     fn hard_link_staging_and_restart_handoff_work_end_to_end() {
         let (profile, support, old) = installed("e2e-handoff");
         fs::write(support.join("current-version"), "3.3.0\n").unwrap();
-        let stale = support.join(r"versions\1.0.0\hex.exe");
+        let stale = support.join(r"versions\1.0.0\voinc.exe");
         fs::create_dir_all(stale.parent().unwrap()).unwrap();
         fs::write(&stale, b"stale").unwrap();
         let updates = support.join("updates");
         fs::create_dir_all(&updates).unwrap();
         let download = updates.join("download.exe");
-        let staging = updates.join("hex.exe.staging");
+        let staging = updates.join("voinc.exe.staging");
         fs::write(&download, b"simulated-binary").unwrap();
 
         link_or_copy(&download, &staging).unwrap();
         sync_file(&staging).unwrap();
         let installed = activate(&support, "9.9.9", &staging, None).unwrap();
-        assert_eq!(installed, support.join(r"versions\9.9.9\hex.exe"));
+        assert_eq!(installed, support.join(r"versions\9.9.9\voinc.exe"));
         assert_eq!(fs::read(&installed).unwrap(), b"simulated-binary");
         assert!(old.exists(), "previous current-version must remain intact");
         assert!(!stale.exists(), "older unused version must be pruned");
@@ -1036,7 +1036,7 @@ mod tests {
 
         // Simulate restart_script waiting on a real exiting PID and launching the target in %USERPROFILE%.
         let marker = profile.join("relaunched.txt");
-        let target_cmd = profile.join("fake-hex.cmd");
+        let target_cmd = profile.join("fake-voinc.cmd");
         let tmp_marker = profile.join("relaunched.tmp");
         fs::write(
             &target_cmd,
@@ -1085,18 +1085,18 @@ mod tests {
         // A long path: WScript.Shell expands an 8.3 short name (`RUNNER~1`)
         // when it saves a shortcut, and the match is a prefix compare.
         let local = dirs::data_local_dir().expect("a local app data folder");
-        let root = local.join(format!("hex-win-shortcuts-{}", std::process::id()));
+        let root = local.join(format!("voinc-win-shortcuts-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        let support = root.join("hex");
-        let old = support.join(r"versions\1.0.0\hex.exe");
-        let new = support.join(r"versions\2.0.0\hex.exe");
+        let support = root.join("voinc");
+        let old = support.join(r"versions\1.0.0\voinc.exe");
+        let new = support.join(r"versions\2.0.0\voinc.exe");
         fs::create_dir_all(old.parent().unwrap()).unwrap();
         fs::create_dir_all(new.parent().unwrap()).unwrap();
         fs::write(&old, b"old").unwrap();
         fs::write(&new, b"new").unwrap();
         let folder = root.join("shortcuts");
         fs::create_dir_all(&folder).unwrap();
-        let elsewhere = root.join("elsewhere").join("hex.exe");
+        let elsewhere = root.join("elsewhere").join("voinc.exe");
         fs::create_dir_all(elsewhere.parent().unwrap()).unwrap();
         fs::write(&elsewhere, b"other").unwrap();
 
@@ -1106,12 +1106,12 @@ mod tests {
             "%LOCALAPPDATA%\\{},0",
             old.strip_prefix(&local).unwrap().display()
         );
-        let managed = folder.join("Hex.lnk");
+        let managed = folder.join("Voinc.lnk");
         let foreign = folder.join("Foreign.lnk");
         let unrelated = folder.join("Unrelated.lnk");
         let stored_icon = create_shortcuts([
-            (&managed, &old, "Hex managed install", "app", &icon),
-            (&foreign, &elsewhere, "Hex managed install", "app", ""),
+            (&managed, &old, "Voinc managed install", "app", &icon),
+            (&foreign, &elsewhere, "Voinc managed install", "app", ""),
             (&unrelated, &elsewhere, "", "", ""),
         ]);
         assert_eq!(
@@ -1158,10 +1158,10 @@ mod tests {
         // A zero-filled Start Menu link reads as no target at all, which the
         // update would otherwise skip forever.
         let local = dirs::data_local_dir().expect("a local app data folder");
-        let root = local.join(format!("hex-win-broken-shortcut-{}", std::process::id()));
+        let root = local.join(format!("voinc-win-broken-shortcut-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        let support = root.join("hex");
-        let executable = support.join(r"versions\2.0.0\hex.exe");
+        let support = root.join("voinc");
+        let executable = support.join(r"versions\2.0.0\voinc.exe");
         let working = executable.parent().unwrap().to_path_buf();
         fs::create_dir_all(&working).unwrap();
         fs::write(&executable, b"new").unwrap();
@@ -1169,7 +1169,7 @@ mod tests {
         let staging = support.join("updates");
         let folder = root.join("shortcuts");
         fs::create_dir_all(&folder).unwrap();
-        let managed = folder.join("Hex.lnk");
+        let managed = folder.join("Voinc.lnk");
         let folders = [folder, PathBuf::new(), PathBuf::new()];
 
         // A link the user removed stays removed: the update never creates one.
@@ -1187,11 +1187,11 @@ mod tests {
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:HEX_LINK); \
+                "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:VOINC_LINK); \
                  $nl = [Environment]::NewLine; \
                  [Console]::Out.Write($s.TargetPath + $nl + $s.Arguments + $nl + $s.Description + $nl + $s.WorkingDirectory)",
             ])
-            .env("HEX_LINK", &managed)
+            .env("VOINC_LINK", &managed)
             .env_remove("PSModulePath")
             .output()
             .expect("could not read the repaired shortcut");
@@ -1207,7 +1207,7 @@ mod tests {
             [
                 executable.display().to_string(),
                 "app".to_owned(),
-                "Hex managed install".to_owned(),
+                "Voinc managed install".to_owned(),
                 std::env::var("USERPROFILE")
                     .ok()
                     .filter(|v| !v.is_empty())
@@ -1240,10 +1240,10 @@ mod tests {
                 .args([
                     "-NoProfile",
                     "-Command",
-                    "$s = Get-AuthenticodeSignature -LiteralPath $env:HEX_UPDATE_FILE; \
+                    "$s = Get-AuthenticodeSignature -LiteralPath $env:VOINC_UPDATE_FILE; \
                      if ($s.Status -eq 'Valid') { $s.SignerCertificate.GetNameInfo('SimpleName', $false) }",
                 ])
-                .env("HEX_UPDATE_FILE", path)
+                .env("VOINC_UPDATE_FILE", path)
                 .env_remove("PSModulePath")
                 .output()
                 .unwrap();
@@ -1263,7 +1263,7 @@ mod tests {
         assert!(verify_authenticode(&signed, AUTHENTICODE_SIGNER).is_err());
 
         let unsigned =
-            std::env::temp_dir().join(format!("hex-unsigned-{}.exe", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-unsigned-{}.exe", std::process::id()));
         fs::write(&unsigned, b"MZ not a signed program").unwrap();
         assert!(verify_authenticode(&unsigned, &signer).is_err());
         let _ = fs::remove_file(unsigned);

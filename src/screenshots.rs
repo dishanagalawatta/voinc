@@ -2,10 +2,10 @@
 //! CleanShot does, and the shot lands on the clipboard, in the folder, and
 //! in a thumbnail in the corner.
 //!
-//! The shortcut is taken in Hex's session tap ([`key`]), never by the
+//! The shortcut is taken in Voinc's session tap ([`key`]), never by the
 //! listener: a press opens a second capture picker, Escape closes it and
 //! Space switches it between an area and a window. What it picks is shot
-//! by ScreenCaptureKit at the display's own pixels, with Hex's overlays and
+//! by ScreenCaptureKit at the display's own pixels, with Voinc's overlays and
 //! the pointer left out, on its own thread.
 //!
 //! The record shortcut (⌘⇧5) opens the recording toolbar ([`toolbar`]):
@@ -58,7 +58,7 @@ fn front() -> std::sync::MutexGuard<'static, picker::Front> {
 /// The folder the last shot, recording, or editor save couldn't be written
 /// to and why, which Labs › Screenshots' card names until a save works or
 /// another folder is chosen. It keeps its own folder: the setting may have
-/// changed since through `hex settings` or `settings.json`.
+/// changed since through `voinc settings` or `settings.json`.
 static SAVE_ERROR: Mutex<Option<(PathBuf, String)>> = Mutex::new(None);
 /// How many times [`SAVE_ERROR`] was recorded or cleared. A window's poll
 /// that reports nothing redraws nothing, so the card compares this count
@@ -102,7 +102,7 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) {
         app,
         picked,
         PickerRole {
-            name: "Hex screenshot picker",
+            name: "Voinc screenshot picker",
             screen_label: crate::desktop::i18n::tr("Full screen · Click to capture"),
             exclude_from_capture: !crate::capture_host::own_windows_recorded(),
             prewarm: crate::labs::screenshots(),
@@ -227,7 +227,7 @@ fn open_mode(record: bool, mode: crate::app_settings::RecordKind, verified: bool
         |complete| {
             // Only the fresh permission check may block, never the tap.
             std::thread::Builder::new()
-                .name("hex-screenshot-open".into())
+                .name("voinc-screenshot-open".into())
                 .spawn(move || {
                     let allowed =
                         crate::capture_host::permission_state(CaptureNeed::ScreenRecording, true)
@@ -340,7 +340,7 @@ fn shift_ready() -> bool {
         && !crate::app_settings::shortcuts_suspended()
 }
 
-/// Modifier flags from Hex's session tap: arms or cancels the off-thread
+/// Modifier flags from Voinc's session tap: arms or cancels the off-thread
 /// Shift-to-Annotate hold timer while Labs › Unified capture is on.
 pub(crate) fn modifiers(flags: u64) {
     if !crate::labs::unified_capture() {
@@ -349,7 +349,7 @@ pub(crate) fn modifiers(flags: u64) {
     shift::watch_flags(flags, shift_ready());
 }
 
-/// Invoked on the `hex-shift-hold` worker thread once bare Shift stays held
+/// Invoked on the `voinc-shift-hold` worker thread once bare Shift stays held
 /// past `shift::HOLD`.
 fn on_shift_hold(token: u64) {
     if !crate::labs::unified_capture() {
@@ -424,14 +424,14 @@ fn finish_pick(purpose: picker::Purpose, target: CaptureTarget) {
     }
     let started = std::time::Instant::now();
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot".into())
+        .name("voinc-screenshot".into())
         .spawn(move || shoot(target, started));
     if let Err(error) = spawned {
         tracing::warn!(%error, "could not start a screenshot");
     }
 }
 
-/// `hex screenshot`: the whole display under the pointer, at once.
+/// `voinc screenshot`: the whole display under the pointer, at once.
 pub(crate) fn shoot_display() -> anyhow::Result<std::path::PathBuf> {
     anyhow::ensure!(crate::labs::screenshots(), "Labs › Screenshots is off");
     let at = scrawl_capture::screens::pointer().unwrap_or_default();
@@ -757,9 +757,9 @@ pub(crate) fn key(key: Key) -> Take {
     take
 }
 
-/// Whether macOS's own screenshot shortcuts take one of Hex's now (⌘⇧4,
+/// Whether macOS's own screenshot shortcuts take one of Voinc's now (⌘⇧4,
 /// or ⌘⇧5 for the toolbar): they're matched in the window server before any
-/// app's tap, so Hex never sees the press. Read again at most every 2 s,
+/// app's tap, so Voinc never sees the press. Read again at most every 2 s,
 /// since Settings draws it each frame.
 pub(crate) fn system_takes_shortcut() -> bool {
     use std::time::{Duration, Instant};

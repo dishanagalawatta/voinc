@@ -4,7 +4,7 @@
 //! and can read a shortcut posted in one instant as its bare key, typing "v"
 //! instead of pasting (#1048). They keep [`REMOTE_GAP`] between events. A
 //! local app reads the modifier flags every event carries, so it gets
-//! [`LOCAL_GAP`], and the paste lands about 36 ms sooner. An app Hex can't
+//! [`LOCAL_GAP`], and the paste lands about 36 ms sooner. An app Voinc can't
 //! name gets the remote pace.
 
 use std::time::Duration;

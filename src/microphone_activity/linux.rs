@@ -1,11 +1,11 @@
 //! Microphone users on Linux: PipeWire's running capture streams, watched
 //! through one long-running `pw-dump --monitor`. Streams that capture an
-//! output's monitor (`stream.capture.sink`), such as Hex's own meeting
+//! output's monitor (`stream.capture.sink`), such as Voinc's own meeting
 //! system audio, are not microphone users. The same graph tracks running
 //! playback streams, so a call app still playing counts as present even off
 //! the microphone. Only stream metadata is read; no audio is captured. A
 //! playback node's process tree (`/proc/<pid>/status`) is read only to leave
-//! Hex's own children, such as a `pw-cat` playback, out of the app list.
+//! Voinc's own children, such as a `pw-cat` playback, out of the app list.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::BufReader;
@@ -30,7 +30,7 @@ struct Node {
     output: bool,
     running: bool,
     client: Option<u64>,
-    /// The node's own name, which tells Hex's streams apart from apps'.
+    /// The node's own name, which tells Voinc's streams apart from apps'.
     node_name: Option<String>,
     /// The stable number a capture stream names this node by, from
     /// `object.serial`; a node without one is named by its graph id.
@@ -176,7 +176,7 @@ impl Graph {
     }
 
     /// The applications with running output streams, each once, with every
-    /// node target its streams present now. Hex's own sounds are left out.
+    /// node target its streams present now. Voinc's own sounds are left out.
     ///
     /// The graph holds its nodes and clients in a hash map, so the answer is
     /// collected per app and sorted rather than taken from whichever node
@@ -188,7 +188,7 @@ impl Graph {
     }
 
     /// [`Self::playing_applications`] with the process tree given, so a test
-    /// can name Hex's children without spawning them.
+    /// can name Voinc's children without spawning them.
     fn playing_applications_with(
         &self,
         own_pid: i32,
@@ -258,18 +258,18 @@ impl Graph {
     }
 }
 
-/// The names Hex gives its own PipeWire nodes: its ALSA streams (`hex`), Hex
+/// The names Voinc gives its own PipeWire nodes: its ALSA streams (`voinc`), Voinc
 /// Microphone's `pw-cat` playback (`hex_microphone`), and the meeting
-/// monitors (`hex-meeting-system-audio`, and one numbered node per target).
-const HEX_ALSA_STREAM: &str = "hex";
-const HEX_MICROPHONE_NODE: &str = "hex_microphone";
-const MEETING_MONITOR_NODE: &str = "hex-meeting-system-audio";
+/// monitors (`voinc-meeting-system-audio`, and one numbered node per target).
+const VOINC_ALSA_STREAM: &str = "voinc";
+const VOINC_MICROPHONE_NODE: &str = "hex_microphone";
+const MEETING_MONITOR_NODE: &str = "voinc-meeting-system-audio";
 
-/// Whether `name` is exactly one of Hex's own PipeWire node names. A third-
-/// party app whose name merely starts with `hex-` or `hex_` is not Hex.
+/// Whether `name` is exactly one of Voinc's own PipeWire node names. A third-
+/// party app whose name merely starts with `voinc-` or `hex_` is not Voinc.
 fn is_hex_node_name(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
-    if name == HEX_ALSA_STREAM || name == HEX_MICROPHONE_NODE || name == MEETING_MONITOR_NODE {
+    if name == VOINC_ALSA_STREAM || name == VOINC_MICROPHONE_NODE || name == MEETING_MONITOR_NODE {
         return true;
     }
     name.strip_prefix(MEETING_MONITOR_NODE)
@@ -277,9 +277,9 @@ fn is_hex_node_name(name: &str) -> bool {
         .is_some_and(|index| !index.is_empty() && index.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
-/// Whether an output stream node is Hex's own sound: Hex's process, a child
-/// of Hex (its `pw-cat` playback, such as Hex Microphone's), or one of Hex's
-/// node names. The Meetings pane lists apps, and Hex is never one of them.
+/// Whether an output stream node is Voinc's own sound: Voinc's process, a child
+/// of Voinc (its `pw-cat` playback, such as Voinc Microphone's), or one of Voinc's
+/// node names. The Meetings pane lists apps, and Voinc is never one of them.
 fn is_hex_output(
     process: &Process,
     node_name: Option<&str>,
@@ -314,7 +314,7 @@ fn parent_pid(pid: i32) -> Option<i32> {
 /// thread that spawned it, so it must not be owned by a caller's short-lived
 /// thread: a pane listing thread or a meeting capture retry would otherwise
 /// kill the watcher when it finished. The thread below spawns and reads the
-/// child, lives as long as Hex, and restarts the child when it ends.
+/// child, lives as long as Voinc, and restarts the child when it ends.
 struct Watcher {
     graph: Mutex<Graph>,
     /// Whether the last `pw-dump` could not start at all: origin/dev reported
@@ -374,7 +374,7 @@ fn watcher() -> Arc<Watcher> {
                 .spawn(move || watch(owned))
             {
                 // The graph then never answers, which every caller already
-                // treats as "not known", instead of taking Hex down.
+                // treats as "not known", instead of taking Voinc down.
                 tracing::error!(%error, "could not start the PipeWire watcher thread");
             }
             watcher
@@ -439,7 +439,7 @@ fn dump(watcher: &Watcher) -> Result<Duration> {
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     // SAFETY: `prctl` is async-signal-safe, and it is called on the watcher
-    // thread, which lives for the process, so the child ends with Hex rather
+    // thread, which lives for the process, so the child ends with Voinc rather
     // than with whichever caller first needed the graph.
     unsafe {
         command.pre_exec(|| {
@@ -538,11 +538,11 @@ mod tests {
                 json!({"media.class": "Stream/Output/Audio", "application.process.binary": "spotify",
                        "application.process.id": 44}),
             ),
-            // Hex itself.
+            // Voinc itself.
             node(
                 5,
                 "running",
-                json!({"media.class": "Stream/Input/Audio", "application.process.binary": "hex",
+                json!({"media.class": "Stream/Input/Audio", "application.process.binary": "voinc",
                        "application.process.id": 7}),
             ),
             // Properties only on the client.
@@ -660,7 +660,7 @@ mod tests {
                 "running",
                 json!({"media.class": "Stream/Output/Audio", "client.id": 20, "object.serial": 90}),
             ),
-            // Suspended, a capture stream, and Hex itself are not sources.
+            // Suspended, a capture stream, and Voinc itself are not sources.
             node(
                 15,
                 "suspended",
@@ -676,7 +676,7 @@ mod tests {
             node(
                 17,
                 "running",
-                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "hex",
+                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "voinc",
                        "application.process.id": 7}),
             ),
         ] {
@@ -705,9 +705,9 @@ mod tests {
         );
     }
 
-    /// Hex's own sounds are never an app the pane offers: its in-process
-    /// playback, a `pw-cat` playback child of it (Hex Microphone), and any
-    /// node carrying one of Hex's names.
+    /// Voinc's own sounds are never an app the pane offers: its in-process
+    /// playback, a `pw-cat` playback child of it (Voinc Microphone), and any
+    /// node carrying one of Voinc's names.
     #[test]
     fn hex_own_playback_is_never_an_app_to_choose() {
         let mut graph = Graph::default();
@@ -715,19 +715,19 @@ mod tests {
             node(
                 1,
                 "running",
-                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "hex",
-                       "application.process.id": 7, "node.name": "hex"}),
+                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "voinc",
+                       "application.process.id": 7, "node.name": "voinc"}),
             ),
-            // Hex Microphone's `pw-cat` playback: a child of Hex that also
+            // Voinc Microphone's `pw-cat` playback: a child of Voinc that also
             // carries one of its names.
             node(
                 2,
                 "running",
                 json!({"media.class": "Stream/Output/Audio", "application.process.binary": "pw-cat",
-                       "application.process.id": 77, "application.name": "Hex",
+                       "application.process.id": 77, "application.name": "Voinc",
                        "node.name": "hex_microphone"}),
             ),
-            // Another child of Hex, known only by its process tree.
+            // Another child of Voinc, known only by its process tree.
             node(
                 3,
                 "running",
@@ -740,13 +740,13 @@ mod tests {
                 json!({"media.class": "Stream/Output/Audio", "application.process.binary": "spotify",
                        "application.process.id": 41}),
             ),
-            // A third-party app whose name merely starts with Hex's own is
-            // not Hex: only the exact names are.
+            // A third-party app whose name merely starts with Voinc's own is
+            // not Voinc: only the exact names are.
             node(
                 5,
                 "running",
-                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "hex-player",
-                       "application.process.id": 42, "node.name": "hex-player"}),
+                json!({"media.class": "Stream/Output/Audio", "application.process.binary": "voinc-player",
+                       "application.process.id": 42, "node.name": "voinc-player"}),
             ),
         ] {
             graph.apply(&object);
@@ -756,8 +756,8 @@ mod tests {
             apps,
             [
                 PlayingApplication {
-                    id: "hex-player".into(),
-                    name: "hex-player".into(),
+                    id: "voinc-player".into(),
+                    name: "voinc-player".into(),
                     targets: vec!["5".into()],
                 },
                 PlayingApplication {
@@ -767,20 +767,20 @@ mod tests {
                 },
             ]
         );
-        // The numbered meeting monitors are Hex's, the bare name too.
+        // The numbered meeting monitors are Voinc's, the bare name too.
         for name in [
-            "hex-meeting-system-audio",
-            "hex-meeting-system-audio-3",
+            "voinc-meeting-system-audio",
+            "voinc-meeting-system-audio-3",
             "hex_microphone",
-            "hex",
+            "voinc",
         ] {
             assert!(is_hex_node_name(name), "{name}");
         }
         for name in [
-            "hex-player",
+            "voinc-player",
             "hex_",
-            "hex-meeting-system-audiox",
-            "hex-meeting-system-audio-",
+            "voinc-meeting-system-audiox",
+            "voinc-meeting-system-audio-",
         ] {
             assert!(!is_hex_node_name(name), "{name}");
         }

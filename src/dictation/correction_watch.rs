@@ -13,8 +13,8 @@ use crate::dictation::vocabulary::{self, VocabularyEntry};
 /// How often the watched field is read.
 #[cfg(target_os = "macos")]
 const POLL: std::time::Duration = std::time::Duration::from_millis(100);
-/// How long the app may take to show a paste Hex already posted: ⌘V is
-/// handled after Hex's paste returns, so the first read is retried this long.
+/// How long the app may take to show a paste Voinc already posted: ⌘V is
+/// handled after Voinc's paste returns, so the first read is retried this long.
 #[cfg(target_os = "macos")]
 const LANDING: std::time::Duration = std::time::Duration::from_secs(1);
 /// How long one watch follows its field. A correction usually lands within
@@ -237,7 +237,7 @@ fn follow(focus: crate::accessibility::PasteFocus, inserted: String, generation:
 }
 
 /// The field's text once the app has taken the paste: the app handles ⌘V
-/// after Hex's paste returns, so the first read is retried every [`POLL`]
+/// after Voinc's paste returns, so the first read is retried every [`POLL`]
 /// for up to [`LANDING`] until the field holds what was inserted. `None`
 /// when the lab turns off, a newer paste starts, the focus moves, the read
 /// outlives its generation, or the paste never lands: a paste no watch can
@@ -437,7 +437,7 @@ mod tests {
             list,
             [entry("OpenCode", &["open code"]), entry("Raunak", &[])]
         );
-        // `add` matches terms, as `hex vocabulary add` does: a spelling of
+        // `add` matches terms, as `voinc vocabulary add` does: a spelling of
         // another term is a term of its own. `learned_terms` already drops
         // one, so a watch never offers it.
         let (extended, added) = with_terms(&list, &["open code".to_owned()]);
@@ -458,7 +458,7 @@ mod tests {
     #[test]
     fn two_hit_flywheel_promotes_to_sounds_like_only_on_second_edit_and_respects_lab_gate() {
         let dir =
-            std::env::temp_dir().join(format!("hex-correction-flywheel-{}-1", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-correction-flywheel-{}-1", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let pairs_path = dir.join("correction-pairs.json");
 
@@ -525,7 +525,7 @@ mod tests {
         use crate::dictation::correction_terms::ConfusionCandidate;
 
         let dir =
-            std::env::temp_dir().join(format!("hex-correction-flywheel-{}-2", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-correction-flywheel-{}-2", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let pairs_path = dir.join("correction-pairs.json");
 

@@ -36,7 +36,7 @@ pub enum KeyUp {
 enum Mode {
     #[default]
     Off,
-    /// `hex annotate draw` started a recording and wants the pen on as soon as
+    /// `voinc annotate draw` started a recording and wants the pen on as soon as
     /// the engine attaches its input sink.
     #[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
     PendingPen,
@@ -244,7 +244,7 @@ impl Drawing {
     }
 
     /// Called when the capture engine attaches its input sink. Returns `true`
-    /// if a pending `hex annotate draw` pen just turned on.
+    /// if a pending `voinc annotate draw` pen just turned on.
     fn on_attach(&mut self) -> bool {
         self.attached = true;
         match self.mode {
@@ -369,7 +369,7 @@ pub(super) fn reset() {
 }
 
 /// Called by [`super::LiveInput::attach`] once `TAP_RECORDING` is set: starts
-/// clean, or activates a pen armed by `hex annotate draw`.
+/// clean, or activates a pen armed by `voinc annotate draw`.
 pub(super) fn on_attach() {
     if state().on_attach() {
         tracing::info!(on = true, "Annotate pen");
@@ -383,7 +383,7 @@ pub(super) fn await_shift_on_attach(mods: Modifiers, shift_start: bool) -> bool 
     mods.shift && !(shift_start && mods.shift_only())
 }
 
-/// Arms the pen for a recording started by `hex annotate draw`, or turns it on
+/// Arms the pen for a recording started by `voinc annotate draw`, or turns it on
 /// immediately if the engine already attached.
 #[cfg(target_os = "linux")]
 pub(super) fn arm_pen_on_attach() {
@@ -421,7 +421,7 @@ pub(super) fn end_stroke() {
 }
 
 /// Paste Last's picker open over the capture: its clicks, scrolls, and keys
-/// are Hex's, so they choose a row and never mark the recording, or ink it
+/// are Voinc's, so they choose a row and never mark the recording, or ink it
 /// while drawing (macOS, the only picker).
 #[derive(Default)]
 pub(super) struct Picker(#[cfg(target_os = "macos")] crate::paste::browse::Over);

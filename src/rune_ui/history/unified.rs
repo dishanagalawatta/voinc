@@ -54,7 +54,7 @@ struct Sources {
 }
 
 /// Merge on manifest identity without promoting an unmarked copy to a
-/// pasteable receipt. A library annotation and a ready Hex receipt for the
+/// pasteable receipt. A library annotation and a ready Voinc receipt for the
 /// same manifest produce one row with the completion timestamp.
 type FileRows = (Vec<Listed>, BTreeMap<PathBuf, Receipt>);
 type MarkedCache = HashMap<

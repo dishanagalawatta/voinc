@@ -496,14 +496,14 @@ mod tests {
             "default_source_hint must not be invoked when gated off or explicitly matched"
         );
 
-        // Hex virtual microphone is never hijacked via `device_override`, and skips `selected_device`.
+        // Voinc virtual microphone is never hijacked via `device_override`, and skips `selected_device`.
         assert_eq!(
             resolve_airpods_choice(
                 true,
                 true,
                 true,
                 Some(&pods),
-                Some("Hex Microphone"),
+                Some("Voinc Microphone"),
                 None,
                 &listed,
                 || None,
@@ -517,7 +517,7 @@ mod tests {
                 true,
                 Some(&pods),
                 None,
-                Some("Hex Microphone"),
+                Some("Voinc Microphone"),
                 &listed,
                 || None,
             ),

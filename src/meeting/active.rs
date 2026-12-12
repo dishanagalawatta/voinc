@@ -1,5 +1,5 @@
 //! The recording state the controller's events leave, shared by every app:
-//! the Linux and Windows trays and `hex status` read it through
+//! the Linux and Windows trays and `voinc status` read it through
 //! `meeting::runtime`, and the local API's `/meetings/active/levels` reads it
 //! on every OS. The macOS app keeps its own menu state and mirrors each event
 //! here too.

@@ -105,7 +105,7 @@ pub fn record_external_frontmost_app() {
     }
 }
 
-/// Puts the last app that was in front (before Hex's own window took focus) back in front,
+/// Puts the last app that was in front (before Voinc's own window took focus) back in front,
 /// so a paste lands in it.
 pub fn ensure_external_app_active() {
     if let Some(front) = win::foreground_window()
@@ -142,12 +142,12 @@ fn external_front_window() -> Option<win::WindowInfo> {
     }
 }
 
-/// The frontmost app's pid, or the last external one while Hex itself is in front.
+/// The frontmost app's pid, or the last external one while Voinc itself is in front.
 pub fn frontmost_external_pid() -> Option<i32> {
     external_front_window().map(|w| w.pid as i32)
 }
 
-/// The frontmost app (pid, name, executable as its identifier), or the last one before Hex.
+/// The frontmost app (pid, name, executable as its identifier), or the last one before Voinc.
 pub fn frontmost_app_info() -> Option<(i32, String, Option<String>)> {
     let front = external_front_window()?;
     let (name, id) = win::app_identity(front.pid)?;
@@ -170,7 +170,7 @@ fn frame_of(rect: [f64; 4], scale: f64) -> TargetFrame {
     }
 }
 
-/// Selectable app windows (not Hex's), front to back, with their app names.
+/// Selectable app windows (not Voinc's), front to back, with their app names.
 fn app_windows() -> Vec<(win::WindowInfo, String, String)> {
     let mut names: std::collections::HashMap<u32, Option<(String, String)>> =
         std::collections::HashMap::new();
@@ -311,7 +311,7 @@ pub fn post_synthetic_cmd_v() {
         inputs.push(keyboard_input(VK_CONTROL.0, KEYEVENTF_KEYUP));
     }
     if !send(&inputs) {
-        scrawl_log("Ctrl+V was refused (an elevated app in front ignores Hex's input)");
+        scrawl_log("Ctrl+V was refused (an elevated app in front ignores Voinc's input)");
     }
 }
 

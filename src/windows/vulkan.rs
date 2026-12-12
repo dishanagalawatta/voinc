@@ -1,6 +1,6 @@
 //! The Vulkan loader (vulkan-1.dll) that ggml's Vulkan backend calls on x64.
 //! It comes with the graphics driver, not with Windows, and an old one lacks
-//! Vulkan 1.1's functions: imported at load time, that stopped Hex before
+//! Vulkan 1.1's functions: imported at load time, that stopped Voinc before
 //! `main` with a missing-entry-point dialog (#1240). The executable now
 //! delay-loads it (build.rs), and `check` asks the loader for its version
 //! before anything touches ggml. Without a Vulkan 1.2 loader, which ggml
@@ -34,8 +34,8 @@ pub(crate) fn check() {
 
 /// OBS Studio registers an implicit Vulkan layer, `VK_LAYER_OBS_HOOK`, whose
 /// `graphics-hook64.dll` the loader puts into every Vulkan process, OBS
-/// running or not. Hex keeps its Vulkan instance for as long as it runs, so
-/// it held that DLL and OBS's installer could not replace it (#2818). Hex's
+/// running or not. Voinc keeps its Vulkan instance for as long as it runs, so
+/// it held that DLL and OBS's installer could not replace it (#2818). Voinc's
 /// window draws with DX12, so OBS never captured it through that layer; the
 /// layer's manifest names this variable as its off switch.
 const OBS_LAYER_OFF: &str = "DISABLE_VULKAN_OBS_CAPTURE";

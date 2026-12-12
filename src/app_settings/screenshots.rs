@@ -12,8 +12,8 @@ pub struct ScreenshotSettings {
     pub hotkey: HotkeyBinding,
     /// Opens the recording toolbar: Command-Shift-5 by default.
     pub record_hotkey: Option<HotkeyBinding>,
-    /// Where screenshots are saved; `None` is `<Pictures>/Hex`
-    /// (`~/Pictures/Hex` on macOS).
+    /// Where screenshots are saved; `None` is `<Pictures>/Voinc`
+    /// (`~/Pictures/Voinc` on macOS).
     pub folder: Option<PathBuf>,
     /// A recording keeps one pixel a point, so a Retina display records at
     /// its size in points: a quarter of the pixels.
@@ -88,7 +88,7 @@ impl RecordKind {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Area => "area",
@@ -168,7 +168,7 @@ impl MaxResolution {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Original => "original",
@@ -301,7 +301,7 @@ impl ExportSize {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Original => "original",
@@ -320,12 +320,12 @@ impl ExportSize {
     }
 }
 
-/// The frame rates Settings and `hex settings` offer for screen recordings.
+/// The frame rates Settings and `voinc settings` offer for screen recordings.
 pub const SCREENSHOT_FRAME_RATES: [u32; 2] = [30, 60];
 
 impl ScreenshotSettings {
     /// The folder screenshots go to: the chosen folder, else
-    /// `<Pictures>/Hex` (`~/Pictures/Hex` on macOS).
+    /// `<Pictures>/Voinc` (`~/Pictures/Voinc` on macOS).
     pub fn folder(&self) -> PathBuf {
         self.folder
             .clone()
@@ -619,7 +619,7 @@ mod tests {
         assert_eq!(
             RecordingCodec::ALL.map(|codec| serde_json::to_value(codec).unwrap()),
             ["h264", "hevc"],
-            "the values `hex settings` takes are the saved names"
+            "the values `voinc settings` takes are the saved names"
         );
     }
 
@@ -631,7 +631,7 @@ mod tests {
         assert_eq!(default_folder, crate::app_paths::screenshots_dir());
         assert_eq!(
             default_folder.file_name().and_then(|n| n.to_str()),
-            Some("Hex")
+            Some("Voinc")
         );
         assert_eq!(
             default_folder

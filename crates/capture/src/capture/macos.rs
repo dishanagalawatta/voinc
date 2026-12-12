@@ -202,7 +202,7 @@ pub fn layout_v_keycode() -> u16 {
     key_code_for_char('v').unwrap_or(KEY_V)
 }
 
-/// Whether this running copy of Hex may record the screen, by `CGPreflightScreenCaptureAccess`.
+/// Whether this running copy of Voinc may record the screen, by `CGPreflightScreenCaptureAccess`.
 pub fn screen_capture_granted() -> bool {
     unsafe { CGPreflightScreenCaptureAccess() }
 }
@@ -524,7 +524,7 @@ pub fn list_selectable_windows() -> Vec<TargetInfo> {
                 let f = w.frame();
                 let layer = w.window_layer();
                 let normal = layer == 0 && f.size.width >= 80.0 && f.size.height >= 80.0;
-                // Hex's own floating chrome (the full-display picker overlay, HUD, capsules)
+                // Voinc's own floating chrome (the full-display picker overlay, HUD, capsules)
                 // is never a target, matching what the display path excludes.
                 let panel = (1..crate::windows::PANEL_LAYER_MAX).contains(&layer)
                     && f.size.width >= 120.0

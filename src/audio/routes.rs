@@ -1,4 +1,4 @@
-//! The input and output routes Hex follows: the counters that advance when the
+//! The input and output routes Voinc follows: the counters that advance when the
 //! OS's devices or its default input or output changes, the CoreAudio, lid, and
 //! Windows endpoint listeners that advance them, and the Bluetooth-avoidance
 //! setting that moves the input route.

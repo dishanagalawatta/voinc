@@ -1,9 +1,9 @@
-//! `hex dev call-window`: a dev-build probe that reads another app's windows
+//! `voinc dev call-window`: a dev-build probe that reads another app's windows
 //! through Accessibility and reports what is there, so that what a call
 //! app's tiles expose (names, mute state, a speaking mark) and what a read
-//! costs are measured before Hex relies on either.
+//! costs are measured before Voinc relies on either.
 //!
-//! The read runs in the running Hex, not in the `hex` command: macOS grants
+//! The read runs in the running Voinc, not in the `voinc` command: macOS grants
 //! Accessibility to the app, and a command started from a terminal is judged
 //! by that terminal's grant instead. The command asks over the local API
 //! (`POST /dev/accessibility-probe`) and writes what comes back itself.
@@ -11,9 +11,9 @@
 //! It only reads: it never clicks, focuses, raises or types. The one change
 //! it can make to the target is the web accessibility request, made only
 //! when the request asks for it. What it reads holds other people's names
-//! and on-screen text, so Hex logs counts and timings and nothing else.
+//! and on-screen text, so Voinc logs counts and timings and nothing else.
 //!
-//! macOS only: Windows and Linux Hex have no Accessibility client (UI
+//! macOS only: Windows and Linux Voinc have no Accessibility client (UI
 //! Automation, AT-SPI) to read another app with yet.
 
 use std::sync::Mutex;
@@ -107,7 +107,7 @@ pub(crate) struct Reading {
     /// Whether the target was the app in front, when it said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) frontmost: Option<bool>,
-    /// The read alone, in Hex: windows listed, tree walked.
+    /// The read alone, in Voinc: windows listed, tree walked.
     pub(crate) elapsed_ms: f64,
     pub(crate) windows: usize,
     /// Elements asked, answered or not.
@@ -156,7 +156,7 @@ impl Reply {
     }
 }
 
-/// Carries out one request in this process, which must be the running Hex.
+/// Carries out one request in this process, which must be the running Voinc.
 pub(crate) fn answer(request: &Request) -> Reply {
     // One read at a time, so probes never hold more than one API worker.
     static READING: Mutex<()> = Mutex::new(());
@@ -182,7 +182,7 @@ pub(crate) fn answer(request: &Request) -> Reply {
         }
     };
     if pid == std::process::id() as i32 {
-        return Reply::error("own-process", "Hex never reads its own window's tree");
+        return Reply::error("own-process", "Voinc never reads its own window's tree");
     }
     // SAFETY: signal 0 sends nothing; it only asks whether the process is there.
     if pid <= 0 || (unsafe { libc::kill(pid, 0) } != 0 && last_error_is_no_process()) {
@@ -191,7 +191,7 @@ pub(crate) fn answer(request: &Request) -> Reply {
     if !live::trusted() {
         return Reply::error(
             "not-trusted",
-            "the running Hex isn't allowed to use Accessibility \
+            "the running Voinc isn't allowed to use Accessibility \
              (System Settings › Privacy & Security › Accessibility)",
         );
     }
@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(code(answer(&request(Target::Pid(0)))), "target-not-found");
         assert_eq!(
             code(answer(&request(Target::BundleId(
-                "invalid.hex.call-window-probe.no-such-app".into()
+                "invalid.voinc.call-window-probe.no-such-app".into()
             )))),
             "target-not-found"
         );

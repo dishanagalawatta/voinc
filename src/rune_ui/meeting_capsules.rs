@@ -2,7 +2,7 @@
 //! recording offer, "call ended" (`call_ended`), the ready transcript, and the recording
 //! capsule. Each is an
 //! interactive Rune overlay, which on macOS is a non-activating `NSPanel`:
-//! its buttons take clicks while the call app keeps focus and Hex never
+//! its buttons take clicks while the call app keeps focus and Voinc never
 //! activates. An offer that times out only closes; nothing starts or stops
 //! on a timeout, and the call is offered again once its app releases and
 //! retakes the microphone.
@@ -11,7 +11,7 @@
 //! send `ControllerCommand`s back to the controller.
 //!
 //! The recording capsule's "Copy agent prompt" copies instructions that
-//! tell a coding agent which `hex meetings` commands read the meeting, and
+//! tell a coding agent which `voinc meetings` commands read the meeting, and
 //! "Copy all" copies the in-call transcript (Parakeet,
 //! `meeting::TranscriptReader`). The ready panel offers the same two under
 //! the finished meeting's title and summary.
@@ -251,7 +251,7 @@ struct Capsule {
     /// back.
     keep_recording: Option<Arc<dyn Fn() + Send + Sync>>,
     /// The ready panel's title, and the open recording's foot, open their
-    /// meeting in Hex's Meetings pane.
+    /// meeting in Voinc's Meetings pane.
     open_meeting: Option<OpenMeeting>,
     resize: Option<Resize>,
     /// Windows: the size the recording window was last given, which follows
@@ -287,7 +287,7 @@ struct Capsule {
 }
 
 type Choose = Arc<dyn Fn(MeetingProviderChoice) + Send + Sync>;
-/// Opens a meeting, finished or still recording, by id, in Hex's window.
+/// Opens a meeting, finished or still recording, by id, in Voinc's window.
 type OpenMeeting = Arc<dyn Fn(String) + Send + Sync>;
 /// Sets the capsule window's size in points.
 type Resize = Arc<dyn Fn((f32, f32)) + Send + Sync>;
@@ -746,7 +746,7 @@ impl MeetingCapsules {
                 ..Default::default()
             })
             // Hidden meeting capsules hold no GPU surface, swapchain, or HWND
-            // at rest (same as every other Hex overlay).
+            // at rest (same as every other Voinc overlay).
             .release_gpu_when_hidden();
             let spec = if recording {
                 spec.compositor(waveform::Ink::default())
@@ -811,14 +811,14 @@ impl MeetingCapsules {
         };
         let panel = overlay(
             app,
-            "Hex meeting",
+            "Voinc meeting",
             (MEETING_PANEL_WIDTH, MEETING_PANEL_HEIGHT),
             false,
         );
         let pill = Pill {
             handle: overlay(
                 app,
-                "Hex meeting recording",
+                "Voinc meeting recording",
                 recording_window_size(None, None),
                 true,
             ),
@@ -1304,7 +1304,7 @@ fn reminder(
         return (
             p.accent(),
             meeting.display_title(),
-            tr_fill("{} · Hex records automatically", &when),
+            tr_fill("{} · Voinc records automatically", &when),
             actions,
         );
     }
@@ -1832,7 +1832,7 @@ mod tests {
     #[test]
     fn an_always_record_reminder_says_so_and_never_offers_record() {
         let (mut rt, commands, _) = runtime(reminder(true, true), false, true, REMINDER);
-        assert!(texts(&rt).contains(&"Starts in 1 min · Hex records automatically".to_string()));
+        assert!(texts(&rt).contains(&"Starts in 1 min · Voinc records automatically".to_string()));
         assert!(rt.find("record").is_none());
         assert!(rt.find("join-record").is_none());
         tap(&mut rt, "join");
@@ -2285,7 +2285,7 @@ mod tests {
                 "system": {"file": "system.wav", "samples": 0, "dropped_packets": 0},
                 "microphone": {"file": "microphone.wav", "samples": 0, "dropped_packets": 0},
                 "error": null,
-                "export_path": "/Users/alex/Documents/Hex Meetings/Design sync.md"
+                "export_path": "/Users/alex/Documents/Voinc Meetings/Design sync.md"
             }))
             .unwrap(),
         ))
@@ -2402,7 +2402,7 @@ mod tests {
         ready.pointer_move(x, y);
         ready.frame(0.0);
         assert!(ready.state.hovered());
-        if let Some(dir) = std::env::var_os("HEX_SUMMARY_SNAPS") {
+        if let Some(dir) = std::env::var_os("VOINC_SUMMARY_SNAPS") {
             let dir = std::path::PathBuf::from(dir);
             std::fs::create_dir_all(&dir).unwrap();
             let gpu = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None).unwrap();
@@ -2537,48 +2537,48 @@ mod tests {
     #[test]
     fn the_agent_prompt_names_real_commands() {
         assert_eq!(
-            agent_prompt("hex", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
-            "Use my Hex meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
-             Read the transcript so far:\n  hex meetings show 2026-11-10-1430 --md\n\n\
+            agent_prompt("voinc", "2026-11-10-1430", "Q4 launch sync", Some(258_000)),
+            "Use my Voinc meeting \"Q4 launch sync\" as context. It is still recording.\n\n\
+             Read the transcript so far:\n  voinc meetings show 2026-11-10-1430 --md\n\n\
              Catch up on what was said since this prompt (the first turn may repeat):\n  \
-             hex meetings show 2026-11-10-1430 --from 04:18 --md\n\n\
+             voinc meetings show 2026-11-10-1430 --from 04:18 --md\n\n\
              Find a topic, then read around the time it came up:\n  \
-             hex meetings search --meeting 2026-11-10-1430 \"<words>\"\n  \
-             hex meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
+             voinc meetings search --meeting 2026-11-10-1430 \"<words>\"\n  \
+             voinc meetings show 2026-11-10-1430 --from <mm:ss> --to <mm:ss> --md\n"
         );
-        let finished = agent_prompt("hex", "m", "Design sync", None);
-        assert!(finished.starts_with("Use my Hex meeting \"Design sync\" as context.\n\n"));
-        assert!(finished.contains("  hex meetings show m --md\n"));
-        assert!(finished.contains("  hex meetings search --meeting m \"<words>\"\n"));
+        let finished = agent_prompt("voinc", "m", "Design sync", None);
+        assert!(finished.starts_with("Use my Voinc meeting \"Design sync\" as context.\n\n"));
+        assert!(finished.contains("  voinc meetings show m --md\n"));
+        assert!(finished.contains("  voinc meetings search --meeting m \"<words>\"\n"));
         assert!(!finished.contains("--from 0"));
     }
 
     #[test]
     fn hex_commands_quote_paths_with_spaces() {
         assert_eq!(
-            shell_word("/Applications/Hex.app/Contents/MacOS/hex"),
-            "/Applications/Hex.app/Contents/MacOS/hex"
+            shell_word("/Applications/Voinc.app/Contents/MacOS/voinc"),
+            "/Applications/Voinc.app/Contents/MacOS/voinc"
         );
         assert_eq!(
-            shell_word("/Users/alex/Hex Builds/hex"),
-            "'/Users/alex/Hex Builds/hex'"
+            shell_word("/Users/alex/Voinc Builds/voinc"),
+            "'/Users/alex/Voinc Builds/voinc'"
         );
         assert_eq!(shell_word("it's"), r"'it'\''s'");
         assert_eq!(
-            command_for_path("/Users/alex/Hex Builds/hex", false),
-            "'/Users/alex/Hex Builds/hex'"
+            command_for_path("/Users/alex/Voinc Builds/voinc", false),
+            "'/Users/alex/Voinc Builds/voinc'"
         );
         assert_eq!(
-            command_for_path(r"C:\Users\alex\AppData\Roaming\hex\hex.exe", true),
-            r"C:\Users\alex\AppData\Roaming\hex\hex.exe"
+            command_for_path(r"C:\Users\alex\AppData\Roaming\voinc\voinc.exe", true),
+            r"C:\Users\alex\AppData\Roaming\voinc\voinc.exe"
         );
         assert_eq!(
-            command_for_path(r"C:\Program Files\Hex\hex.exe", true),
-            r"& 'C:\Program Files\Hex\hex.exe'"
+            command_for_path(r"C:\Program Files\Voinc\voinc.exe", true),
+            r"& 'C:\Program Files\Voinc\voinc.exe'"
         );
         assert_eq!(
-            command_for_path(r"C:\Users\O'Brien\Hex\hex.exe", true),
-            r"& 'C:\Users\O''Brien\Hex\hex.exe'"
+            command_for_path(r"C:\Users\O'Brien\Voinc\voinc.exe", true),
+            r"& 'C:\Users\O''Brien\Voinc\voinc.exe'"
         );
     }
 
@@ -2618,7 +2618,7 @@ mod tests {
 
         // Without the lab, Keep recording sends nothing.
         let (mut rt, commands, _) = runtime(call_ended(), false, true, CALL_ENDED);
-        assert!(texts(&rt).contains(&"Hex is still recording.".to_string()));
+        assert!(texts(&rt).contains(&"Voinc is still recording.".to_string()));
         let kept = Arc::new(AtomicU64::new(0));
         let counted = kept.clone();
         rt.state.keep_recording = Some(Arc::new(move || {
@@ -2836,11 +2836,11 @@ mod tests {
     include!("meeting_capsules/pill_tests.rs");
 
     /// No `--snap` scene draws an overlay, so this renders the capsules to
-    /// PNGs in `HEX_CAPSULE_SNAPS` for review; without it, or a GPU, it skips.
+    /// PNGs in `VOINC_CAPSULE_SNAPS` for review; without it, or a GPU, it skips.
     #[test]
     fn capsule_snapshots() {
         use rune::render::Gpu;
-        let Some(folder) = std::env::var_os("HEX_CAPSULE_SNAPS") else {
+        let Some(folder) = std::env::var_os("VOINC_CAPSULE_SNAPS") else {
             return;
         };
         let Ok(gpu) = Gpu::try_new(Gpu::instance(), None) else {
@@ -3001,12 +3001,12 @@ mod tests {
     }
 
     /// Review stills of the recording pill, its discard question, and the
-    /// ready panel, into `HEX_CAPSULE_SNAPS` as `capsule-*`; a no-op without
+    /// ready panel, into `VOINC_CAPSULE_SNAPS` as `capsule-*`; a no-op without
     /// that variable or a GPU.
     #[test]
     fn capsule_stills() {
         use rune::render::Gpu;
-        let Some(folder) = std::env::var_os("HEX_CAPSULE_SNAPS") else {
+        let Some(folder) = std::env::var_os("VOINC_CAPSULE_SNAPS") else {
             return;
         };
         let Ok(gpu) = Gpu::try_new(Gpu::instance(), None) else {
@@ -3183,7 +3183,7 @@ mod tests {
     }
 
     /// The call-ended, ready, and automatic-recording capsules against
-    /// `tests/golden/meeting-capsule-*.png`; `HEX_UPDATE_GOLDENS=1` rewrites
+    /// `tests/golden/meeting-capsule-*.png`; `VOINC_UPDATE_GOLDENS=1` rewrites
     /// them. Without a GPU adapter it skips. Like every golden it is checked
     /// on Linux only: glyph coverage on Metal differs past the tolerance.
     #[test]

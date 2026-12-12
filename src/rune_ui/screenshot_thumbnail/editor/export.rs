@@ -197,12 +197,12 @@ pub(super) fn deliver(out: &Out, png: &[u8], words: &str) -> anyhow::Result<()> 
 pub(super) fn deliver(out: &Out, png: &[u8], _: &str) -> anyhow::Result<()> {
     match out {
         Out::Preview => {
-            let folder = std::env::temp_dir().join("hex-screenshots");
+            let folder = std::env::temp_dir().join("voinc-screenshots");
             std::fs::create_dir_all(&folder)?;
             let stamp = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_millis());
-            let path = folder.join(format!("hex-preview-{stamp}.png"));
+            let path = folder.join(format!("voinc-preview-{stamp}.png"));
             std::fs::write(&path, png)?;
             crate::rune_ui::screenshot_thumbnail::files::open_in_preview_sync(&path)
         }
@@ -278,7 +278,7 @@ impl ClipExport {
 /// Where copied and sent exports are written: they aren't saves.
 #[cfg(target_os = "macos")]
 fn scratch() -> std::path::PathBuf {
-    std::env::temp_dir().join("hex-screenshots")
+    std::env::temp_dir().join("voinc-screenshots")
 }
 
 /// What a sent recording says: its words, then where its movie is.
@@ -302,7 +302,7 @@ pub(super) fn load_sessions(overlay: Option<OverlayHandle<Editor>>) {
         return;
     };
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-sessions".into())
+        .name("voinc-screenshot-sessions".into())
         .spawn(move || {
             let sessions = match recent_sessions() {
                 Ok(dests) => Sessions::Ready(dests),

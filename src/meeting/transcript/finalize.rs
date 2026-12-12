@@ -34,7 +34,7 @@ pub(super) enum FinalChunk {
     Done(SpokenTranscript),
     /// Decoding this single chunk failed; later chunks may still succeed.
     Failed(color_eyre::Report),
-    /// The model could not be loaded or Hex is quitting; stop immediately.
+    /// The model could not be loaded or Voinc is quitting; stop immediately.
     Fatal(color_eyre::Report),
 }
 

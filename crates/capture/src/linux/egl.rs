@@ -9,7 +9,7 @@
 //! with two GPUs the compositor may draw on either) and each display is terminated right after.
 //! A [`Reader`] opens a display again only once a tiled format was agreed on, keeps the first
 //! device that reads the buffer, and terminates it when the recording ends, so no GPU is kept
-//! awake by Hex afterwards.
+//! awake by Voinc afterwards.
 
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr;

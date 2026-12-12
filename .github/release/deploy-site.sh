@@ -15,10 +15,10 @@
 mode=$1
 case "$mode" in
   dev)
-    worker=hex-dev-site host=dev.anoma.ly bucket=hex-dev-files
+    worker=voinc-dev-site host=dev.anoma.ly bucket=voinc-dev-files
     ;;
   production)
-    worker=hex-production-site host=anoma.ly bucket=hex-production-files
+    worker=voinc-production-site host=anoma.ly bucket=voinc-production-files
     ;;
   *) die "Unknown site mode: $mode" ;;
 esac
@@ -49,8 +49,8 @@ jq -e --arg worker "$worker" --arg host "$host" --arg bucket "$bucket" '
   and ((.compatibilityFlags // []) | all(type == "string"))
   and .assets == {runWorkerFirst: true}
   and .triggers == [
-    {type: "fetch", pattern: "\($host)/hex", zone: $host},
-    {type: "fetch", pattern: "\($host)/hex/*", zone: $host}
+    {type: "fetch", pattern: "\($host)/voinc", zone: $host},
+    {type: "fetch", pattern: "\($host)/voinc/*", zone: $host}
   ]
   and .workersDev == false
   and .previewUrls == false

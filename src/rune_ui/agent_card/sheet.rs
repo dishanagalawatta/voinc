@@ -1,5 +1,5 @@
-//! The Agent setup sheet: the Command-line tool where Hex links it, each
-//! agent's skill, and `hex mcp` for apps without a shell. Every row leads
+//! The Agent setup sheet: the Command-line tool where Voinc links it, each
+//! agent's skill, and `voinc mcp` for apps without a shell. Every row leads
 //! with its mark in a tile, so the sheet reads down one icon column, and
 //! no state makes a row taller: a path trims, it never wraps, so the sheet
 //! is one height whatever this computer has and fits the smallest window
@@ -27,27 +27,27 @@ const TILE_GAP: f32 = METRICS.icon_lead - METRICS.icon;
 const MONO_LIFT: f32 = 1.0;
 
 static OPENCODE_MARK: Icon = Icon::svg(
-    "hex-agent-opencode",
+    "voinc-agent-opencode",
     include_str!("../../../assets/icons/agents/opencode.svg"),
 );
 static CLAUDE_MARK: Icon = Icon::svg(
-    "hex-agent-claude",
+    "voinc-agent-claude",
     include_str!("../../../assets/icons/agents/claude.svg"),
 );
 static CODEX_MARK: Icon = Icon::svg(
-    "hex-agent-codex",
+    "voinc-agent-codex",
     include_str!("../../../assets/icons/agents/codex.svg"),
 );
 static PI_MARK: Icon = Icon::svg(
-    "hex-agent-pi",
+    "voinc-agent-pi",
     include_str!("../../../assets/icons/agents/pi.svg"),
 );
 static TERMINAL_MARK: Icon = Icon::svg(
-    "hex-agent-terminal",
+    "voinc-agent-terminal",
     include_str!("../../../assets/icons/agents/terminal.svg"),
 );
 static MCP_MARK: Icon = Icon::svg(
-    "hex-agent-mcp",
+    "voinc-agent-mcp",
     include_str!("../../../assets/icons/agents/mcp.svg"),
 );
 
@@ -62,7 +62,7 @@ const fn mark(agent: Agent) -> &'static Icon {
 }
 
 /// The sheet: what it is for and what is left to do, then the Command-line
-/// tool where Hex links it, each agent's skill, and the MCP command.
+/// tool where Voinc links it, each agent's skill, and the MCP command.
 pub(in crate::rune_ui) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
     let state = &ui.agent_card;
     let mut body = Vec::new();
@@ -86,7 +86,7 @@ pub(in crate::rune_ui) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
         col()
             .key("agent-skills")
             .gap(METRICS.label_gap)
-            .child(p.section_label(tr("Hex skill")).mx(METRICS.row_px))
+            .child(p.section_label(tr("Voinc skill")).mx(METRICS.row_px))
             .child(card(p, "card", skills)),
     );
     body.push(card(p, "agent-mcp-card", vec![mcp_row(state, p)]));
@@ -94,7 +94,7 @@ pub(in crate::rune_ui) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
     let header = modal_header(
         p,
         title,
-        tr("Let your coding agents control Hex"),
+        tr("Let your coding agents control Voinc"),
         summary(state, p),
     );
     let panel = modal_panel_under(
@@ -269,7 +269,7 @@ fn stated(p: Paint, words: &str) -> El {
         .a11y_hidden()
 }
 
-/// The Command-line tool row: where the link is, or Install, or whose hex
+/// The Command-line tool row: where the link is, or Install, or whose voinc
 /// stands there, then what went wrong, if anything.
 fn cli_rows(state: &AgentCard, p: Paint, status: &cli::Status) -> Vec<El> {
     let path = state.path_label(&status.path);
@@ -332,8 +332,8 @@ fn cli_rows(state: &AgentCard, p: Paint, status: &cli::Status) -> Vec<El> {
     rows
 }
 
-/// One agent's row: its mark, its name, and whether it reads this Hex's
-/// skill, with Install or Update where Hex can write it. An agent that
+/// One agent's row: its mark, its name, and whether it reads this Voinc's
+/// skill, with Install or Update where Voinc can write it. An agent that
 /// isn't installed and a skill someone manages through a symlink have no
 /// button.
 fn agent_row(state: &AgentCard, p: Paint, agent: Agent) -> El {
@@ -372,7 +372,7 @@ fn agent_row(state: &AgentCard, p: Paint, agent: Agent) -> El {
     )
 }
 
-/// `hex mcp` for the apps that can't run hex: the command in its chip and
+/// `voinc mcp` for the apps that can't run hex: the command in its chip and
 /// the Copy that answers Copied.
 fn mcp_row(state: &AgentCard, p: Paint) -> El {
     let c = &p.k.c;

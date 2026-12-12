@@ -178,7 +178,7 @@ fn apply_behavior(panel: &NSWindow) {
 /// `MoveToActiveSpace` in place of `CanJoinAllSpaces` (AppKit takes only one
 /// of the two). Writing the intended mask back does not move a panel the
 /// window server has tied to one Space, notably another application's
-/// full-screen Space while Hex is a Regular (Dock) app (#2875); ordering it in
+/// full-screen Space while Voinc is a Regular (Dock) app (#2875); ordering it in
 /// with this one should put it on the active Space, as AppKit documents for
 /// `MoveToActiveSpace` (not yet observed fixing #2875 on hardware).
 fn pull_behavior() -> NSWindowCollectionBehavior {

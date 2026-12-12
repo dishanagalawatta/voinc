@@ -6,48 +6,48 @@ use rune::spacer;
 use super::*;
 
 static SETTINGS_ICON: Icon = Icon {
-    name: "hex-settings",
+    name: "voinc-settings",
     view: 24.0,
     body: include_str!("../../assets/icons/settings.svg"),
 };
 static MODES_ICON: Icon = Icon {
-    name: "hex-modes",
+    name: "voinc-modes",
     view: 24.0,
     body: include_str!("../../assets/icons/modes.svg"),
 };
 static OUTPUT_ICON: Icon = Icon {
-    name: "hex-output",
+    name: "voinc-output",
     view: 24.0,
     body: include_str!("../../assets/icons/output.svg"),
 };
 static HISTORY_ICON: Icon = Icon {
-    name: "hex-history",
+    name: "voinc-history",
     view: 24.0,
     body: include_str!("../../assets/icons/history.svg"),
 };
 static ACTIVITY_ICON: Icon = Icon {
-    name: "hex-activity",
+    name: "voinc-activity",
     view: 24.0,
     body: include_str!("../../assets/icons/activity.svg"),
 };
 static HUD_LAB_ICON: Icon = Icon {
-    name: "hex-hud-lab",
+    name: "voinc-hud-lab",
     view: 24.0,
     body: include_str!("../../assets/icons/hud-lab.svg"),
 };
 pub(super) static VOICE_FILTER_ICON: Icon = Icon {
-    name: "hex-voice-filter",
+    name: "voinc-voice-filter",
     view: 24.0,
     body: include_str!("../../assets/icons/voice-filter.svg"),
 };
 static MEETINGS_ICON: Icon = Icon {
-    name: "hex-meetings",
+    name: "voinc-meetings",
     view: 24.0,
     body: include_str!("../../assets/icons/meetings.svg"),
 };
 #[cfg(hex_capture)]
 pub(super) static SCRAWL_ICON: Icon = Icon {
-    name: "hex-scrawl",
+    name: "voinc-scrawl",
     view: 24.0,
     body: include_str!("../../assets/icons/scrawl.svg"),
 };
@@ -59,7 +59,7 @@ pub(super) enum Pane {
     /// Dictation, output, and application basics.
     #[default]
     General,
-    /// What Hex does to every dictation and in some apps, read-only: the
+    /// What Voinc does to every dictation and in some apps, read-only: the
     /// person's agent edits it.
     Output,
     /// The old per-app editor, in the sidebar while Labs › Modes editor is on
@@ -68,11 +68,11 @@ pub(super) enum Pane {
     /// Recorded calls and their settings, or the setup screen while off.
     Meetings,
     History,
-    /// Annotate (Scrawl's captures inside Hex): past annotations (or captures
+    /// Annotate (Scrawl's captures inside Voinc): past annotations (or captures
     /// when Labs › Screenshots is on) and its settings, switched in the header.
     #[cfg(hex_capture)]
     Annotate,
-    /// The Hex Microphone's driver, tuning, and try-it demo (macOS, while
+    /// The Voinc Microphone's driver, tuning, and try-it demo (macOS, while
     /// its Labs toggle is on).
     VoiceFilter,
     /// The dictation indicator's tuning scene (dev scene only).
@@ -307,7 +307,7 @@ fn footer(ui: &Ui, p: Paint) -> El {
         // Only a check the person asked for says how it went (#1120); the
         // hourly check alone shows nothing.
         Some(DesktopUpdateStatus::Current) if ui.update_asked => {
-            Some(line("update-status", tr("Hex is up to date"), c.text_muted))
+            Some(line("update-status", tr("Voinc is up to date"), c.text_muted))
         }
         Some(DesktopUpdateStatus::Failed) if ui.update_asked => Some(line(
             "update-status",
@@ -401,9 +401,9 @@ fn footer(ui: &Ui, p: Paint) -> El {
             .center_y()
             .child(version)
             .child(
-                line("quit", tr("Quit Hex"), c.text_muted)
+                line("quit", tr("Quit Voinc"), c.text_muted)
                     .role("button")
-                    .label(tr("Quit Hex"))
+                    .label(tr("Quit Voinc"))
                     .hover(c.hover)
                     .press(c.pressed)
                     .focusable(true)
@@ -601,9 +601,9 @@ fn build_kind() -> BuildKind {
     if crate::app_paths::is_local_build() {
         BuildKind::Local {
             version: crate::VERSION,
-            commit: option_env!("HEX_COMMIT"),
+            commit: option_env!("VOINC_COMMIT"),
         }
-    } else if option_env!("HEX_TEST_BUILD") == Some("1") {
+    } else if option_env!("VOINC_TEST_BUILD") == Some("1") {
         BuildKind::Test
     } else {
         BuildKind::Release
@@ -618,7 +618,7 @@ pub(super) const FOOTER_LINE: f32 = 20.0;
 fn version_label() -> String {
     // Goldens render a fixed version.
     let version = if cfg!(test) { "0.0.0" } else { crate::VERSION };
-    match option_env!("HEX_COMMIT") {
+    match option_env!("VOINC_COMMIT") {
         Some(commit) => version_badge(&format!("{version} (test {commit})")),
         None => version_badge(version),
     }

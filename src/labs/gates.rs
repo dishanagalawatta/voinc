@@ -38,7 +38,7 @@ pub fn meeting_api_status() -> bool {
     feature_on(Feature::MeetingApiStatus)
 }
 
-/// A meeting recording can mute Hex's microphone without stopping: its
+/// A meeting recording can mute Voinc's microphone without stopping: its
 /// packets stay the same length and go silent, so the call's audio keeps
 /// recording and no "You" line is produced (macOS; read as each microphone
 /// packet reaches the track, so turning the lab off restores audio at once,
@@ -55,7 +55,7 @@ pub fn meeting_shortcut() -> bool {
     feature_on(Feature::MeetingShortcut)
 }
 
-/// Labs › Meeting events for other apps: `hex status` and `/control` name
+/// Labs › Meeting events for other apps: `voinc status` and `/control` name
 /// the meeting being recorded or transcribed, and `GET /meetings/events?events=lifecycle`
 /// also streams its start, stop, transcribing, discard, and failure (every
 /// OS; read as each status answers, each subscriber connects, and each
@@ -87,7 +87,7 @@ pub fn speaker_diarization() -> bool {
     feature_on(Feature::SpeakerDiarization)
 }
 
-/// Labs › Meeting radar: mute call playback to your ears while Hex keeps
+/// Labs › Meeting radar: mute call playback to your ears while Voinc keeps
 /// recording and transcribing, and show a quiet alert card on the recording
 /// pill when remote speakers mention watched names or topics (macOS developer
 /// builds; read at capture, the recording pill, and the watcher).
@@ -114,7 +114,7 @@ pub fn meet_app_speaker_names() -> bool {
 }
 
 /// Labs › Hide meeting timer in menu bar: while a meeting records on macOS,
-/// omit the elapsed-time text beside Hex's recording icon in the menu bar
+/// omit the elapsed-time text beside Voinc's recording icon in the menu bar
 /// (read on each status-item refresh, so toggling takes effect at once).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn hide_meeting_menu_bar_timer() -> bool {
@@ -345,7 +345,7 @@ pub fn parakeet_ultra() -> bool {
 }
 
 /// Labs › Dictation stats: History's summary of retained dictations, the
-/// daily rollup that outlives retention, and `hex history stats` (read as
+/// daily rollup that outlives retention, and `voinc history stats` (read as
 /// each entry is recorded, when the History pane reloads, and when the
 /// command starts). Off, the rollup is never written or read.
 pub fn history_stats() -> bool {
@@ -470,7 +470,7 @@ pub fn liquid_glass_hud() -> bool {
     feature_on(Feature::LiquidGlassHud)
 }
 
-/// Labs › Classic indicator: the dictation HUD draws Hex's classic slim red
+/// Labs › Classic indicator: the dictation HUD draws Voinc's classic slim red
 /// recording bar and processing orb instead of Dot scope (every OS; read at
 /// HUD placement, hover-lock gating, event handling, and frame rendering).
 pub fn classic_indicator() -> bool {
@@ -508,7 +508,7 @@ pub fn keep_bluetooth_mic_warm() -> bool {
     feature_on(Feature::KeepBluetoothMicWarm)
 }
 
-/// Labs › Pick the microphone from the CLI: `hex dictation --mic` records
+/// Labs › Pick the microphone from the CLI: `voinc dictation --mic` records
 /// one dictation from the microphone named (macOS; read by each control
 /// request that names one).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -543,7 +543,7 @@ pub fn airpods_direct_capture() -> bool {
 }
 
 /// Keep supported AirPods in 48 kHz stereo with faster microphone startup
-/// while Hex uses them to dictate on macOS 26 or later, instead of switching
+/// while Voinc uses them to dictate on macOS 26 or later, instead of switching
 /// to call-quality mono (macOS; read where the AirPods audio session opens
 /// and on each owner reconcile pass).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -614,7 +614,7 @@ pub fn unified_capture() -> bool {
 }
 
 /// Annotate's rolling 15 s display replay buffer (`SCClipBufferingOutput`,
-/// macOS 27+; read where the replay worker starts and on each `hex capture
+/// macOS 27+; read where the replay worker starts and on each `voinc capture
 /// replay`).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn annotate_replay() -> bool {
@@ -629,7 +629,7 @@ pub fn speakers_only() -> bool {
     feature_on(Feature::SpeakersOnly)
 }
 
-/// The menu bar offers Pause Hex, and every capture shortcut is inert while
+/// The menu bar offers Pause Voinc, and every capture shortcut is inert while
 /// it is paused (macOS; read each time the status item refreshes, as each
 /// shortcut's suspension is read, and when settings change so turning the
 /// lab off resumes).
@@ -656,7 +656,7 @@ pub fn calendar_menu() -> bool {
 }
 
 /// A physical Caps Lock press starts and stops dictation, and its light
-/// follows Hex's recording and processing (macOS; read by the listener on
+/// follows Voinc's recording and processing (macOS; read by the listener on
 /// every pass and by the event tap and HID tracker through their own flag).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn caps_lock_dictation() -> bool {
@@ -877,7 +877,7 @@ pub fn keep_cancelled_words() -> bool {
     feature_on(Feature::KeepCancelledWords)
 }
 
-/// Labs › Agent tools for captures: `hex annotate inspect`, `zoom`, `frames`,
+/// Labs › Agent tools for captures: `voinc annotate inspect`, `zoom`, `frames`,
 /// and `skill` read a capture bundle in the CLI process (read by each of those
 /// commands, in a process that never applied settings). An Annotate lock holds
 /// it off even with its saved switch on.

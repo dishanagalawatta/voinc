@@ -21,7 +21,7 @@ use super::{
 /// A longer one keeps its head.
 const MAX_STRING_UNITS: usize = 512;
 /// A value longer than this many characters is not asked for at all, so a
-/// document or a terminal's scrollback never crosses into Hex.
+/// document or a terminal's scrollback never crosses into Voinc.
 const MAX_VALUE_CHARS: i64 = 4 * 1024;
 /// The most DOM classes kept for one element.
 const MAX_CLASSES: isize = 64;

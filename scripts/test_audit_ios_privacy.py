@@ -16,34 +16,34 @@ class PrivacyGateTests(unittest.TestCase):
     def test_commented_endif_does_not_hide_public_code(self):
         with self.assertRaises(AssertionError):
             audit.audit_source(
-                "#if HEX_RESEARCH\nResearchDrop()\n#endif // HEX_RESEARCH\nResearchKeychain()",
+                "#if VOINC_RESEARCH\nResearchDrop()\n#endif // VOINC_RESEARCH\nResearchKeychain()",
                 "Fixture.swift",
             )
 
     def test_commented_else_does_not_hide_public_code(self):
         with self.assertRaises(AssertionError):
             audit.audit_source(
-                "#if HEX_RESEARCH\nResearchDrop()\n#else // public\nPromptDrill()\n#endif",
+                "#if VOINC_RESEARCH\nResearchDrop()\n#else // public\nPromptDrill()\n#endif",
                 "Fixture.swift",
             )
 
     def test_nested_and_elseif_guards(self):
         audit.audit_source(
-            "#if DEBUG\nlet x = 1\n#elseif HEX_RESEARCH // internal\n"
+            "#if DEBUG\nlet x = 1\n#elseif VOINC_RESEARCH // internal\n"
             "#if canImport(UIKit)\nResearchFutureType()\n#else // fallback\n"
             "KeyboardTouchPayload()\n#endif // nested\n#endif // outer",
             "Fixture.swift",
         )
         with self.assertRaises(AssertionError):
             audit.audit_source(
-                "#if DEBUG\nlet x = 1\n#elseif HEX_RESEARCH\nResearchDrop()\n"
+                "#if DEBUG\nlet x = 1\n#elseif VOINC_RESEARCH\nResearchDrop()\n"
                 "#else // public\nResearchFutureType()\n#endif",
                 "Fixture.swift",
             )
 
     def test_unclosed_condition_fails_closed(self):
         with self.assertRaises(AssertionError):
-            audit.audit_source("#if HEX_RESEARCH\nResearchDrop()", "Fixture.swift")
+            audit.audit_source("#if VOINC_RESEARCH\nResearchDrop()", "Fixture.swift")
 
     def test_research_identifiers_are_not_a_fixed_catalog(self):
         for name in ("ResearchKeychain", "ResearchFutureType", "PromptDrill", "KeyboardTouchPayload"):
@@ -53,7 +53,7 @@ class PrivacyGateTests(unittest.TestCase):
     def test_binary_plists_and_localizations_are_inspected(self):
         with tempfile.TemporaryDirectory() as directory:
             for name, value in (
-                ("Info.plist", {"CFBundleURLTypes": [{"CFBundleURLSchemes": ["hex-research-dictation"]}]}),
+                ("Info.plist", {"CFBundleURLTypes": [{"CFBundleURLSchemes": ["voinc-research-dictation"]}]}),
                 ("PrivacyInfo.xcprivacy", {"ResearchFutureType": True}),
                 ("Localizable.strings", {"title": "Drop last 60s session"}),
                 ("Localizable.loctable", {"en": {"title": "Typing lab"}}),

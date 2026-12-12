@@ -1,4 +1,4 @@
-//! What Hex saw of who was speaking, kept beside the meeting.
+//! What Voinc saw of who was speaking, kept beside the meeting.
 //!
 //! A call app shows who is on the call and marks who is speaking. A reader
 //! (which nothing starts yet) notes what it sees while a meeting records:
@@ -161,11 +161,11 @@ impl From<ParticipantKey> for String {
 pub struct Participant {
     pub key: ParticipantKey,
     /// What the call app called them, cleaned. Nobody when it showed
-    /// nothing Hex can use as a name; they still count as someone on the
+    /// nothing Voinc can use as a name; they still count as someone on the
     /// call, and their lines stay `Them`.
     #[serde(deserialize_with = "shown_name")]
     pub name: Option<SpeakerName>,
-    /// The person using Hex. Their words are on the microphone track, so
+    /// The person using Voinc. Their words are on the microphone track, so
     /// they never name a remote line; their tile is what the reader is
     /// checked against.
     pub is_local: bool,
@@ -195,7 +195,7 @@ pub enum Untrusted {
     FailedHealthCheck,
 }
 
-/// Something the user said about who spoke. It outranks everything Hex saw.
+/// Something the user said about who spoke. It outranks everything Voinc saw.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(tag = "correction", rename_all = "snake_case")]
 pub enum Correction {
@@ -626,7 +626,7 @@ mod tests {
 
     fn folder(name: &str) -> std::path::PathBuf {
         let folder = std::env::temp_dir().join(format!(
-            "hex-speaker-evidence-{name}-{}",
+            "voinc-speaker-evidence-{name}-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&folder);

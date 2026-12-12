@@ -653,7 +653,7 @@ mod tests {
         assert_eq!(live.rule_folder(None), Some(root.clone()));
         assert_eq!(live.rule_folder(Some("")), Some(root.clone()));
         assert_eq!(
-            live.rule_folder(Some("anomaly.hex")),
+            live.rule_folder(Some("io.voinc.voinc")),
             None,
             "a bundle ID keys that app's rule instead"
         );
@@ -676,8 +676,8 @@ mod tests {
         for (url, other_port) in [
             ("http://127.0.0.1:5295/", "http://127.0.0.1:4325/"),
             (
-                "http://localhost:4325/hex/annotate/",
-                "http://localhost:5295/hex/annotate/",
+                "http://localhost:4325/voinc/annotate/",
+                "http://localhost:5295/voinc/annotate/",
             ),
         ] {
             let scope = rule_match::rule_match_with_dev_build(Some(url), None, None, None, None)
@@ -732,14 +732,14 @@ mod tests {
             None
         );
         assert_eq!(
-            policy::rule_key(Some("http://localhost:4325/hex/annotate/"), None, None),
+            policy::rule_key(Some("http://localhost:4325/voinc/annotate/"), None, None),
             None
         );
     }
 
     #[test]
     fn a_saved_rule_for_any_app_is_enforced_by_the_next_capture() {
-        // OpenCode (Rune), Ghostty and a browser: general-purpose apps Hex never
+        // OpenCode (Rune), Ghostty and a browser: general-purpose apps Voinc never
         // offers a rule for on its own, yet a rule the user saved is theirs.
         for id in [
             "anomaly.opencode-rune",

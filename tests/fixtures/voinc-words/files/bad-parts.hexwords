@@ -1,0 +1,9 @@
+{
+  "format": "voinc.words",
+  "version": 1,
+  "madeBy": "Voinc",
+  "vocabulary": {
+    "term": "Voinc"
+  },
+  "replacements": "none"
+}

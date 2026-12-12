@@ -99,15 +99,15 @@ pub(super) fn settings(json: Option<&str>) -> Result<Settings, String> {
 /// True when neither cleanup model-directory override is set.
 #[cfg(not(test))]
 pub(super) fn uses_default_folder() -> bool {
-    ["HEX_CLEANUP_MODEL_DIR", "HEX_CLEANUP_V2_DIR"]
+    ["VOINC_CLEANUP_MODEL_DIR", "VOINC_CLEANUP_V2_DIR"]
         .iter()
         .all(|key| std::env::var_os(key).is_none_or(|folder| folder.is_empty()))
 }
 
-/// Explicit `HEX_CLEANUP_MODEL_DIR`, legacy `HEX_CLEANUP_V2_DIR`, or
+/// Explicit `VOINC_CLEANUP_MODEL_DIR`, legacy `VOINC_CLEANUP_V2_DIR`, or
 /// `<models>/cleanup-v3`, in that priority order.
 pub(super) fn folder() -> color_eyre::eyre::Result<PathBuf> {
-    match ["HEX_CLEANUP_MODEL_DIR", "HEX_CLEANUP_V2_DIR"]
+    match ["VOINC_CLEANUP_MODEL_DIR", "VOINC_CLEANUP_V2_DIR"]
         .iter()
         .filter_map(std::env::var_os)
         .find(|folder| !folder.is_empty())

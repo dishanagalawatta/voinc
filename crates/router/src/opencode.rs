@@ -101,7 +101,7 @@ pub fn on_path(name: &str) -> Option<PathBuf> {
 }
 
 /// The SSH host whose OpenCode server holds sessions when it isn't this computer:
-/// `HEX_AGENT_HOST` (or silent fallback `SCRAWL_AGENT_HOST`) in live runs, else
+/// `VOINC_AGENT_HOST` (or silent fallback `SCRAWL_AGENT_HOST`) in live runs, else
 /// [`RouterConfig::agent_host`](crate::RouterConfig).
 pub fn agent_host() -> Option<String> {
     #[cfg(not(test))]
@@ -208,7 +208,7 @@ fn light_files_tar(parent: &Path, name: &std::ffi::OsStr) -> Command {
             "--exclude=*/.deliver.json",
             "--exclude=*/.deliver.json.tmp",
             "--exclude=*/..deliver.json.*.tmp",
-            "--exclude=*/.hex-annotate-v1",
+            "--exclude=*/.voinc-annotate-v1",
             "--exclude=*/.annotation.json.*.tmp",
             "--exclude=*/audio.wav.partial",
             // A light copy is this Mac's own attachment, not part of the capture.
@@ -1016,7 +1016,7 @@ pub fn send_bundle(bundle_dir: &Path, session: &str) -> Result<Posted> {
             "uri": file_uri(&directory.join(&bundle.contact_sheet)),
             "name": bundle.contact_sheet,
             "mime": bundle.contact_sheet_mime(),
-            "description": "Hex contact sheet: the capture's keyframes in order",
+            "description": "Voinc contact sheet: the capture's keyframes in order",
         })]
     } else {
         inline_contact_sheet(&directory, &bundle)
@@ -1067,7 +1067,7 @@ pub fn send_bundle(bundle_dir: &Path, session: &str) -> Result<Posted> {
     Ok(posted)
 }
 
-/// `summary` with its `[hex-annotate … · <folder>]` header naming `seen` instead of `host`,
+/// `summary` with its `[voinc-annotate … · <folder>]` header naming `seen` instead of `host`,
 /// so an agent reads the same openable folder in the header and the "Recorded at" line. A
 /// summary whose first line isn't that header passes through unchanged.
 pub fn header_folder_as(summary: &str, host: &str, seen: &str) -> String {
@@ -1077,7 +1077,7 @@ pub fn header_folder_as(summary: &str, host: &str, seen: &str) -> String {
     let (first, rest) = summary.split_once('\n').unwrap_or((summary, ""));
     let tail = format!(" · {host}]");
     match first.strip_suffix(tail.as_str()) {
-        Some(head) if head.starts_with("[hex-annotate ") => {
+        Some(head) if head.starts_with("[voinc-annotate ") => {
             let newline = if summary.contains('\n') { "\n" } else { "" };
             format!("{head} · {seen}]{newline}{rest}")
         }
@@ -1132,7 +1132,7 @@ fn inline_contact_sheet(directory: &Path, bundle: &ScrawlBundle) -> Vec<serde_js
         "uri": format!("data:{mime};base64,{encoded}"),
         "name": bundle.contact_sheet,
         "mime": mime,
-        "description": "Hex contact sheet: the capture's keyframes in order",
+        "description": "Voinc contact sheet: the capture's keyframes in order",
     })]
 }
 
@@ -1711,10 +1711,10 @@ mod host_transport {
     fn header_folder_is_renamed_only_in_the_header() {
         let host = r"C:\Users\u\captures\a.hexannotation";
         let seen = "/mnt/c/Users/u/captures/a.hexannotation";
-        let summary = format!("[hex-annotate 0:09 · App · {host}]\n- #1 (0:01) “see {host}”\n");
+        let summary = format!("[voinc-annotate 0:09 · App · {host}]\n- #1 (0:01) “see {host}”\n");
         assert_eq!(
             header_folder_as(&summary, host, seen),
-            format!("[hex-annotate 0:09 · App · {seen}]\n- #1 (0:01) “see {host}”\n")
+            format!("[voinc-annotate 0:09 · App · {seen}]\n- #1 (0:01) “see {host}”\n")
         );
         assert_eq!(header_folder_as(&summary, host, host), summary);
         let other = format!("Some notes · {host}]\n");
@@ -1723,7 +1723,7 @@ mod host_transport {
 
     /// The real host's summary header names the capture folder on this machine.
     fn summary_with_windows_path(_bundle: &ScrawlBundle, directory: &Path) -> String {
-        format!("[hex-annotate · captured · {}]", directory.display())
+        format!("[voinc-annotate · captured · {}]", directory.display())
     }
 
     /// A host transport whose answer and directory mapping a test sets.
@@ -1893,7 +1893,7 @@ mod host_transport {
             let expected = mapped.unwrap_or(&canonical);
             assert!(text.contains(expected), "{text}");
             assert!(
-                text.starts_with(&format!("[hex-annotate · captured · {expected}]")),
+                text.starts_with(&format!("[voinc-annotate · captured · {expected}]")),
                 "the summary header names the folder as the server sees it: {text}"
             );
             if mapped.is_some() {

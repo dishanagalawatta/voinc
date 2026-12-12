@@ -10,10 +10,10 @@ use color_eyre::eyre::{Result, WrapErr, eyre};
 use crate::meeting::text_sha256;
 
 pub(in crate::meeting) enum RewritePolicy {
-    /// Replace a complete generated document only while Hex still owns it.
+    /// Replace a complete generated document only while Voinc still owns it.
     /// An absent file can be created, but is rechecked before publication too.
     WholeFileIfOwned,
-    /// Merge Hex headings/blocks into an existing, possibly user-edited file.
+    /// Merge Voinc headings/blocks into an existing, possibly user-edited file.
     /// Such a merge must not acquire ownership of the user's document.
     MergeKnownSections,
 }

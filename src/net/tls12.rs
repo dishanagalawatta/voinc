@@ -1,4 +1,4 @@
-//! Windows: Hex's HTTPS stops at TLS 1.2 (#3593).
+//! Windows: Voinc's HTTPS stops at TLS 1.2 (#3593).
 //!
 //! Through some managed proxies, Schannel's TLS 1.3 connections fail
 //! partway through a response with `SEC_E_INVALID_TOKEN` or a reset: the
@@ -21,7 +21,7 @@ use ureq::unversioned::transport::{
     TcpConnector, Transport, TransportAdapter,
 };
 
-/// The newest TLS version Hex's HTTPS asks Schannel for.
+/// The newest TLS version Voinc's HTTPS asks Schannel for.
 pub const MAX: Protocol = Protocol::Tlsv12;
 
 /// An agent with `config` whose HTTPS connections stop at [`MAX`]: an HTTP
@@ -34,7 +34,7 @@ pub fn agent(config: ureq::config::Config) -> ureq::Agent {
     ureq::Agent::with_parts(config, connector, DefaultResolver::default())
 }
 
-/// The Schannel settings Hex connects with.
+/// The Schannel settings Voinc connects with.
 pub fn connector() -> Result<TlsConnector, native_tls::Error> {
     TlsConnector::builder()
         .min_protocol_version(Some(Protocol::Tlsv12))

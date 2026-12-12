@@ -29,7 +29,7 @@ impl AudioProfile {
     }
 }
 
-/// A paired Bluetooth headset, resolved from the input Hex records with.
+/// A paired Bluetooth headset, resolved from the input Voinc records with.
 /// `output_id` is the device whose format, profile and volume the transitions
 /// touch; `input_id` is the microphone the warm hold keeps open.
 #[derive(Clone, Debug, Eq, PartialEq)]

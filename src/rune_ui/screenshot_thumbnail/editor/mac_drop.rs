@@ -1,7 +1,7 @@
 //! Native macOS `NSDraggingDestination` on the screenshot editor overlay panel.
 //!
 //! Uses [`super::super::mac_drop`] to attach drag-and-drop to the editor panel's
-//! content view so Finder files, browser images, and dragged Hex thumbnail cards
+//! content view so Finder files, browser images, and dragged Voinc thumbnail cards
 //! land directly on the screenshot canvas with exact drop coordinates.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};

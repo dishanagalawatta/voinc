@@ -25,7 +25,7 @@ use crate::history::captures::CaptureWord;
 use crate::history::captures::{self, CaptureEntry, CaptureKind};
 
 pub(super) static CAPTURES_ICON: Icon = Icon {
-    name: "hex-captures",
+    name: "voinc-captures",
     view: 24.0,
     body: include_str!("../../assets/icons/captures.svg"),
 };
@@ -229,7 +229,7 @@ impl CapturesPane {
             id,
             at_ms: now - minutes * 60_000 - 30_000,
             kind,
-            file: PathBuf::from(format!("/Users/alex/Pictures/Hex/{name}")),
+            file: PathBuf::from(format!("/Users/alex/Pictures/Voinc/{name}")),
             size: [2880, 1800],
             duration_ms: if kind == CaptureKind::Recording {
                 42_000
@@ -251,7 +251,7 @@ impl CapturesPane {
             app: Some("Brave Browser".into()),
             words: "The send button overlaps the counter once the list scrolls.".into(),
             timed: Vec::new(),
-            sent_to: Some("Hex".into()),
+            sent_to: Some("Voinc".into()),
             expired: false,
             picture: None,
         };
@@ -261,7 +261,7 @@ impl CapturesPane {
                     3,
                     2,
                     CaptureKind::Shot,
-                    "Hex Screenshot 2026-11-08 at 14.03.22.png",
+                    "Voinc Screenshot 2026-11-08 at 14.03.22.png",
                     "",
                 )),
                 Listed::Annotated(annotation),
@@ -269,14 +269,14 @@ impl CapturesPane {
                     2,
                     48,
                     CaptureKind::Recording,
-                    "Hex Recording 2026-11-08 at 13.17.05.mp4",
+                    "Voinc Recording 2026-11-08 at 13.17.05.mp4",
                     "Here the deploy button stays grey after the build finishes, even though the logs say it passed.",
                 )),
                 Listed::Saved(entry(
                     1,
                     26 * 60,
                     CaptureKind::Shot,
-                    "Hex Screenshot 2026-11-07 at 11.40.51.png",
+                    "Voinc Screenshot 2026-11-07 at 11.40.51.png",
                     "The settings sheet clips its last row on a small display.",
                 )),
             ],
@@ -455,7 +455,7 @@ pub(super) fn copy(ui: &mut Ui, id: u64) {
     };
     ui.captures.copied = None;
     let spawned = std::thread::Builder::new()
-        .name("hex-capture-copy".into())
+        .name("voinc-capture-copy".into())
         .spawn(move || match copy_entry(&entry) {
             Ok(()) => *COPIED.lock().unwrap_or_else(|e| e.into_inner()) = Some(id),
             Err(error) => {

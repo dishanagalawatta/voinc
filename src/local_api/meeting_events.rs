@@ -3,7 +3,7 @@
 //! between. With `?events=lifecycle` (Labs › Meeting events for other apps)
 //! it also receives `meeting.starting`, `started`, `stopping`,
 //! `transcribing`, `discarded`, and `failed`. Only the id is sent; clients
-//! read the rest with `hex meetings show <id>`.
+//! read the rest with `voinc meetings show <id>`.
 
 use std::io::Write;
 use std::net::TcpStream;
@@ -190,7 +190,7 @@ mod tests {
     fn a_finished_meeting_is_streamed_as_its_id_to_one_authenticated_subscriber() {
         static HUB: Hub = Hub::new();
         let directory = std::env::temp_dir().join(format!(
-            "hex-meeting-events-{}-{}",
+            "voinc-meeting-events-{}-{}",
             std::process::id(),
             crate::desktop::events::now_ms()
         ));
@@ -249,7 +249,7 @@ mod tests {
         static OFF_HUB: Hub = Hub::new();
         static ON_HUB: Hub = Hub::new();
         let directory = std::env::temp_dir().join(format!(
-            "hex-meeting-lifecycle-{}-{}",
+            "voinc-meeting-lifecycle-{}-{}",
             std::process::id(),
             crate::desktop::events::now_ms()
         ));

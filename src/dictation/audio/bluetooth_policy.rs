@@ -8,7 +8,7 @@
 //! `bluetoothHighQualityRecording`). By default startup leaves a Bluetooth
 //! input closed, paused or active media closes it at `0 s` before resuming, and
 //! a quiet room holds a `20 s` burst window. With **Labs › Keep Bluetooth
-//! microphone warm** (`labs.keep_bluetooth_mic_warm`) on, Hex keeps the
+//! microphone warm** (`labs.keep_bluetooth_mic_warm`) on, Voinc keeps the
 //! Bluetooth input open across dictations so every utterance starts in `<100 ms`
 //! without profile switching or spatial recentering, at the cost of keeping
 //! headset audio quality active while open.
@@ -182,7 +182,7 @@ impl super::Owner {
 
     /// Whether ending or cancelling a capture on a Bluetooth microphone must
     /// sequence stream close / burst window before resuming paused media.
-    /// While Stereo HFP holds the headset, closing Hex's stream would not
+    /// While Stereo HFP holds the headset, closing Voinc's stream would not
     /// return it to A2DP anyway, so keep the stop tone and skip the burst.
     pub(super) fn teardowns_bluetooth(&self) -> bool {
         if stereo_hfp_engaged(&self.input) {

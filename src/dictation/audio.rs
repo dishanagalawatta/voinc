@@ -419,7 +419,7 @@ impl DictationAudio {
         self.start_capture(at, CaptureKind::Hotkey)
     }
 
-    /// `hex dictation start --mic`: the next capture records from `device`
+    /// `voinc dictation start --mic`: the next capture records from `device`
     /// as named, and the selection returns once it ends; `None` takes back
     /// a pin no capture started on. True when the microphone has to open
     /// for it, so the capture is pressed cold; `None` when a capture or an
@@ -445,7 +445,7 @@ impl DictationAudio {
     }
 
     /// Counts the active capture as intentional now, without a hold: a
-    /// `hex dictation start` has no shortcut press to judge. True when the
+    /// `voinc dictation start` has no shortcut press to judge. True when the
     /// open capture just became intentional; a capture still waiting for the
     /// microphone becomes intentional when it opens and reports
     /// `ReadyIntentional`.
@@ -1614,7 +1614,7 @@ pub(crate) mod tests {
             .expect("the owner replies to each command")
     }
 
-    /// `hex dictation start --mic`: a stream on another device closes so the
+    /// `voinc dictation start --mic`: a stream on another device closes so the
     /// capture opens the named one cold; the same device keeps its stream,
     /// and a recording capture is never moved.
     #[test]
@@ -2458,7 +2458,7 @@ pub(crate) mod tests {
 
     #[test]
     fn startup_microphone_failure_keeps_audio_owner_alive() {
-        let device = "Hex nonexistent microphone for startup recovery test";
+        let device = "Voinc nonexistent microphone for startup recovery test";
         let input = DictationAudio::with_input(
             RecoveringAudioInput::failed_for_test(device),
             device.into(),

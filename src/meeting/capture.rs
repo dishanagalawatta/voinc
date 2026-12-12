@@ -938,7 +938,7 @@ fn released_processes(known: &[i32], current: &[i32]) -> bool {
     known.iter().any(|pid| !current.contains(pid))
 }
 
-/// The processes recording from the input `uid`, Hex's own excluded, from
+/// The processes recording from the input `uid`, Voinc's own excluded, from
 /// Core Audio's process metadata: no audio is read. None when the OS does
 /// not report them or any part of the read failed, so a failed read never
 /// looks like a release.
@@ -1097,7 +1097,7 @@ impl MicrophoneSource {
         call_app_reports_input(self.input.uid.as_deref(), &self.call_inputs)
     }
 
-    /// Notes an application other than Hex stopping recording from this
+    /// Notes an application other than Voinc stopping recording from this
     /// stream's input since the last look, sampled at the call app's once a
     /// second cadence from Core Audio process metadata; no audio is read. The
     /// shared recovery keeps it, so a stream that fails before its next chunk
@@ -1342,7 +1342,7 @@ mod tests {
     #[test]
     fn a_meeting_never_follows_a_device_without_input_channels() {
         // WhatsApp reported the MacBook Pro Speakers as its input device, and
-        // Hex recorded speaker bleed and silence from it.
+        // Voinc recorded speaker bleed and silence from it.
         let speakers = reported("MacBookProSpeakers", 0);
         assert_eq!(follow_call_input(None, vec![speakers.clone()]), None);
         // An input the app really records from is followed instead.
@@ -1506,7 +1506,7 @@ mod tests {
         assert!(!output_changed(speakers, speakers));
         // Bluetooth headphones went away and the speakers took over.
         assert!(output_changed(Some("AirPods Pro"), speakers));
-        // An output Hex could not read says nothing about a change.
+        // An output Voinc could not read says nothing about a change.
         assert!(!output_changed(Some("AirPods Pro"), None));
         assert!(!output_changed(None, speakers));
         assert!(!output_changed(None, None));

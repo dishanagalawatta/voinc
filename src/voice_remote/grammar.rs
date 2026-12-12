@@ -153,7 +153,7 @@ pub(crate) fn parse_tier0(text: &str) -> Option<ParsedIntent> {
         return None;
     }
     // Commas inside the core command body ("scroll down, then wait",
-    // "go to hex, fix tests") indicate multi-clause prose; only a comma
+    // "go to voinc, fix tests") indicate multi-clause prose; only a comma
     // immediately before a trailing "please" is harmless.
     let body_comma_limit = if end < raw.len() {
         body.len() - 1

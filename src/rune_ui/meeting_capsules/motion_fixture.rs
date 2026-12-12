@@ -21,7 +21,7 @@ fn fixture_levels(frame: usize) -> [f32; 2] {
 fn recording_motion_frames() {
     use crate::rune_ui::offscreen;
     use std::fmt::Write;
-    let Some(folder) = std::env::var_os("HEX_PILL_FRAMES") else {
+    let Some(folder) = std::env::var_os("VOINC_PILL_FRAMES") else {
         return;
     };
     let folder = std::path::PathBuf::from(folder);

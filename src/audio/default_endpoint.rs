@@ -7,7 +7,7 @@
 //! STA for the rest of the process, and `ActivateAudioInterfaceAsync`, which
 //! only default handles use, then fails with `RPC_E_CHANGED_MODE`. A specific
 //! endpoint activates through `IMMDevice::Activate` and registers no monitor,
-//! so Hex resolves the default endpoint's id and picks the matching listed
+//! so Voinc resolves the default endpoint's id and picks the matching listed
 //! device instead (the upstream fix, RustAudio/cpal#1413, is unmerged).
 
 use std::sync::OnceLock;
@@ -83,7 +83,7 @@ fn endpoint_id(flow: EDataFlow) -> Option<String> {
 }
 
 /// The one endpoint thread, started on first use. It owns the COM apartment
-/// and the enumerator, so no Hex thread has to initialize COM to read the
+/// and the enumerator, so no Voinc thread has to initialize COM to read the
 /// default, and its notification client can report changes without COM calls
 /// of its own.
 fn requests() -> Option<&'static Sender<Request>> {
@@ -92,7 +92,7 @@ fn requests() -> Option<&'static Sender<Request>> {
         .get_or_init(|| {
             let (requests, receiver) = mpsc::channel();
             std::thread::Builder::new()
-                .name("hex-audio-endpoints".into())
+                .name("voinc-audio-endpoints".into())
                 .spawn(move || run(receiver))
                 .inspect_err(|error| {
                     tracing::warn!(%error, "could not start the audio endpoint thread");
@@ -190,7 +190,7 @@ impl IMMNotificationClient_Impl for EndpointNotifications_Impl {
         role: ERole,
         _device_id: &PCWSTR,
     ) -> windows::core::Result<()> {
-        // The endpoint Hex resolves is the console default; the communication
+        // The endpoint Voinc resolves is the console default; the communication
         // default changes beside it.
         if role == eConsole && flow == eCapture {
             notify_input_route_changed();

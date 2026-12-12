@@ -1,5 +1,5 @@
 //! Where a capture or dictation goes among OpenCode sessions, sending it there, and taking it
-//! back. Hex calls [`Router`]; the host owns the settings ([`RouterConfig`]) and the folders
+//! back. Voinc calls [`Router`]; the host owns the settings ([`RouterConfig`]) and the folders
 //! ([`RouterDirs`]).
 
 pub mod bundle;
@@ -71,7 +71,7 @@ impl Router {
         self.with(|env| env.opencode = Some(opencode))
     }
 
-    /// The host's outbound HTTPS client (`src/net` in Hex) for Jev gateway calls.
+    /// The host's outbound HTTPS client (`src/net` in Voinc) for Jev gateway calls.
     pub fn with_https(self, https: env::HttpsPost) -> Self {
         self.with(|env| env.https = Some(https))
     }

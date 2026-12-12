@@ -83,7 +83,7 @@ fn table(speakers: &Speakers) -> serde_json::Value {
 
 fn folder(name: &str) -> std::path::PathBuf {
     let folder =
-        std::env::temp_dir().join(format!("hex-speaker-naming-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("voinc-speaker-naming-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     folder
@@ -286,7 +286,7 @@ fn nothing_is_named_with_the_lab_off_or_without_evidence() {
     let mut known = Speakers::default();
 
     // The lab on, and a meeting with no evidence: an imported file, a call
-    // in an app Hex cannot read, a meeting from before the lab.
+    // in an app Voinc cannot read, a meeting from before the lab.
     let (named, summary) = named(&folder, entries.clone(), &mut known, true);
     assert_eq!((named.entries, summary), (entries.clone(), None));
     assert!(named.speakers.is_empty() && known.is_empty());

@@ -1,7 +1,7 @@
 //! Calls: Meetings › Settings' Calls row and the sheet it opens. The row
 //! names the answer every call gets and how many apps and websites have
 //! their own; the sheet chooses that answer and lists every
-//! app and website Hex has seen a call in, plus any with a saved answer,
+//! app and website Voinc has seen a call in, plus any with a saved answer,
 //! newest first, each with its own menu.
 //!
 //! The meeting watcher writes the seen list (`meeting::seen_calls`); the
@@ -32,7 +32,7 @@ const RELOAD_EVERY: f64 = 5.0;
 
 #[derive(Default)]
 pub(super) struct Calls {
-    /// The apps and websites Hex has seen a call in, newest first.
+    /// The apps and websites Voinc has seen a call in, newest first.
     seen: Vec<SeenCall>,
     loader: Option<Receiver<Vec<SeenCall>>>,
     /// The poll clock at the last read.
@@ -64,7 +64,7 @@ impl CallRow {
 }
 
 /// Every app and website seen, newest first, then those with a saved
-/// answer Hex hasn't seen a call in since it began keeping the list.
+/// answer Voinc hasn't seen a call in since it began keeping the list.
 fn rows(ui: &Ui) -> Vec<CallRow> {
     let mut rows: Vec<CallRow> = ui
         .calls
@@ -323,7 +323,7 @@ fn default_rows(ui: &Ui, p: Paint, menus: &mut Vec<El>) -> Vec<CardRow> {
     rows
 }
 
-/// One app or website: its icon, name, when Hex last saw a call in it, and
+/// One app or website: its icon, name, when Voinc last saw a call in it, and
 /// its answer, dimmed while it follows the default.
 fn call_row(
     ui: &Ui,
@@ -426,7 +426,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
     let list = if table.is_empty() {
         note(
             "calls-empty",
-            tr("Apps and websites show up here after Hex sees a call in them."),
+            tr("Apps and websites show up here after Voinc sees a call in them."),
             p.muted(),
         )
     } else {

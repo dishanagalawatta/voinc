@@ -219,7 +219,7 @@ pub(super) fn parse_apple_product(modalias: &str) -> Option<u16> {
     (vendor == 0x004C && rest.get(4..5) == Some("p"))
         .then(|| rest.get(5..9))
         .flatten()
-        .and_then(|hex| u16::from_str_radix(hex, 16).ok())
+        .and_then(|voinc| u16::from_str_radix(voinc, 16).ok())
 }
 
 fn prop_str<'a>(props: &'a PropMap, key: &str) -> Option<&'a str> {

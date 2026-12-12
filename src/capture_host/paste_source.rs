@@ -14,7 +14,7 @@ use scrawl_capture::model::ScrawlBundle;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-const READY: &str = ".hex-annotate-v1";
+const READY: &str = ".voinc-annotate-v1";
 const DAY_MS: u64 = 86_400_000;
 const MAX_MANIFEST: u64 = 16 << 20;
 
@@ -62,7 +62,7 @@ fn compute_binding(
     bundle: &ScrawlBundle,
 ) -> [u8; 32] {
     let mut h = Sha256::new();
-    h.update(b"hex-annotate-ready-v1\0");
+    h.update(b"voinc-annotate-ready-v1\0");
     let dir_bytes = canonical_dir.as_os_str().as_encoded_bytes();
     h.update((dir_bytes.len() as u64).to_le_bytes());
     h.update(dir_bytes);
@@ -97,7 +97,7 @@ fn legacy_summary_matches(dir: &Path, canonical_dir: &Path) -> bool {
         return true;
     };
     if let Some(inner) = first.strip_prefix('[').and_then(|s| s.strip_suffix(']'))
-        && (inner.starts_with("hex-annotate") || inner.starts_with("scrawl"))
+        && (inner.starts_with("voinc-annotate") || inner.starts_with("scrawl"))
         && let Some((_, locator)) = inner.rsplit_once(" · ")
         && locator != "."
     {
@@ -572,7 +572,7 @@ mod tests {
     #[test]
     fn rows_sorts_ready_stamps_before_resolving_and_caches_root_scans() {
         let root = std::env::temp_dir().join(format!(
-            "hex-paste-source-scale-{}-{}",
+            "voinc-paste-source-scale-{}-{}",
             std::process::id(),
             crate::history::now_ms()
         ));
@@ -590,7 +590,7 @@ mod tests {
                     "displayId": 1,
                     "frame": { "x": 0, "y": 0, "width": 40, "height": 30, "scale": 1 }
                 },
-                "transcript": { "source": "hex", "text": text, "segments": [], "words": [] },
+                "transcript": { "source": "voinc", "text": text, "segments": [], "words": [] },
                 "strokes": [],
                 "marks": [],
                 "events": [],

@@ -1,4 +1,4 @@
-//! The Voice Filter pane (macOS and Linux, in Labs, or while the Hex
+//! The Voice Filter pane (macOS and Linux, in Labs, or while the Voinc
 //! Microphone driver is installed): the virtual microphone (macOS's driver,
 //! or Linux's PipeWire source), the filter mode and its key sliders, comfort
 //! noise, and "Try it": record five seconds or use the example clip, then
@@ -169,7 +169,7 @@ fn ask_demo(ui: &mut Ui, request: DemoRequest) {
     ui.ask(PlatformRequest::HexMicrophoneDemo(request));
 }
 
-/// Hex Microphone's state where Hex creates it rather than a driver
+/// Voinc Microphone's state where Voinc creates it rather than a driver
 /// (`Capabilities::hex_microphone` off): starting, available, or failed.
 fn source_state(status: &HexMicrophoneStatus) -> (&'static str, Tone) {
     match &status.action_state {
@@ -179,29 +179,29 @@ fn source_state(status: &HexMicrophoneStatus) -> (&'static str, Tone) {
     }
 }
 
-/// Hex Microphone as a virtual input Hex creates (Linux): what to do with
+/// Voinc Microphone as a virtual input Voinc creates (Linux): what to do with
 /// it, or why it could not start. The header shows its state.
 fn source_row(ui: &Ui, p: Paint) -> El {
-    let title = tr("Hex Microphone");
+    let title = tr("Voinc Microphone");
     let Some(status) = &ui.platform.hex_microphone else {
         return setting_row(
             p,
-            "hex-mic-source",
+            "voinc-mic-source",
             title,
             Some(tr("Checking…")),
             row().key("none"),
         );
     };
     let description = match &status.action_state {
-        DriverActionState::Failed(reason) => tr_fill("Could not start Hex Microphone: {}", reason),
+        DriverActionState::Failed(reason) => tr_fill("Could not start Voinc Microphone: {}", reason),
         _ if status.driver_loaded => {
-            tr("Select Hex Microphone as the input in your call app").to_string()
+            tr("Select Voinc Microphone as the input in your call app").to_string()
         }
-        _ => tr("Starting Hex Microphone…").to_string(),
+        _ => tr("Starting Voinc Microphone…").to_string(),
     };
     setting_row(
         p,
-        "hex-mic-source",
+        "voinc-mic-source",
         title,
         Some(&description),
         tone_tag(
@@ -248,7 +248,7 @@ fn uninstall_only() -> bool {
     !crate::labs::Feature::VoiceFilter.shipped()
 }
 
-/// The Hex Microphone driver is installed: apps may use it, so the Voice
+/// The Voinc Microphone driver is installed: apps may use it, so the Voice
 /// Filter stays on until it is uninstalled.
 pub(super) fn driver_installed(ui: &Ui) -> bool {
     ui.platform
@@ -260,7 +260,7 @@ pub(super) fn driver_installed(ui: &Ui) -> bool {
 pub(super) fn pane(ui: &Ui, p: Paint) -> El {
     let mut content = page("content");
     if uninstall_only() {
-        content = content.child(card(p, "fun-hex-microphone", vec![uninstall_row(ui, p)]));
+        content = content.child(card(p, "fun-voinc-microphone", vec![uninstall_row(ui, p)]));
     } else {
         let setup = if ui.platform.caps.hex_microphone {
             super::platform_settings::driver_row(ui, p)
@@ -280,7 +280,7 @@ pub(super) fn pane(ui: &Ui, p: Paint) -> El {
                         .child(try_it(ui, p)),
                 ],
             ))
-            .child(card(p, "fun-hex-microphone", vec![setup]));
+            .child(card(p, "fun-voinc-microphone", vec![setup]));
         if ui.platform.tuning.mode != VoiceFilterMode::Normal {
             content = content.child(super::general::disclosure_toggle(
                 ui,
@@ -486,11 +486,11 @@ fn uninstall_row(ui: &Ui, p: Paint) -> El {
     let hint = match status.map(|s| &s.action_state) {
         Some(DriverActionState::Failed(reason)) => format!("{} · {}", tr("Failed"), reason),
         Some(DriverActionState::Cancelled) => tr("Uninstall cancelled").into(),
-        _ => tr("Voice Filter isn't in this version of Hex. Uninstall its driver to remove Hex Microphone from your inputs.").into(),
+        _ => tr("Voice Filter isn't in this version of Voinc. Uninstall its driver to remove Voinc Microphone from your inputs.").into(),
     };
     setting_row(
         p,
-        "hex-mic-driver",
+        "voinc-mic-driver",
         tr("Virtual microphone driver"),
         Some(&hint),
         row().key("controls").gap(8.0).center_y().child(control),

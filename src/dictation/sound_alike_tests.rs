@@ -194,7 +194,7 @@ fn split_compounds_that_sound_alike_are_joined() {
 #[test]
 fn ordinary_speech_with_vocabulary_words_is_left_alone() {
     let terms = [
-        "Hex",
+        "Voinc",
         "OpenCode",
         "Rune",
         "Scrawl",
@@ -263,14 +263,14 @@ fn letters_fold_accents_and_ligatures() {
     assert_eq!(letters("TypeGPU-2"), "typegpu2");
 }
 
-/// Re-spells a `hex benchmark-transcription` JSONL's clip transcripts with
+/// Re-spells a `voinc benchmark-transcription` JSONL's clip transcripts with
 /// the manifest's vocabulary, as a model without its own biasing would get
-/// them: `HEX_SOUND_ALIKE_EVAL=<manifest>:<in.jsonl>:<out.jsonl>`. Score both
+/// them: `VOINC_SOUND_ALIKE_EVAL=<manifest>:<in.jsonl>:<out.jsonl>`. Score both
 /// files with `scripts/vocabulary-eval.py score`.
 #[test]
 #[ignore = "needs a benchmark JSONL; see tests/fixtures/vocabulary/README.md"]
 fn respell_a_benchmark_run() {
-    let spec = std::env::var("HEX_SOUND_ALIKE_EVAL").expect("HEX_SOUND_ALIKE_EVAL");
+    let spec = std::env::var("VOINC_SOUND_ALIKE_EVAL").expect("VOINC_SOUND_ALIKE_EVAL");
     let mut parts = spec.splitn(3, ':');
     let (manifest, input, output) = (
         parts.next().unwrap(),

@@ -90,7 +90,7 @@ fn stream_fault_name(code: u8) -> Option<&'static str> {
 /// Whether a stream error leaves the output unusable. An underrun or overrun
 /// is a glitch on a stream that keeps running. A default-output change is only
 /// safe on macOS, where cpal reports `DeviceChanged` after the default-output
-/// unit has already rerouted the stream. On Windows Hex opens one of the
+/// unit has already rerouted the stream. On Windows Voinc opens one of the
 /// listed devices, never the default-output handle, so a default change never
 /// invalidates this stream; a removed device arrives as `DeviceNotAvailable`
 /// and drops the sink for a cold reopen at the next tone. Other kinds are

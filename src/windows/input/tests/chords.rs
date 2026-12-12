@@ -6,7 +6,7 @@
 //! when it joins in the hold's first moments; later it keeps recording, as on
 //! macOS (#3481). It takes the hold away like any key joining it, Toggle must not lock the
 //! cancelled press, and Alt's release is the app's: nothing was swallowed
-//! that would read as a lone Alt tap, unless Hex later swallows a key of this
+//! that would read as a lone Alt tap, unless Voinc later swallows a key of this
 //! chord (Paste Last's V re-arms the mask).
 //!
 //! These drive the real hook state machine through `process_button`, whose
@@ -281,7 +281,7 @@ fn ctrl_after_alt_leaves_paste_last_to_fire_after(held_ms: u32) {
     );
 
     let v = u16::try_from(virtual_key("v").unwrap()).unwrap();
-    assert_eq!(rig.down(v), Disposition::Suppress, "Hex's paste key");
+    assert_eq!(rig.down(v), Disposition::Suppress, "Voinc's paste key");
     assert_eq!(rig.next(), Some(HotkeyAction::PasteLast));
     assert_eq!(rig.next(), None);
     rig.up(v);
@@ -326,7 +326,7 @@ fn modifiers_the_chord_names_never_cancel_it() {
 }
 
 /// Labs › Share shortcut passes a modifier-only shortcut's lone Alt release
-/// on to the app, but a key Hex swallowed in the chord (Paste Last's V) still
+/// on to the app, but a key Voinc swallowed in the chord (Paste Last's V) still
 /// masks it, or the release would open the app's menu bar (#3253).
 #[test]
 fn a_shared_shortcut_still_masks_alt_after_a_swallowed_key() {
@@ -348,7 +348,7 @@ fn a_shared_shortcut_still_masks_alt_after_a_swallowed_key() {
 
     rig.keys.set(VK_LMENU, true);
     let v = u16::try_from(virtual_key("v").unwrap()).unwrap();
-    assert_eq!(rig.down(v), Disposition::Suppress, "Hex's paste key");
+    assert_eq!(rig.down(v), Disposition::Suppress, "Voinc's paste key");
     assert_eq!(rig.next(), Some(HotkeyAction::PasteLast));
     rig.up(v);
     assert_eq!(rig.up(VK_LMENU), Disposition::Mask);

@@ -236,7 +236,7 @@ pub(crate) enum Id {
     AlwaysToSession,
     AlwaysToProject,
     AlwaysSave,
-    /// Opens Hex's Settings window directly to `Modal::RoutingRules`.
+    /// Opens Voinc's Settings window directly to `Modal::RoutingRules`.
     OpenRules,
     /// Pastes the capture.
     Paste,
@@ -313,7 +313,7 @@ impl Id {
     /// capsule's label stands clear of its actions, and the actions and ✕
     /// sit together as one cluster, so Undo never floats between them.
     /// `self_active` / `next_active` distinguish a filled pill `Id::Ask`
-    /// (Allow, Restart Hex, Try again) from plain text asks.
+    /// (Allow, Restart Voinc, Try again) from plain text asks.
     fn gap_before(self, self_active: bool, next: Id, next_active: bool) -> f32 {
         let next_button = matches!(next, Id::Paste | Id::Undo | Id::Split | Id::Always)
             || (next == Id::Ask && next_active);
@@ -321,7 +321,7 @@ impl Id {
             || (self == Id::Ask && self_active);
         match (self, next) {
             (Id::Done, Id::Why) => CHIP_GAP,
-            // Button fills (Paste, Undo, Allow, Restart Hex, Try again)
+            // Button fills (Paste, Undo, Allow, Restart Voinc, Try again)
             // start 16 pt after the words, as far as the lead sits from the
             // wall and ✕ from the other: the words' trail, this, and the
             // box's 2 pt inset in its chip.
@@ -538,7 +538,7 @@ fn done_row(done: &Done, cap: f32, raw: &mut Vec<(Id, String, f32, bool)>) {
                 false,
             ));
         }
-        // A filled primary ask (Allow, Restart Hex, Try again) sits in
+        // A filled primary ask (Allow, Restart Voinc, Try again) sits in
         // Paste's slot before any icon button (Inspect).
         if let Some(ask) = done
             .ask
@@ -1359,6 +1359,6 @@ mod tests {
             cut.ends_with('…') && measure(&cut, medium()) <= 120.0,
             "{cut}"
         );
-        assert_eq!(ellipsize("HEX", medium(), 120.0), "HEX");
+        assert_eq!(ellipsize("VOINC", medium(), 120.0), "VOINC");
     }
 }

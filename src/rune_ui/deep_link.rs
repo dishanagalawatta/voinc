@@ -1,6 +1,6 @@
-//! Links that open the window on a page: `hex://labs`,
-//! `hex://labs/<feature>` (`hex labs link <feature>` prints it), and
-//! `hex://settings/<pane>` (`hex-test://` in a test build). A Labs link
+//! Links that open the window on a page: `voinc://labs`,
+//! `voinc://labs/<feature>` (`voinc labs link <feature>` prints it), and
+//! `voinc://settings/<pane>` (`voinc-test://` in a test build). A Labs link
 //! opens the store, on Enabled with `?tab=on`, on a chip with
 //! `?category=<id>`, searching with `?search=<words>`, and on a lab's group
 //! chip when it names one; it never turns a lab on.
@@ -10,15 +10,15 @@ use rune::Tx;
 use super::labs::LabsLink;
 use super::{Pane, Ui};
 
-/// Longer links are ignored: they come from outside Hex.
+/// Longer links are ignored: they come from outside Voinc.
 const MAX_LINK: usize = 2048;
 
-/// The scheme this build registers: a test build's never opens the real Hex.
+/// The scheme this build registers: a test build's never opens the real Voinc.
 pub(crate) fn scheme() -> &'static str {
     if crate::app_paths::is_macos_test_build() {
-        "hex-test"
+        "voinc-test"
     } else {
-        "hex"
+        "voinc"
     }
 }
 
@@ -27,10 +27,10 @@ fn percent_decode(segment: &str) -> Option<String> {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        let hex = |b: u8| (b as char).to_digit(16);
+        let voinc = |b: u8| (b as char).to_digit(16);
         if bytes[i] == b'%'
             && let (Some(&high), Some(&low)) = (bytes.get(i + 1), bytes.get(i + 2))
-            && let (Some(high), Some(low)) = (hex(high), hex(low))
+            && let (Some(high), Some(low)) = (voinc(high), voinc(low))
         {
             out.push((high * 16 + low) as u8);
             i += 3;
@@ -72,7 +72,7 @@ impl LabsLink {
     }
 }
 
-/// The main panes a `hex://settings/<pane>` link names.
+/// The main panes a `voinc://settings/<pane>` link names.
 const PANES: [(&str, Pane); 6] = [
     ("general", Pane::General),
     ("output", Pane::Output),
@@ -140,7 +140,7 @@ pub(crate) fn open(ui: &mut Ui, target: Target, tx: &mut Tx) {
                     ui.select_pane(pane, tx);
                 }
                 _ => {
-                    tracing::warn!(pane = %name, "a settings link named no pane this Hex shows");
+                    tracing::warn!(pane = %name, "a settings link named no pane this Voinc shows");
                     super::show(ui, super::Destination::Settings, tx);
                 }
             }
@@ -154,7 +154,7 @@ mod tests {
     use crate::labs::Feature;
 
     fn read(link: &str) -> Option<Result<Target, String>> {
-        parse(link, "hex")
+        parse(link, "voinc")
     }
 
     fn lab(id: &str) -> Target {
@@ -167,12 +167,12 @@ mod tests {
     #[test]
     fn reads_labs_links() {
         let store = Target::Labs(LabsLink::default());
-        assert_eq!(read("hex://labs"), Some(Ok(store.clone())));
-        assert_eq!(read("hex://labs/"), Some(Ok(store)));
-        assert_eq!(read("hex://labs/live-text"), Some(Ok(lab("live-text"))));
-        assert_eq!(read("hex://labs/Live-Text/"), Some(Ok(lab("live-text"))));
+        assert_eq!(read("voinc://labs"), Some(Ok(store.clone())));
+        assert_eq!(read("voinc://labs/"), Some(Ok(store)));
+        assert_eq!(read("voinc://labs/live-text"), Some(Ok(lab("live-text"))));
+        assert_eq!(read("voinc://labs/Live-Text/"), Some(Ok(lab("live-text"))));
         assert_eq!(
-            parse("hex-test://labs/meetings", "hex-test"),
+            parse("voinc-test://labs/meetings", "voinc-test"),
             Some(Ok(lab("meetings")))
         );
     }
@@ -181,22 +181,22 @@ mod tests {
     fn reads_the_labs_stores_tab_chip_and_search() {
         let labs = |link: LabsLink| Some(Ok(Target::Labs(link)));
         assert_eq!(
-            read("hex://labs?tab=on"),
+            read("voinc://labs?tab=on"),
             labs(LabsLink {
                 turned_on: true,
                 ..LabsLink::default()
             })
         );
-        assert_eq!(read("hex://labs?tab=discover"), labs(LabsLink::default()));
+        assert_eq!(read("voinc://labs?tab=discover"), labs(LabsLink::default()));
         assert_eq!(
-            read("hex://labs?category=Meetings"),
+            read("voinc://labs?category=Meetings"),
             labs(LabsLink {
                 category: Some("meetings".into()),
                 ..LabsLink::default()
             })
         );
         assert_eq!(
-            read("hex://labs?search=paste%20last&tab=on"),
+            read("voinc://labs?search=paste%20last&tab=on"),
             labs(LabsLink {
                 turned_on: true,
                 search: Some("paste last".into()),
@@ -204,7 +204,7 @@ mod tests {
             })
         );
         assert_eq!(
-            read("hex://labs/live-text?category=dictation&search=live+text"),
+            read("voinc://labs/live-text?category=dictation&search=live+text"),
             labs(LabsLink {
                 lab: Some("live-text".into()),
                 category: Some("dictation".into()),
@@ -213,7 +213,7 @@ mod tests {
             })
         );
         assert_eq!(
-            read("hex://labs?search=&category=&other=1"),
+            read("voinc://labs?search=&category=&other=1"),
             labs(LabsLink::default())
         );
     }
@@ -221,33 +221,33 @@ mod tests {
     #[test]
     fn reads_settings_links() {
         assert_eq!(
-            read("hex://settings/history"),
+            read("voinc://settings/history"),
             Some(Ok(Target::Settings("history".into())))
         );
-        assert!(matches!(read("hex://settings"), Some(Err(_))));
-        assert!(matches!(read("hex://labs/%FF"), Some(Err(_))));
+        assert!(matches!(read("voinc://settings"), Some(Err(_))));
+        assert!(matches!(read("voinc://labs/%FF"), Some(Err(_))));
     }
 
     #[test]
     fn leaves_other_links_alone() {
         for other in [
-            "hex://story/hud/processing",
-            "hex-test://labs/live-text",
+            "voinc://story/hud/processing",
+            "voinc-test://labs/live-text",
             "https://labs/live-text",
-            "hex://elsewhere",
+            "voinc://elsewhere",
             "not a link",
             "",
         ] {
             assert_eq!(read(other), None, "{other}");
         }
-        let long = format!("hex://labs/{}", "a".repeat(MAX_LINK));
+        let long = format!("voinc://labs/{}", "a".repeat(MAX_LINK));
         assert_eq!(read(&long), None);
     }
 
     #[test]
     fn every_feature_has_a_link_that_reads_back() {
         for feature in Feature::ALL {
-            let link = labs_link("hex", feature);
+            let link = labs_link("voinc", feature);
             assert_eq!(read(&link), Some(Ok(lab(feature.name()))), "{link}");
         }
     }

@@ -240,7 +240,7 @@ impl WindowsPaster {
     /// Pastes `text`, with Ctrl+Shift+V when `shift` asks for it or the
     /// saved Terminal paste setting is on. Java games still take Ctrl+V.
     /// `return_to` is the window the capture started in: the desktop, a
-    /// taskbar, or the taskbar's overflow flyout takes no paste, so Hex
+    /// taskbar, or the taskbar's overflow flyout takes no paste, so Voinc
     /// returns there first and, when it can't, leaves the transcript on the
     /// clipboard instead of sending it nowhere.
     /// `standalone` pastes the text without joining the previous dictation
@@ -264,7 +264,7 @@ impl WindowsPaster {
         let original_sequence = clipboard_sequence();
         // Read as the paste commits, so the toggle applies at once.
         let keep = crate::labs::keep_on_clipboard();
-        // A clipboard Hex can't snapshot (an app's private format) never
+        // A clipboard Voinc can't snapshot (an app's private format) never
         // blocks the paste: the transcript still goes in, and that
         // clipboard just isn't restored afterwards. Keeping the paste needs
         // no snapshot at all.
@@ -409,7 +409,7 @@ impl WindowsPaster {
                 total = inputs.len(),
                 "Windows rejected synthetic Return input; an elevated window or security software may block it"
             );
-            return Err(eyre!("Windows blocked Hex's Return key"));
+            return Err(eyre!("Windows blocked Voinc's Return key"));
         }
         Ok(())
     }
@@ -467,7 +467,7 @@ fn restore_clipboard_generation(clipboard_restore: &Arc<Mutex<ClipboardRestore>>
 }
 
 /// Waits, without a deadline, until Shift, Alt, and Win are up: held, they
-/// would turn the synthesized Ctrl+V (or Ctrl+Shift+V, whose Shift Hex
+/// would turn the synthesized Ctrl+V (or Ctrl+Shift+V, whose Shift Voinc
 /// presses and releases itself) into a different shortcut. A held Ctrl
 /// is harmless, so the user may keep it down after finishing with a chord.
 fn wait_for_conflicting_modifiers() {
@@ -503,7 +503,7 @@ fn wait_for_modifiers(
         if began.elapsed() >= limit && !shortcut_held() {
             tracing::warn!(
                 waited_ms = began.elapsed().as_millis() as u64,
-                "modifiers still read as held with no Hex shortcut down; pasting anyway"
+                "modifiers still read as held with no Voinc shortcut down; pasting anyway"
             );
             return false;
         }
@@ -579,7 +579,7 @@ pub(crate) fn is_shell_window(window: HWND) -> bool {
 
 /// Brings the capture's window back to the front when it is still the same
 /// process's window and another process can paste into it, and says whether
-/// it arrived within [`RETURN_TIMEOUT`]. The shell, Hex's own window, a
+/// it arrived within [`RETURN_TIMEOUT`]. The shell, Voinc's own window, a
 /// minimized window, and a handle whose process changed are left alone.
 fn bring_to_front(capture: CaptureWindow) -> bool {
     let window = capture.window as HWND;
@@ -654,7 +654,7 @@ fn keyboard_input(key: u16, scan: u16, flags: u32) -> INPUT {
                 wScan: scan,
                 dwFlags: flags,
                 time: 0,
-                dwExtraInfo: crate::windows::input::HEX_INJECTED,
+                dwExtraInfo: crate::windows::input::VOINC_INJECTED,
             },
         },
     }

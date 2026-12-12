@@ -60,7 +60,7 @@ impl Painter {
             source.to_owned()
         };
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("hex hud"),
+            label: Some("voinc hud"),
             source: wgpu::ShaderSource::Wgsl(source.into()),
         });
         let buffer = |label, size: u64| {
@@ -72,8 +72,8 @@ impl Painter {
             })
         };
         let dot_uniforms =
-            (!immediates).then(|| buffer("hex hud dot uniforms", u64::from(DOT_UNIFORM_BYTES)));
-        let dots = buffer("hex hud dots", DOT_BYTES);
+            (!immediates).then(|| buffer("voinc hud dot uniforms", u64::from(DOT_UNIFORM_BYTES)));
+        let dots = buffer("voinc hud dots", DOT_BYTES);
         let entry = |binding| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
@@ -97,16 +97,16 @@ impl Painter {
             });
         }
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("hex hud"),
+            label: Some("voinc hud"),
             entries: &entries,
         });
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("hex hud"),
+            label: Some("voinc hud"),
             layout: &layout,
             entries: &bindings,
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("hex hud"),
+            label: Some("voinc hud"),
             bind_group_layouts: &[Some(&layout)],
             immediate_size: if immediates { DOT_UNIFORM_BYTES } else { 0 },
         });
@@ -249,7 +249,7 @@ impl Painter {
         uniforms: &DotUniforms,
     ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("hex hud preview"),
+            label: Some("voinc hud preview"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view,
                 depth_slice: None,
@@ -289,7 +289,7 @@ pub(super) fn clear_pass<'a>(
     view: &wgpu::TextureView,
 ) -> wgpu::RenderPass<'a> {
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("hex hud"),
+        label: Some("voinc hud"),
         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
             view,
             depth_slice: None,
