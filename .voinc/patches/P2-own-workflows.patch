@@ -1,9 +1,9 @@
 diff --git a/.github/workflows/sync-upstream.yml b/.github/workflows/sync-upstream.yml
 new file mode 100644
-index 000000000..a5b364e55
+index 000000000..1a4938676
 --- /dev/null
 +++ b/.github/workflows/sync-upstream.yml
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,164 @@
 +name: Sync upstream
 +
 +# Tracks Hex's stable release tags: when anomalyco/hex publishes a new
@@ -156,10 +156,14 @@ index 000000000..a5b364e55
 +            "- A failing patch usually means upstream changed the code a patch touches: fix the patch on this branch and push, or do the change in \`.voinc/rebrand.sh\` when it is mechanical branding." \
 +            '- After merging, tag the merge commit `v<upstream version>-voinc.<n>` to build a release.')"
 +
-+          if gh pr view sync-upstream --json state --jq .state 2>/dev/null | grep -qx OPEN; then
-+            gh pr edit sync-upstream --title "$title" --body "$body"
++          # --repo is explicit everywhere: the tag step added an `upstream`
++          # remote (anomalyco/hex), and gh prefers that remote when resolving
++          # the current repository, which sent pr create at the upstream repo
++          # (denied) instead of this one.
++          if gh pr view sync-upstream --repo "${{ github.repository }}" --json state --jq .state 2>/dev/null | grep -qx OPEN; then
++            gh pr edit sync-upstream --repo "${{ github.repository }}" --title "$title" --body "$body"
 +          else
-+            gh pr create --base voinc --head sync-upstream --title "$title" --body "$body"
++            gh pr create --repo "${{ github.repository }}" --base voinc --head sync-upstream --title "$title" --body "$body"
 +          fi
 +
 +          # Only now that the PR exists: fast-forward the pristine mirror.
