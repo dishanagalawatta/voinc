@@ -32,7 +32,7 @@ pub(super) fn discard_confirm(p: Paint, top: bool, stopping: bool) -> El {
 const READY_TITLE_PY: f32 = (CLOSE_BOX - 20.0) / 2.0;
 
 /// The finished meeting: its title and length as a link that opens it in
-/// Hex, then Copy agent prompt over Copy transcript, every row 32 pt on the
+/// Voinc, then Copy agent prompt over Copy transcript, every row 32 pt on the
 /// panel's 6 pt inset. The ✕ is a 28 pt box pinned 6 pt in from the top
 /// and side, and a rounded-rect ring round it drains over its stay, held
 /// while the pointer is inside. No summary: the link opens the meeting.
@@ -58,7 +58,7 @@ pub(in crate::rune_ui::meeting_capsules) fn ready(
         .center_y()
         .radius(ROW_RADIUS)
         .role("link")
-        .label(tr_fill("Open {} in Hex", &title))
+        .label(tr_fill("Open {} in Voinc", &title))
         .cursor(Cursor::Pointer)
         .focusable(true)
         .focus_ring(2., -2., p.k.c.border_focus)

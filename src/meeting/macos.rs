@@ -53,7 +53,7 @@ pub(crate) fn screen_recording_permitted() -> bool {
     unsafe { CGPreflightScreenCaptureAccess() }
 }
 
-/// Asks macOS to list Hex under Screen & System Audio Recording. The system
+/// Asks macOS to list Voinc under Screen & System Audio Recording. The system
 /// prompts at most once; later requests return the current state.
 pub(crate) fn request_screen_recording() -> bool {
     // SAFETY: A CoreGraphics request without arguments.
@@ -75,7 +75,7 @@ pub(crate) fn system_audio_ready() -> bool {
     )
 }
 
-/// Fails, after asking macOS, until Hex may hear the other participants. A
+/// Fails, after asking macOS, until Voinc may hear the other participants. A
 /// chosen app or output records through a process tap alone, so it needs
 /// System Audio Recording consent even when Screen Recording is on.
 pub(super) fn ensure_system_audio() -> Result<()> {
@@ -95,7 +95,7 @@ pub(super) fn ensure_system_audio() -> Result<()> {
         request_screen_recording();
     }
     Err(eyre!(
-        "Allow Hex in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
+        "Allow Voinc in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
     ))
 }
 
@@ -220,7 +220,7 @@ impl SystemAudioOpener {
         }
         if !screen_permitted {
             return Err(eyre!(
-                "Allow Hex under System Settings › Privacy & Security › Screen & System Audio Recording"
+                "Allow Voinc under System Settings › Privacy & Security › Screen & System Audio Recording"
             ));
         }
         let source = ScreenCaptureSource::start(&self.sink)
@@ -230,7 +230,7 @@ impl SystemAudioOpener {
     }
 }
 
-/// Fails until Hex may tap a chosen app's or output's audio, without asking:
+/// Fails until Voinc may tap a chosen app's or output's audio, without asking:
 /// only a process tap records just that source, and Screen Recording consent
 /// cannot replace it. The recording asked for System Audio Recording once
 /// when it started ([ensure_system_audio]), so a retry that finds the prompt
@@ -239,10 +239,10 @@ fn tap_consent() -> Result<()> {
     match system_audio_authorization() {
         SystemAudioAuthorization::Granted | SystemAudioAuthorization::Unknown => Ok(()),
         SystemAudioAuthorization::NotDetermined => Err(eyre!(
-            "Allow Hex in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
+            "Allow Voinc in System Settings › Privacy & Security › Screen & System Audio Recording, then try again"
         )),
         SystemAudioAuthorization::Denied => Err(eyre!(
-            "Allow Hex under System Settings › Privacy & Security › Screen & System Audio Recording"
+            "Allow Voinc under System Settings › Privacy & Security › Screen & System Audio Recording"
         )),
     }
 }

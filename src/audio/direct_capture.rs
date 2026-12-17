@@ -1,7 +1,7 @@
 //! Windows microphones whose stream delivered only digital silence. Some
 //! virtual drivers (Parsec Virtual Audio, #3228) open cpal's stream in the
 //! device's default format and then deliver nothing but zeros, while the
-//! same endpoint captures normally in the engine's mix format through Hex's
+//! same endpoint captures normally in the engine's mix format through Voinc's
 //! direct WASAPI path. A silent dictation flips the device to the other path
 //! for the rest of the session: one that was silent through cpal opens
 //! through WASAPI next, and one that was silent through WASAPI goes back.

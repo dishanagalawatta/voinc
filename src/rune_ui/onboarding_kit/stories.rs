@@ -49,8 +49,8 @@ const FIRST_RUN_SECS: f64 = 23.0;
 /// model lands, mid-sketch.
 #[cfg(test)]
 const SKETCH_DOWNLOAD_SECS: f64 = 59.2;
-/// How long the first run's `"Setting up Hex"` holds before its download
-/// flies up and `"Without Hex"` opens.
+/// How long the first run's `"Setting up Voinc"` holds before its download
+/// flies up and `"Without Voinc"` opens.
 const FIRST_RUN_HOLD: f64 = 1.6;
 const PERMISSIONS_WAIT: f64 = 0.6;
 const CLOSE_SECS: f64 = 0.65;
@@ -130,9 +130,9 @@ pub(crate) struct Onboard {
     pub(crate) pill_up: bool,
     pub(crate) pill_flew: f64,
     polled: f64,
-    /// Every pause and the key pace of `"Without Hex"`, tunable live.
+    /// Every pause and the key pace of `"Without Voinc"`, tunable live.
     pub(crate) timing: typing::Timing,
-    /// `"Without Hex"` as [`Self::timing`] times it.
+    /// `"Without Voinc"` as [`Self::timing`] times it.
     pub(crate) scene: typing::Scene,
     pub(crate) partial: &'static str,
     pub(crate) take: &'static Take,
@@ -156,10 +156,10 @@ pub(crate) struct Onboard {
     pub(crate) hud: LiveHud,
     pub(crate) flow_hud: FlowHud,
     pub(crate) sfx: SfxTrack,
-    /// Set when this is Hex's real first run (Labs):
+    /// Set when this is Voinc's real first run (Labs):
     /// what the window's tour reports, in place of the fixtures.
     pub(crate) live: Option<Live>,
-    /// `"Hex is ready"`'s Launch at login ask.
+    /// `"Voinc is ready"`'s Launch at login ask.
     pub(crate) login: super::login::LoginAsk,
     /// The dictated words flying into the practice field.
     pub(crate) dictated: Dictated,
@@ -176,14 +176,14 @@ pub(crate) struct Onboard {
     pub(crate) autoplay: bool,
     /// The real download as the first run shows it.
     pub(crate) replay: replay::Replay,
-    /// Where Hex lives once onboarding closes, under `"Hex is ready"`.
+    /// Where Voinc lives once onboarding closes, under `"Voinc is ready"`.
     pub(crate) home: super::landing::Home,
     /// `"Watch another one"` on `"Almost ready"`.
     pub(crate) sketches: super::sketches::Sketches,
 }
 
 /// A story's dictation of [`ANSWER_TRY`] on the interactive `"Your turn"`,
-/// through the same live words and paste as Hex's real one.
+/// through the same live words and paste as Voinc's real one.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Rehearsal {
     /// Whether the model sends live words while the shortcut is held.
@@ -341,7 +341,7 @@ impl Onboard {
     }
 
     /// Toggles the inline language capsule button (`English` ↔ `French`) on
-    /// `"Setting up Hex"`.
+    /// `"Setting up Voinc"`.
     pub(crate) fn cycle_language(&mut self) {
         let next = match self.language.unwrap_or(self.wants) {
             Language::English => Language::Other,
@@ -370,7 +370,7 @@ impl Onboard {
     }
 
     /// Called when the interactive `"Your turn"` [`TextArea`] changes (e.g. a
-    /// real dictation paste from Hex lands or the user types).
+    /// real dictation paste from Voinc lands or the user types).
     pub(crate) fn on_practice_change(&mut self, _: &mut Tx) {
         if super::game::changed(self) {
             return;
@@ -410,7 +410,7 @@ impl Onboard {
     }
 
     /// Skip on the demo or the practice: on to the next step setup still
-    /// needs (the permissions, then the model), else Hex is ready.
+    /// needs (the permissions, then the model), else Voinc is ready.
     pub(crate) fn skip_optional(&mut self) {
         if !self.step().optional() {
             return;
@@ -425,7 +425,7 @@ impl Onboard {
     }
 
     /// Leaving the practice: Accessibility, if it's still to ask for, then
-    /// `"Hex is ready"`.
+    /// `"Voinc is ready"`.
     pub(crate) fn after_game(&mut self) {
         if self.granted {
             self.jump_to_ready();
@@ -514,7 +514,7 @@ impl Onboard {
         self.auto_due_at = Some(from + self.scene.duration());
     }
 
-    /// `"Without Hex"` with the conversation already open: Jay's messages
+    /// `"Without Voinc"` with the conversation already open: Jay's messages
     /// land in it one by one, each with its sound, and the scene's clock
     /// starts after them. The first run opens this way.
     pub(crate) fn open_scene(&mut self) {
@@ -629,7 +629,7 @@ impl Onboard {
         self.sfx.on_ready(self.now, self.reduced.get());
     }
 
-    /// Seconds since `"Hex is ready"` appeared; a scene opened on it shows
+    /// Seconds since `"Voinc is ready"` appeared; a scene opened on it shows
     /// it settled.
     pub(crate) fn ready_age(&self) -> f64 {
         self.beat
@@ -691,7 +691,7 @@ fn view(s: &Onboard, cx: &mut Cx<Onboard>) -> El {
     flows::view(p, s)
 }
 
-/// `"Without Hex"`, waiting for the Launch Room's row.
+/// `"Without Voinc"`, waiting for the Launch Room's row.
 fn park(s: &mut Onboard, now: f64) {
     s.beat = Beat::Demo(DemoBeat::parked(now));
     s.sfx.on_parked(now, s.had_model);
@@ -786,7 +786,7 @@ fn next_beat(s: &mut Onboard, now: f64) -> Option<f64> {
 /// there to press `Continue →`.
 const SCORE_HOLD: f64 = 4.5;
 
-/// `"With Hex"`: the shortcut goes down and Jay's answer is spoken.
+/// `"With Voinc"`: the shortcut goes down and Jay's answer is spoken.
 fn hear(s: &mut Onboard, now: f64) {
     s.take = Script::chosen().take();
     if let Some(demo) = s.beat.demo_mut() {
@@ -801,10 +801,10 @@ fn hear(s: &mut Onboard, now: f64) {
     s.sfx.on_hex_reply(now, &beats);
 }
 
-/// The first run: `"Without Hex"` and a scripted `"With Hex"` play while
+/// The first run: `"Without Voinc"` and a scripted `"With Voinc"` play while
 /// the model downloads, then the microphone, the practice game as the
-/// user's own `"With Hex"` once the model is in, Accessibility, and
-/// `"Hex is ready"`.
+/// user's own `"With Voinc"` once the model is in, Accessibility, and
+/// `"Voinc is ready"`.
 pub(super) fn first_run_next(s: &mut Onboard, now: f64) -> Option<f64> {
     const WAIT: f64 = 0.25;
     match s.step() {
@@ -832,8 +832,8 @@ pub(super) fn first_run_next(s: &mut Onboard, now: f64) -> Option<f64> {
             s.open_scene();
             Some(s.scene.lead_in() + s.scene.duration() + COMEDY_HOLD)
         }
-        // `"Without Hex"` plays out and its last line holds a beat; then
-        // `"With Hex"` shows how it goes, with nothing asked of the user
+        // `"Without Voinc"` plays out and its last line holds a beat; then
+        // `"With Voinc"` shows how it goes, with nothing asked of the user
         // yet.
         Step::Parked => {
             let from = s.beat.demo()?.typing_from()?;
@@ -909,7 +909,7 @@ pub(super) fn first_run_next(s: &mut Onboard, now: f64) -> Option<f64> {
             s.jump_to_ready();
             None
         }
-        // The first run has no score: `"With Hex"` goes on to the microphone.
+        // The first run has no score: `"With Voinc"` goes on to the microphone.
         Step::Done | Step::Ready => None,
     }
 }
@@ -920,13 +920,13 @@ pub(crate) const TAPS_BEFORE_TOGGLE: u8 = 2;
 /// The longest gap between polls that still plays a flight.
 const FLIGHT_SEEN: f64 = 0.25;
 
-/// How long `"Without Hex"`'s last line holds before the first run moves on,
+/// How long `"Without Voinc"`'s last line holds before the first run moves on,
 /// after the scene's own hold on the removal ([`typing::Timing::fired`]).
 const COMEDY_HOLD: f64 = 0.8;
-/// How long `"With Hex"`'s happy ending stays before the first run moves on.
+/// How long `"With Voinc"`'s happy ending stays before the first run moves on.
 const ENDING_HOLD: f64 = 1.5;
 
-/// Out of the comedy, by `"With Hex"`'s end or `Skip →`.
+/// Out of the comedy, by `"With Voinc"`'s end or `Skip →`.
 fn leave_comedy(s: &mut Onboard, now: f64) -> Option<f64> {
     if s.mic_granted || s.granted {
         to_practice(s, now)
@@ -961,8 +961,8 @@ fn to_accessibility(s: &mut Onboard, now: f64) -> Option<f64> {
     Some(permissions::AX_SECS)
 }
 
-/// On to the practice game as `"With Hex"`, once Hex can hear: until the
-/// model is in, a calm `"Almost ready"`. Hex's shortcut works only with
+/// On to the practice game as `"With Voinc"`, once Voinc can hear: until the
+/// model is in, a calm `"Almost ready"`. Voinc's shortcut works only with
 /// Accessibility, so a real first run without it asks for it first.
 fn to_practice(s: &mut Onboard, now: f64) -> Option<f64> {
     const WAIT: f64 = 0.25;
@@ -1051,15 +1051,15 @@ pub(super) fn advance_to(s: &mut Onboard, now: f64, tx: &mut Tx) -> bool {
     if let Some(demo) = s.beat.demo() {
         let sent_seen = demo.sent_seen;
         let hex_seen = demo.hex_seen;
-        // A sent `"Without Hex"` reply lifts out of the field into its bubble.
+        // A sent `"Without Voinc"` reply lifts out of the field into its bubble.
         let sent = versus::sent_count(s);
         for i in sent_seen..sent {
             tx.launch("typed/line0", format!("sent-bubble-{i}"));
         }
-        // `"With Hex"`'s answer lifts out of the field from its first word.
+        // `"With Voinc"`'s answer lifts out of the field from its first word.
         let hex_sent = versus::hex_sent(s);
         if hex_sent && !hex_seen {
-            tx.launch("w0", "hex-bubble");
+            tx.launch("w0", "voinc-bubble");
         }
         if let Some(demo) = s.beat.demo_mut() {
             demo.sent_seen = sent;
@@ -1078,7 +1078,7 @@ pub(super) fn advance_to(s: &mut Onboard, now: f64, tx: &mut Tx) -> bool {
     if trying && super::game::step(s, now) {
         s.hud.clear();
     } else if trying {
-        // The real first run follows Hex's own dictation, which sounds its
+        // The real first run follows Voinc's own dictation, which sounds its
         // own tones; a rehearsal plays one without them.
         let real = match s.rehearsal {
             Some(rehearsal) => Some(rehearsal.held(now)),
@@ -1171,7 +1171,7 @@ pub(super) fn advance_to(s: &mut Onboard, now: f64, tx: &mut Tx) -> bool {
         || (step == Step::Ready && !s.reduced.get() && s.ready_age() < BUILD_SECS);
     moving |= s.dictated.moving();
 
-    // The real first run's download comes from Hex (`live::poll`).
+    // The real first run's download comes from Voinc (`live::poll`).
     let from = s.download_from.filter(|_| s.live.is_none());
     if let Some(download) = s.download.as_mut().filter(|_| s.live.is_some()) {
         if download.done() {
@@ -1304,7 +1304,7 @@ mod tests {
         let mut s = Onboard::new(Flow::FirstRun);
         s.jump_to_try();
         assert_eq!(s.step(), Step::Try);
-        s.practice.text = "Testing live dictation in Hex.".into();
+        s.practice.text = "Testing live dictation in Voinc.".into();
         let mut tx = Tx::default();
         s.on_practice_change(&mut tx);
         assert_eq!(s.step(), Step::TryHeard);
@@ -1317,7 +1317,7 @@ mod tests {
         let mut s = Onboard::new(Flow::FirstRun);
         s.granted = true;
         s.jump_to_try();
-        s.practice.text = "Testing live dictation in Hex.".into();
+        s.practice.text = "Testing live dictation in Voinc.".into();
         s.on_practice_change(&mut Tx::default());
         s.press_continue();
         assert_eq!(s.step(), Step::Ready);
@@ -1470,7 +1470,7 @@ mod tests {
             .count();
         assert_eq!(
             triumphs, 2,
-            "`With Hex`'s payoff and the game's first score card"
+            "`With Voinc`'s payoff and the game's first score card"
         );
     }
 

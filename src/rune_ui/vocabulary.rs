@@ -2,7 +2,7 @@
 //! ("Spell as") and its "sounds like" spellings ("Misheard as"), edited in
 //! place and saved when typing pauses, like a mode's corrections. The boost
 //! has no control here; it stays a setting
-//! (`hex settings set vocabulary_boost`).
+//! (`voinc settings set vocabulary_boost`).
 
 use std::path::{Path, PathBuf};
 
@@ -146,7 +146,7 @@ impl VocabularyEditor {
     }
 
     /// The rows as saved entries: blank terms are left out and repeated
-    /// terms merge, as `hex vocabulary add` does.
+    /// terms merge, as `voinc vocabulary add` does.
     pub(super) fn project(&self) -> Vec<VocabularyEntry> {
         self.with_projection(|entries, _| entries.to_vec())
     }
@@ -437,7 +437,7 @@ fn choose_export(ui: &mut Ui) {
                     label: tr("CSV files").into(),
                     extensions: &["csv"],
                 }],
-                file_name: "hex-vocabulary.csv".into(),
+                file_name: "voinc-vocabulary.csv".into(),
             },
             directory: crate::app_paths::downloads_dir(),
         },
@@ -787,7 +787,7 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
         .gap(4.0)
         .child(
             text(tr(
-                "Names and words Hex should spell right. Phrases match only when said in full.",
+                "Names and words Voinc should spell right. Phrases match only when said in full.",
             ))
             .key("description")
             .font(p.description())
@@ -839,7 +839,7 @@ pub(super) fn fixture(ui: &mut Ui, filled: bool) {
         for (term, sounds_like) in [
             ("Claude", "clawed"),
             ("OpenCode", "open code"),
-            ("Hex", ""),
+            ("Voinc", ""),
             ("Rune", ""),
             ("cappuccino", "capuchin, cap a chino"),
             ("Scrawl", ""),
@@ -872,7 +872,7 @@ mod tests {
     impl Scratch {
         fn new(name: &str) -> Self {
             let directory = std::env::temp_dir().join(format!(
-                "hex-vocabulary-sheet-{}-{name}",
+                "voinc-vocabulary-sheet-{}-{name}",
                 std::process::id()
             ));
             let _ = std::fs::remove_dir_all(&directory);
@@ -1236,13 +1236,13 @@ mod tests {
             },
         ]);
         let scratch = Scratch::new("export");
-        let path = scratch.path("hex-vocabulary");
+        let path = scratch.path("voinc-vocabulary");
         export_chosen(&mut ui, Ok(Some(path.clone())));
         assert_eq!(
             ui.vocabulary.status.as_ref().unwrap().message,
             "Exported 2 terms"
         );
-        let written = scratch.path("hex-vocabulary.csv");
+        let written = scratch.path("voinc-vocabulary.csv");
         assert_eq!(
             std::fs::read_to_string(&written).unwrap(),
             format!("{}\nRune,\"roon, ruin\",,\n\"Dax, Inc.\",,,\n", csv::HEADER)

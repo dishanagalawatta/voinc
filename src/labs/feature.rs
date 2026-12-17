@@ -296,23 +296,23 @@ impl Feature {
         self.descriptor().added
     }
 
-    /// The OSes that have the feature, in the order Hex's website names
+    /// The OSes that have the feature, in the order Voinc's website names
     /// them. Linux's keyboard-language switching needs an X11 session.
     pub const fn oses(self) -> &'static [Os] {
         self.descriptor().oses
     }
 
-    /// The name `hex labs on|off` takes.
+    /// The name `voinc labs on|off` takes.
     pub const fn name(self) -> &'static str {
         self.descriptor().name
     }
 
-    /// Its `hex settings` key.
+    /// Its `voinc settings` key.
     pub const fn settings_key(self) -> &'static str {
         self.descriptor().settings_key
     }
 
-    /// Companion `hex settings` keys that belong to this feature.
+    /// Companion `voinc settings` keys that belong to this feature.
     #[cfg(test)]
     pub const fn extra_settings_keys(self) -> &'static [&'static str] {
         self.descriptor().extra_keys
@@ -322,7 +322,7 @@ impl Feature {
         Self::ALL.into_iter().find(|feature| feature.name() == name)
     }
 
-    /// The feature `hex settings` key `key` switches (its toggle, or a
+    /// The feature `voinc settings` key `key` switches (its toggle, or a
     /// companion key such as Unload when idle's minutes).
     pub fn for_settings_key(key: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|feature| {
@@ -368,7 +368,7 @@ impl Feature {
 
     /// Runs any setting normalization or shortcut repair implied by this
     /// feature's current value in `settings`. Shared by [`Self::set`] and
-    /// `hex settings set`.
+    /// `voinc settings set`.
     pub(crate) fn apply_side_effects(self, settings: &mut AppSettings) {
         match self {
             Self::DoubleTapModifiers => {

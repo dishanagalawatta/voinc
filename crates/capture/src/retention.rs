@@ -1,4 +1,4 @@
-//! Keeps Hex's annotation folder from growing forever.
+//! Keeps Voinc's annotation folder from growing forever.
 //!
 //! A bundle's prompt (summary, manifest, WebP or legacy PNG sheet, `frames/`) is small;
 //! its video, audio and full-size frames are nearly all of its size. After `mediaDays` the heavy
@@ -25,7 +25,7 @@ pub const MEDIA_SENDING: &str = ".media-sending";
 /// Written when the heavy media went to the Trash: when, and after how many days.
 pub const MEDIA_CLEANED: &str = ".media-cleaned";
 /// Where media waits, beside the bundles, while it moves to the Trash.
-const STAGING: &str = ".hex-annotation-staging";
+const STAGING: &str = ".voinc-annotation-staging";
 
 const DAY_MS: u64 = 24 * 60 * 60 * 1000;
 /// A sync marker older than this belongs to a copy that died.
@@ -112,7 +112,7 @@ pub struct Shrunk {
 static BUSY: Mutex<BTreeSet<PathBuf>> = Mutex::new(BTreeSet::new());
 static RECORDING: AtomicUsize = AtomicUsize::new(0);
 
-/// Holds a bundle out of cleanup while Hex works on it.
+/// Holds a bundle out of cleanup while Voinc works on it.
 pub struct Claim(PathBuf);
 
 /// Claims `dir` unless something else already has.
@@ -220,7 +220,7 @@ fn plan_packages(captures: &Path, policy: &Policy, now: SystemTime) -> Vec<Actio
         {
             continue;
         }
-        // Neither the directory's age nor a partial/future manifest gives Hex ownership.
+        // Neither the directory's age nor a partial/future manifest gives Voinc ownership.
         let Ok(manifest) = crate::bundle::read_manifest(&dir) else {
             continue;
         };
@@ -478,7 +478,7 @@ pub fn apply(actions: &[Action], policy: &Policy, trasher: Trasher) -> Report {
     report
 }
 
-/// Hex never consumes the legacy staging area, loose files, or `.scrawl`
+/// Voinc never consumes the legacy staging area, loose files, or `.scrawl`
 /// bundles in a shared root. A full, supported manifest is required.
 pub fn clean_annotations(root: &Path, policy: &Policy, trash: Trasher) -> Report {
     let now = SystemTime::now();
@@ -497,7 +497,7 @@ pub fn missing_media_reason(dir: &Path) -> Option<String> {
     Some(if days > 0 {
         format!(
             "The bundle's video was cleaned up after {days} days and is in the Trash \
-             (Hex Settings › Annotate sets how long video is kept)"
+             (Voinc Settings › Annotate sets how long video is kept)"
         )
     } else {
         "The bundle's video was cleaned up and is in the Trash".to_owned()
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn hex_annotation_retention_never_claims_a_legacy_partial_or_future_package() {
-        let tmp = TempDir::new("hex-owners");
+        let tmp = TempDir::new("voinc-owners");
         let b: crate::model::ScrawlBundle = serde_json::from_slice(include_bytes!(
             "../../../tests/fixtures/annotations/marked-v1.json"
         ))

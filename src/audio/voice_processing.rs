@@ -1,6 +1,6 @@
 //! Apple's voice processing as dictation's microphone (macOS, Labs › Voice
 //! isolation). AVAudioEngine's input runs as a duplex voice-processing unit,
-//! so macOS's Control Center offers Voice Isolation for Hex, and its tap
+//! so macOS's Control Center offers Voice Isolation for Voinc, and its tap
 //! delivers mono float samples on the same capture clock as cpal's streams.
 //!
 //! The Swift half is `src/voice_processing.swift`. It resolves the cpal

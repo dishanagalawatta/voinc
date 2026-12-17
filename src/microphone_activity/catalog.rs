@@ -1,7 +1,7 @@
 //! Canonical application identifiers and executables for call apps and
 //! browsers across macOS, Windows, and Linux.
 
-/// Whether a canonical bundle ID is a browser Hex reads pages from.
+/// Whether a canonical bundle ID is a browser Voinc reads pages from.
 pub(crate) fn is_browser_id(canonical_bundle_id: Option<&str>) -> bool {
     matches!(
         canonical_bundle_id,
@@ -40,7 +40,7 @@ const EXECUTABLES: &[(&str, &str)] = &[
     // WhatsApp for Windows, before and after its WinUI rewrite.
     ("whatsapp", "net.whatsapp.WhatsApp"),
     ("whatsapp.root", "net.whatsapp.WhatsApp"),
-    // The apps Hex knows beyond the common ones.
+    // The apps Voinc knows beyond the common ones.
     ("signal", "org.whispersystems.signal-desktop"),
     ("signal-desktop", "org.whispersystems.signal-desktop"),
     ("telegram", "ru.keepcoder.Telegram"),
@@ -159,7 +159,7 @@ pub(crate) fn canonical_bundle_id_for(bundle_id: &str, name: Option<&str>) -> Op
         ("com.hnc.discordcanary", "com.hnc.Discord"),
         ("com.hnc.discordptb", "com.hnc.Discord"),
         ("dev.vencord.vesktop", "com.hnc.Discord"),
-        // The apps Hex knows beyond the common ones, their Electron helpers and
+        // The apps Voinc knows beyond the common ones, their Electron helpers and
         // alternative bundle IDs included.
         (
             "org.whispersystems.signal-desktop",

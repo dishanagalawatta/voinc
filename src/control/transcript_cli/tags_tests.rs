@@ -9,7 +9,7 @@ const NOW: u64 = 1_792_700_000_000;
 /// A support folder holding a copy of the meeting fixtures.
 fn support() -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "hex-meeting-tags-cli-{}-{}",
+        "voinc-meeting-tags-cli-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -158,7 +158,7 @@ fn with_the_lab_off_tags_are_refused_and_rows_have_no_tags_field() {
     let root = support();
     let error = run(&root, add("1790000000000-1001", "Acme"), false).unwrap_err();
     assert!(
-        error.to_string().contains("hex labs on meeting-tags"),
+        error.to_string().contains("voinc labs on meeting-tags"),
         "{error}"
     );
     assert!(run(&root, search(Some("Acme")), false).is_err());

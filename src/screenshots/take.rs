@@ -49,7 +49,7 @@ pub(super) fn take(target: CaptureTarget, started: Instant) -> anyhow::Result<st
             (small, sharp, ms(at))
         };
         let thumb = std::thread::Builder::new()
-            .name("hex-screenshot-thumb".into())
+            .name("voinc-screenshot-thumb".into())
             .spawn_scoped(scope, thumbnail)
             .ok();
         let at = Instant::now();
@@ -204,8 +204,8 @@ fn source(target: CaptureTarget) -> anyhow::Result<Shot> {
     })
 }
 
-/// Hex's own overlays (every window of Hex's above the normal layer) and
-/// the picker, left out of the shot. Hex's settings window stays in.
+/// Voinc's own overlays (every window of Voinc's above the normal layer) and
+/// the picker, left out of the shot. Voinc's settings window stays in.
 fn exclusions() -> capture_core::Exclusions {
     let pid = std::process::id() as i32;
     let mut windows: Vec<u32> = scrawl_capture::windows::raw_windows()

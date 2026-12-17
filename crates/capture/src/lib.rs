@@ -43,7 +43,7 @@ pub use handoff::{
 pub use log::{Sink, enable_file_log, scrawl_log, set_sink, set_sink_if_unset, start_metric};
 
 /// Optional single host overlay window ID (non-zero) explicitly allowed in
-/// capture even when own overlays are otherwise excluded (e.g. annotating Hex's
+/// capture even when own overlays are otherwise excluded (e.g. annotating Voinc's
 /// screenshot editor).
 pub static ALLOWED_OWN_WINDOW: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 

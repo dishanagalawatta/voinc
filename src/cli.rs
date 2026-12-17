@@ -6,16 +6,16 @@ use std::path::PathBuf;
 #[cfg(target_os = "macos")]
 #[derive(Parser)]
 #[command(
-    name = "hex",
+    name = "voinc",
     version = crate::VERSION,
-    long_version = option_env!("HEX_LOCAL_LONG_VERSION"),
+    long_version = option_env!("VOINC_LOCAL_LONG_VERSION"),
     about = "Local, observable voice control",
     long_about = "Local, observable voice control.\n\n\
         Control commands (status, dictation, meetings record, settings, model, window, …) drive \
-        the one running Hex over its owner-only local API and never launch it, except `start` \
+        the one running Voinc over its owner-only local API and never launch it, except `start` \
         and `restart`. Every one takes --json for a versioned reply (docs/cli.md). Exit codes: \
-        0 done or nothing to change, 1 refused or failed, 2 usage, 3 Hex isn't running.",
-    after_help = "Run `hex <command> --help` for details, or `hex settings list` for every setting."
+        0 done or nothing to change, 1 refused or failed, 2 usage, 3 Voinc isn't running.",
+    after_help = "Run `voinc <command> --help` for details, or `voinc settings list` for every setting."
 )]
 pub(super) struct Cli {
     #[command(subcommand)]
@@ -126,7 +126,7 @@ pub(super) enum DevCommand {
         #[arg(required = true)]
         wavs: Vec<PathBuf>,
     },
-    /// Render offline audio through the Hex Microphone voice filter.
+    /// Render offline audio through the Voinc Microphone voice filter.
     VoiceFilter {
         #[command(subcommand)]
         command: control::developer_control::VoiceFilterCommand,

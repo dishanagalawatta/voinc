@@ -101,7 +101,7 @@ fn deduplicated(
     applications
 }
 
-/// One of the browsers Hex knows, or one of their audio helpers.
+/// One of the browsers Voinc knows, or one of their audio helpers.
 #[cfg(test)]
 fn browser_bundle(bundle_id: &str, name: Option<&str>) -> bool {
     is_browser_id(canonical_bundle_id_for(bundle_id, name))
@@ -127,7 +127,7 @@ impl BrowserProcesses {
 }
 
 #[cfg(target_os = "macos")]
-/// The Core Audio process objects of the running browsers, Hex excluded.
+/// The Core Audio process objects of the running browsers, Voinc excluded.
 pub(crate) fn browser_process_objects(which: BrowserProcesses) -> Result<Vec<AudioObjectID>> {
     Ok(browser_processes(which)?
         .into_iter()
@@ -136,7 +136,7 @@ pub(crate) fn browser_process_objects(which: BrowserProcesses) -> Result<Vec<Aud
 }
 
 #[cfg(target_os = "macos")]
-/// The canonical bundle IDs of the running browsers, Hex excluded, each
+/// The canonical bundle IDs of the running browsers, Voinc excluded, each
 /// once: the apps a media command can be sent to by name.
 pub(crate) fn browser_applications(which: BrowserProcesses) -> Result<Vec<&'static str>> {
     let mut applications: Vec<_> = browser_processes(which)?
@@ -219,14 +219,14 @@ pub(crate) struct OutputProcess {
     pub(crate) running_output: bool,
 }
 
-/// Whether a bundle id is Hex itself, including the identifiers a retired
-/// Hex build still reports: a meeting's tap never includes Hex's own audio,
-/// and its pane never lists Hex.
+/// Whether a bundle id is Voinc itself, including the identifiers a retired
+/// Voinc build still reports: a meeting's tap never includes Voinc's own audio,
+/// and its pane never lists Voinc.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn is_hex_bundle(bundle_id: &str) -> bool {
     let bundle_id = bundle_id.to_ascii_lowercase();
-    bundle_id == "anomaly.hex"
-        || bundle_id == "anomaly.hex.test"
+    bundle_id == "io.voinc.voinc"
+        || bundle_id == "io.voinc.voinc.test"
         || crate::desktop::onboarding::LEGACY_MAC_BUNDLE_IDS
             .iter()
             .any(|legacy| legacy.eq_ignore_ascii_case(&bundle_id))
@@ -237,7 +237,7 @@ pub(crate) fn is_hex_bundle(bundle_id: &str) -> bool {
 /// once each and sorted so two readings compare. A process idle now is tapped
 /// anyway, so a helper that starts playing later is heard without rebuilding
 /// the tap; only the set of processes changes it. An app with no processes at
-/// all records silence until it starts, never every output; Hex's own
+/// all records silence until it starts, never every output; Voinc's own
 /// processes are never among them.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn app_process_objects(id: &str, processes: &[OutputProcess]) -> Vec<u32> {
@@ -266,7 +266,7 @@ pub(crate) fn app_output_running(id: &str) -> Option<bool> {
 }
 
 #[cfg(target_os = "macos")]
-/// Whether any Core Audio process other than Hex reports active output right
+/// Whether any Core Audio process other than Voinc reports active output right
 /// now, including CLI tools and daemons without a bundle identifier. `None`
 /// when Core Audio's process list cannot be read.
 pub(crate) fn any_other_process_running_output() -> Option<bool> {
@@ -290,7 +290,7 @@ pub(crate) fn any_other_process_running_output() -> Option<bool> {
 }
 
 #[cfg(target_os = "macos")]
-/// Every Core Audio process object, Hex's own processes excluded, with the
+/// Every Core Audio process object, Voinc's own processes excluded, with the
 /// app each belongs to: a helper process is its app's, so a browser's audio
 /// service belongs to the browser. Only Core Audio's process metadata is
 /// read, never audio.
@@ -343,7 +343,7 @@ pub(crate) fn output_process_objects() -> Result<Vec<OutputProcess>> {
 }
 
 #[cfg(target_os = "macos")]
-/// The applications playing output now, Hex excluded, for Labs › Choose
+/// The applications playing output now, Voinc excluded, for Labs › Choose
 /// meeting audio: each canonical bundle id (else its own) and a display
 /// name. A helper process is named as its app, once; only Core Audio's
 /// process metadata is read, never audio.
@@ -496,7 +496,7 @@ fn input_channel_count(device: AudioObjectID) -> u32 {
 
 #[cfg(target_os = "macos")]
 /// The process IDs recording from the input device `uid`, read from Core
-/// Audio's process metadata: devices only, never audio samples. Hex's own
+/// Audio's process metadata: devices only, never audio samples. Voinc's own
 /// process is included; a caller that records excludes itself. A failed
 /// per-process read, including a listed device's UID, fails the whole call,
 /// so a dropped pid is never mistaken for an app that stopped recording.
@@ -1317,8 +1317,8 @@ mod tests {
             // when the set of processes changes.
             process(12, "com.google.Chrome.helper", "com.google.Chrome", false),
             process(20, "com.apple.Music", "com.apple.Music", true),
-            // Hex's own audio never joins a tap, even naming a retired build.
-            process(30, "anomaly.hex", "anomaly.hex", true),
+            // Voinc's own audio never joins a tap, even naming a retired build.
+            process(30, "io.voinc.voinc", "io.voinc.voinc", true),
             process(31, "com.kitlangton.hex2", "com.kitlangton.hex2", true),
         ];
         assert_eq!(
@@ -1336,7 +1336,7 @@ mod tests {
             [21]
         );
         assert!(app_process_objects("com.apple.Safari", &processes).is_empty());
-        assert!(app_process_objects("anomaly.hex", &processes).is_empty());
+        assert!(app_process_objects("io.voinc.voinc", &processes).is_empty());
         assert!(app_process_objects("com.kitlangton.hex2", &processes).is_empty());
         // Reading the same processes in another order is not a change, so
         // the tap is not rebuilt for it.
@@ -1384,8 +1384,8 @@ mod tests {
     #[test]
     fn hex_is_never_an_app_a_meeting_records() {
         for bundle_id in [
-            "anomaly.hex",
-            "anomaly.hex.test",
+            "io.voinc.voinc",
+            "io.voinc.voinc.test",
             "COM.KITLANGTON.HEX2",
             "com.kitlangton.Hex",
             "com.kitlangton.Hex.debug",
@@ -1607,7 +1607,7 @@ mod tests {
                 Some("app.zen-browser.zen"),
                 true,
             ),
-            ("anomaly.hex", "Hex", None, false),
+            ("io.voinc.voinc", "Voinc", None, false),
             ("zoom", "Zoom", Some("us.zoom.xos"), false),
             (
                 "ms-teams.exe",

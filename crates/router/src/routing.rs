@@ -608,7 +608,7 @@ pub fn route(url: &str, hooks: &Hooks) -> std::result::Result<Destination, Strin
 
 fn routing_enabled() -> bool {
     crate::env::get().config.send_captures
-        && std::env::var_os("HEX_NO_OPENCODE").is_none()
+        && std::env::var_os("VOINC_NO_OPENCODE").is_none()
         && std::env::var_os("SCRAWL_NO_OPENCODE").is_none()
 }
 
@@ -867,7 +867,7 @@ pub fn explain_bundle(bundle: &Path, url: Option<&str>, ask_jev: bool) -> Result
     Ok(out)
 }
 
-/// What `hex annotate route --url` found: the proxy route, the listener's folder, any saved site
+/// What `voinc annotate route --url` found: the proxy route, the listener's folder, any saved site
 /// rule, and how the page's evidence weighs. Nothing is recorded or sent.
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -945,7 +945,7 @@ impl UrlExplanation {
 }
 
 /// What routing sees for `url` without a capture: URL, proxy unwrap, listener folder, saved
-/// rule, and the weighed candidates. `hex annotate route --url` prints it.
+/// rule, and the weighed candidates. `voinc annotate route --url` prints it.
 pub fn explain_url(url: &str) -> Result<UrlExplanation> {
     let parsed = parse_url(url).ok_or_else(|| anyhow::anyhow!("{url} isn't an http(s) URL"))?;
     let senses = look::Senses::default();

@@ -103,7 +103,7 @@ fn settings_rows_follow_each_os() {
         "enable-on-launch",
         "meetings-enabled",
         "calls",
-        "hex-mic-driver",
+        "voinc-mic-driver",
         "command-model-notice",
     ] {
         assert!(!present(&mac, key), "macOS General has no {key}");
@@ -828,7 +828,7 @@ fn the_meeting_summary_model_is_picked_from_opencode_s_models() {
     rt.state.models.open_picker();
     rt.invalidate();
     settle(&mut rt);
-    // Hex's automatic choice, then the catalog in order.
+    // Voinc's automatic choice, then the catalog in order.
     tap(&mut rt, "model-picker-option-3");
     assert_eq!(
         rt.state.settings.meetings.opencode_model.as_deref(),
@@ -879,7 +879,7 @@ fn the_cancel_shortcut_shows_in_toggle_and_restores_escape() {
     );
 
     // On Wayland the portal would hold the key for good: the row points
-    // to `hex dictation cancel` instead of recording one.
+    // to `voinc dictation cancel` instead of recording one.
     let portal = runtime("portal-toggle-cancel", true, PANE_SIZE);
     assert!(portal.find("cancel-shortcut").is_some());
     assert!(portal.find("cancel-hotkey").is_none());
@@ -1242,18 +1242,18 @@ fn the_practice_game_follows_hex_s_own_dictation_on_every_os() {
         assert!(!holding(&rt));
         onboarding::input(&mut rt.state, Input::Dictation(Observation::Started));
         refresh(&mut rt);
-        assert!(holding(&rt), "{scene}: the shortcut held, as Hex records");
+        assert!(holding(&rt), "{scene}: the shortcut held, as Voinc records");
         onboarding::input(&mut rt.state, Input::Dictation(Observation::Transcribing));
         refresh(&mut rt);
         assert!(!holding(&rt), "{scene}: released");
     }
 }
 
-/// The practice waits for the listener: while it warms up, the page says Hex
+/// The practice waits for the listener: while it warms up, the page says Voinc
 /// is getting ready instead of inviting a hold that does nothing.
 #[test]
 fn the_practice_page_waits_for_the_listener() {
-    let warming = "Getting Hex ready to listen…";
+    let warming = "Getting Voinc ready to listen…";
     let warming_state = |rt: &mut Runtime<Ui>, warming: bool| {
         if let Some(view) = &mut rt.state.view {
             view.listener.warming = warming;
@@ -1775,7 +1775,7 @@ fn the_calls_sheet_saves_the_default_and_each_answer() {
     tap(&mut rt, "calls");
     assert!(rt.state.is_modal(Modal::Calls));
     // Seen calls newest first (Slack, Zoom, Google Meet, a website), then
-    // the saved answer Hex hasn't seen a call in.
+    // the saved answer Voinc hasn't seen a call in.
     pick(&mut rt, "call1-policy", 1);
     assert_eq!(policy(&rt, "us.zoom.xos"), MeetingPolicy::AlwaysRecord);
     pick(&mut rt, "call4-policy", 0);
@@ -1792,7 +1792,7 @@ fn the_calls_sheet_saves_the_default_and_each_answer() {
     assert!(!rt.state.is_modal(Modal::Calls));
 }
 
-/// Before Hex has seen a call, the sheet says where they'll come from.
+/// Before Voinc has seen a call, the sheet says where they'll come from.
 #[test]
 fn an_empty_calls_sheet_says_what_fills_it() {
     let rt = runtime("meetings-calls-empty", true, (980.0, 2400.0));
@@ -2337,7 +2337,7 @@ fn reveal_markdown_asks_for_the_exported_file_and_reveal_files_for_the_recording
         asked(&rt),
         [PlatformRequest::Meeting(MeetingRequest::Reveal(
             crate::meeting::RevealTarget::Markdown(
-                "~/Documents/Hex Meetings/Arcade launch plan.md".into()
+                "~/Documents/Voinc Meetings/Arcade launch plan.md".into()
             )
         ))]
     );
@@ -2350,7 +2350,7 @@ fn reveal_markdown_asks_for_the_exported_file_and_reveal_files_for_the_recording
         asked(&rt),
         [PlatformRequest::Meeting(MeetingRequest::Reveal(
             crate::meeting::RevealTarget::Folder(
-                "~/Library/Application Support/hex/meetings/preview-notes".into()
+                "~/Library/Application Support/voinc/meetings/preview-notes".into()
             )
         ))]
     );
@@ -2372,7 +2372,7 @@ fn reveal_markdown_asks_for_the_exported_file_and_reveal_files_for_the_recording
         asked(&rt),
         [PlatformRequest::Meeting(MeetingRequest::Reveal(
             crate::meeting::RevealTarget::Folder(
-                "~/Library/Application Support/hex/meetings/preview-design".into()
+                "~/Library/Application Support/voinc/meetings/preview-design".into()
             )
         ))]
     );
@@ -2442,9 +2442,9 @@ fn the_mac_first_run_asks_each_permission_then_practices() {
         rt.state.tour.as_ref().unwrap().flow.view().practice,
         Practice::Landed
     );
-    // Done leaves the game at any point; Start using Hex closes onboarding.
+    // Done leaves the game at any point; Start using Voinc closes onboarding.
     tap(&mut rt, "done");
-    tap(&mut rt, "start-using-hex");
+    tap(&mut rt, "start-using-voinc");
     assert!(rt.state.tour.is_none());
     assert!(rt.state.first_run.is_none());
 }
@@ -2460,7 +2460,7 @@ fn a_listener_that_will_not_start_relaunches_once_then_asks_to_reopen() {
     );
     assert_eq!(asked(&rt), [PlatformRequest::Relaunch]);
     let mut rt = runtime("mac-onboarding-reopen", true, PANE_SIZE);
-    tap(&mut rt, "reopen-hex");
+    tap(&mut rt, "reopen-voinc");
     assert_eq!(asked(&rt), [PlatformRequest::Relaunch]);
 }
 
@@ -2479,7 +2479,7 @@ fn a_refused_microphone_points_to_system_settings() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "Switch on Hex in System Settings")
+            .any(|text| text == "Switch on Voinc in System Settings")
     );
     tap(&mut rt, "mic-pill-allow");
     assert_eq!(
@@ -2495,7 +2495,7 @@ fn windows_onboarding_asks_only_for_the_microphone_switch() {
     let mut rt = runtime("windows-onboarding-microphone", true, PANE_SIZE);
     let shown = texts(&rt);
     assert!(
-        shown.iter().any(|text| text == "Let Hex hear you"),
+        shown.iter().any(|text| text == "Let Voinc hear you"),
         "{shown:?}"
     );
     assert!(rt.find("ax-row").is_none(), "no Accessibility on Windows");
@@ -2524,7 +2524,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older Voinc entry can keep this off")
     );
     tap(&mut rt, "ax-pill-allow");
     assert_eq!(
@@ -2542,7 +2542,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older Voinc entry can keep this off")
     );
     tap(&mut rt, "permission-accessibility-allow");
     assert_eq!(
@@ -2563,7 +2563,7 @@ fn stale_permissions_offer_fix_it_and_reset_entries_across_panes() {
     assert!(
         shown
             .iter()
-            .any(|text| text == "An older Hex entry can keep this off")
+            .any(|text| text == "An older Voinc entry can keep this off")
     );
     tap(&mut rt, "meeting-system-audio-allow");
     assert_eq!(
@@ -2584,11 +2584,11 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     rt.state.platform.accessibility_split = true;
     refresh(&mut rt);
     let shown = texts(&rt);
-    assert!(shown.iter().any(|text| text == "Restart Hex"));
+    assert!(shown.iter().any(|text| text == "Restart Voinc"));
     assert!(
         shown
             .iter()
-            .any(|text| text == "Turns on when Hex restarts")
+            .any(|text| text == "Turns on when Voinc restarts")
     );
     assert!(!shown.iter().any(|text| text == "Still grey? Fix it"));
     tap(&mut rt, "permission-accessibility-allow");
@@ -2605,7 +2605,7 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     refresh(&mut rt);
     let shown = texts(&rt);
     assert!(shown.iter().any(|text| text == "Still grey? Fix it"));
-    assert!(!shown.iter().any(|text| text == "Restart Hex"));
+    assert!(!shown.iter().any(|text| text == "Restart Voinc"));
     tap(&mut rt, "permission-accessibility-allow");
     assert_eq!(
         asked(&rt),
@@ -2615,11 +2615,11 @@ fn macos_27_3_stale_accessibility_restarts_once_then_resets() {
     );
 
     // The reset clears the one-restart marker (host) and the person tries
-    // again, still untrusted: Restart Hex is offered once more.
+    // again, still untrusted: Restart Voinc is offered once more.
     rt.state.platform.accessibility_restart_done = false;
     rt.state.platform.note_stale(PermissionKind::Accessibility);
     refresh(&mut rt);
-    assert!(texts(&rt).iter().any(|text| text == "Restart Hex"));
+    assert!(texts(&rt).iter().any(|text| text == "Restart Voinc"));
     assert!(!texts(&rt).iter().any(|text| text == "Still grey? Fix it"));
 }
 
@@ -2762,7 +2762,7 @@ fn voice_filter_setup_distinguishes_an_available_input_from_a_call() {
     assert!(
         texts(&rt)
             .iter()
-            .any(|s| s.contains("Select Hex Microphone"))
+            .any(|s| s.contains("Select Voinc Microphone"))
     );
     assert!(!texts(&rt).iter().any(|s| s.contains("Slack")));
     let linux = runtime("voice-filter-unavailable", true, PANE_SIZE);
@@ -2862,7 +2862,7 @@ fn hud_lab_and_activity_stay_out_of_the_window_sidebar() {
     assert!(rt.find("nav-activity").is_none());
     assert!(
         rt.find("nav-voice-filter").is_some(),
-        "Hex Microphone is on"
+        "Voinc Microphone is on"
     );
     let rt = runtime("mac-hud-lab", true, PANE_SIZE);
     assert!(rt.find("nav-hud-lab").is_none());
@@ -3318,10 +3318,10 @@ fn signature_shows_its_line_on_its_card_while_on() {
 
     // A valid draft saves, and an empty one saves too (it appends nothing).
     rt.update(|ui, _| {
-        ui.lab_store.signature = rune::TextEdit::new("Dax, from Hex".to_string());
+        ui.lab_store.signature = rune::TextEdit::new("Dax, from Voinc".to_string());
     });
     rt.state.flush_drafts();
-    assert_eq!(rt.state.settings.labs.signature_text, "Dax, from Hex");
+    assert_eq!(rt.state.settings.labs.signature_text, "Dax, from Voinc");
     refresh(&mut rt);
     assert!(rt.find("signature-text-error").is_none());
     rt.update(|ui, _| ui.lab_store.signature = rune::TextEdit::new(String::new()));
@@ -3798,8 +3798,8 @@ fn a_chosen_screenshots_folder_is_saved_and_says_why_a_chooser_failed() {
         .label
         .unwrap_or_default();
     assert_eq!(
-        shown, "~/Pictures/Hex",
-        "the default folder is ~/Pictures/Hex, never Desktop"
+        shown, "~/Pictures/Voinc",
+        "the default folder is ~/Pictures/Voinc, never Desktop"
     );
     let open_node = crate::rune_ui::accessibility_tests::node(&rt, "open-screenshot-folder");
     assert_eq!(open_node["role"], "button");
@@ -3815,7 +3815,7 @@ fn a_chosen_screenshots_folder_is_saved_and_says_why_a_chooser_failed() {
     assert!(open_rect[0] + open_rect[2] <= card[0] + card[2]);
 
     let home = crate::app_paths::home_dir().expect("a home folder");
-    let picked = home.join("Pictures/Hex Shots");
+    let picked = home.join("Pictures/Voinc Shots");
     rt.update(|ui, _| {
         assert!(apply_chosen_folder(ui, Ok(Some(picked.clone()))));
     });
@@ -3823,7 +3823,7 @@ fn a_chosen_screenshots_folder_is_saved_and_says_why_a_chooser_failed() {
     assert_eq!(rt.state.settings.screenshots.folder, Some(picked.clone()));
     assert_eq!(
         element(&rt, "choose-screenshot-folder").label.as_deref(),
-        Some("~/Pictures/Hex Shots"),
+        Some("~/Pictures/Voinc Shots"),
         "the card shows the folder it saves to, home-shortened"
     );
     assert!(rt.find("screenshot-folder-error").is_none());
@@ -3847,12 +3847,12 @@ fn a_chosen_screenshots_folder_is_saved_and_says_why_a_chooser_failed() {
     assert!(rt.find("screenshot-save-error").is_some(), "{shown}");
     assert!(shown.contains("~/Old Shots"), "{shown}");
     assert!(
-        !shown.contains("~/Pictures/Hex Shots: "),
+        !shown.contains("~/Pictures/Voinc Shots: "),
         "the note names the folder that failed: {shown}"
     );
 
     // A pick that saves clears the note, and its own poll reports that.
-    let other = home.join("Pictures/Hex Shots 2");
+    let other = home.join("Pictures/Voinc Shots 2");
     rt.update(|ui, _| {
         assert!(apply_chosen_folder(ui, Ok(Some(other.clone()))));
     });
@@ -3886,11 +3886,11 @@ fn open_screenshots_folder_creates_missing_folder_and_reports_errors() {
     use crate::rune_ui::labs::screenshots::apply_chosen_folder;
 
     let root = std::env::temp_dir().join(format!(
-        "hex-open-screenshots-folder-{}",
+        "voinc-open-screenshots-folder-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&root);
-    let target = root.join("Pictures").join("Hex");
+    let target = root.join("Pictures").join("Voinc");
 
     let mut rt = runtime("mac-labs-screenshots", true, (860.0, 4000.0));
     let card = element(&rt, "lab-card-screenshots").rect;
@@ -3917,7 +3917,7 @@ fn open_screenshots_folder_creates_missing_folder_and_reports_errors() {
     // A file blocking the path surfaces the error note on the card.
     let blocked = root.join("blocked");
     std::fs::write(&blocked, b"file").unwrap();
-    let impossible = blocked.join("Hex");
+    let impossible = blocked.join("Voinc");
     rt.update(|ui, _| {
         assert!(apply_chosen_folder(ui, Ok(Some(impossible))));
     });
@@ -4375,7 +4375,7 @@ fn an_installed_driver_keeps_the_voice_filter_on() {
         rt.find("nav-voice-filter").is_some(),
         "the driver keeps it in the sidebar"
     );
-    assert!(rt.find("fun-hex-microphone").is_some());
+    assert!(rt.find("fun-voinc-microphone").is_some());
     tap(&mut rt, "uninstall");
     assert!(matches!(
         asked(&rt).last(),
@@ -4390,7 +4390,7 @@ fn an_installed_driver_keeps_the_voice_filter_on() {
     assert!(
         texts(&rt)
             .iter()
-            .any(|t| t.starts_with("On while the Hex Microphone driver is installed")),
+            .any(|t| t.starts_with("On while the Voinc Microphone driver is installed")),
         "its card says why"
     );
     assert!(rt.find("nav-voice-filter").is_some());
@@ -4420,7 +4420,7 @@ fn a_stable_build_offers_only_uninstall_for_an_installed_driver() {
         rt.find("nav-voice-filter").is_some(),
         "the driver keeps its pane"
     );
-    assert!(rt.find("hex-mic-driver").is_some());
+    assert!(rt.find("voinc-mic-driver").is_some());
     assert!(rt.find("fun-mode").is_none(), "but no filter to tune");
     assert!(rt.find("fun-try-it").is_none());
     tap(&mut rt, "uninstall");

@@ -45,7 +45,7 @@ pub(super) fn row(ui: &Ui, p: Paint) -> Option<El> {
     ))
 }
 
-/// The offered cutoffs, with a saved one set elsewhere (`hex settings`) kept
+/// The offered cutoffs, with a saved one set elsewhere (`voinc settings`) kept
 /// in order among them so the control still shows it.
 fn cutoffs(saved: u32) -> Vec<u32> {
     let mut cutoffs = CUTOFFS.to_vec();

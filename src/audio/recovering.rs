@@ -1,4 +1,4 @@
-//! The listener's microphone: the one stream Hex keeps open, reopened after a
+//! The listener's microphone: the one stream Voinc keeps open, reopened after a
 //! failure or a device change with `recovery`'s backoff, and closed while it
 //! is not needed.
 
@@ -190,7 +190,7 @@ pub struct RecoveringAudioInput {
     input: Option<AudioInput>,
     delivery: StreamDelivery,
     device_override: Option<String>,
-    /// `hex dictation start --mic`: the microphone one capture records from,
+    /// `voinc dictation start --mic`: the microphone one capture records from,
     /// as named, in place of the selection and `device_override`.
     capture_device: Option<String>,
     selected_device: Option<String>,
@@ -397,7 +397,7 @@ impl RecoveringAudioInput {
     #[cfg(test)]
     pub fn pending_for_test() -> (Self, Sender<InputOpenResult>) {
         let mut input = Self::closed(
-            Some("Hex nonexistent microphone for pending open test"),
+            Some("Voinc nonexistent microphone for pending open test"),
             0,
             None,
         );
@@ -452,7 +452,7 @@ impl RecoveringAudioInput {
         }
     }
 
-    /// Whether `input` already runs on the path Hex wants now.
+    /// Whether `input` already runs on the path Voinc wants now.
     fn open_input_matches(&self, input: &AudioInput) -> bool {
         input.voice_path == self.voice_isolation.wanted_path()
     }
@@ -488,7 +488,7 @@ impl RecoveringAudioInput {
     }
 
     /// Makes `input` the listener's microphone and the only stream feeding
-    /// Hex Microphone, stopping the previous stream first.
+    /// Voinc Microphone, stopping the previous stream first.
     fn install(&mut self, input: AudioInput) {
         self.install_after_open(input, false);
     }
@@ -529,7 +529,7 @@ impl RecoveringAudioInput {
         self.retry_warning = None;
     }
 
-    /// Stops the open stream and drops it, so no stream of Hex's is left on
+    /// Stops the open stream and drops it, so no stream of Voinc's is left on
     /// the device.
     fn retire_input(&mut self) {
         self.delivery = StreamDelivery::Unobserved;
@@ -763,7 +763,7 @@ impl RecoveringAudioInput {
                 if self.delivery.is_proven() {
                     self.recovery.request_stream_recovery(failed_at);
                 } else {
-                    // Release the dead stream before the wait starts: Hex
+                    // Release the dead stream before the wait starts: Voinc
                     // holds no microphone while it backs off.
                     self.retire_input();
                     self.recovery.back_off_stream_recovery(failed_at);
@@ -804,7 +804,7 @@ impl RecoveringAudioInput {
             .unwrap_or(self.active_revision);
         // A failed stream is replaced even by the same device; a route,
         // selection, or voice-isolation change keeps the open device only
-        // when it already runs on the path Hex wants now.
+        // when it already runs on the path Voinc wants now.
         let keep = self
             .input
             .as_ref()

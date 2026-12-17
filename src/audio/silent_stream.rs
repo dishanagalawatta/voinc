@@ -10,7 +10,7 @@ use super::linger::MicrophoneLinger;
 
 /// A warm microphone whose finished dictation was exactly zero: the stream
 /// runs but its device was handed to another app (#1122), or, on Windows, its
-/// driver fills the format Hex opened with zeros (#3228), and it stays silent
+/// driver fills the format Voinc opened with zeros (#3228), and it stays silent
 /// until reopened. Reopen it as after a stream failure. A microphone released
 /// while idle already opens fresh for the next press, unless Labs › Keep mic
 /// open after dictating keeps it lingering (`window`): then it closes now, so

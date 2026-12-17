@@ -168,7 +168,7 @@ fn send_hint_width() -> f32 {
 
 /// The search field at the top of the open list: a focused single-line input
 /// in a recessed well with the theme's active focus border, blinking caret and
-/// I-beam cursor. Hex's tap or hook feeds it without stealing OS window focus.
+/// I-beam cursor. Voinc's tap or hook feeds it without stealing OS window focus.
 fn search_field(p: Paint, typed: &rune::TextEdit, caret_on: bool) -> El {
     let c = &p.k.c;
     let mut edit = typed.clone();
@@ -517,7 +517,7 @@ pub(super) fn list_panel(
         .label(tr("Send to"))
         .preserve_focus_on_press(true)
         .hit()
-        // Hex's tap reports a press on the list before the list hears it:
+        // Voinc's tap reports a press on the list before the list hears it:
         // the pointer being here keeps it from reading as a click away.
         .on_hover_change(|s: &mut CapsuleState, on, tx| s.hover(Part::List, on, tx))
         .on_pointer_move_local(|s: &mut CapsuleState, _, tx| s.pointer_moved(tx))

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Voinc
+Comment=Local voice dictation
+Exec=@VOINC_BIN@
+Icon=io.voinc.voinc
+Terminal=false
+Categories=Utility;Accessibility;
+StartupNotify=true
+StartupWMClass=io.voinc.voinc
+Actions=quit;
+
+[Desktop Action quit]
+Name=Quit Voinc
+Exec=@VOINC_BIN@ quit

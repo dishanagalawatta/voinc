@@ -1,4 +1,4 @@
-//! `hex meetings record|stop` and the meeting state `hex status` prints,
+//! `voinc meetings record|stop` and the meeting state `voinc status` prints,
 //! from the recorder state the app mirrors (`meeting::watcher::MeetingMenuState`).
 //! Both the macOS host and the Linux and Windows host share these rules, so a
 //! refusal reads the same wherever it reaches the recorder.
@@ -92,7 +92,7 @@ fn stopping_busy() -> ControlReply {
     )
 }
 
-/// The recorder as `hex status` reports it. `stopping` is a meeting whose
+/// The recorder as `voinc status` reports it. `stopping` is a meeting whose
 /// stop is under way — a recording, or one still starting — and it turns
 /// `transcribing` or `idle` once the recorder finishes with it; only then
 /// can a new recording start.

@@ -103,7 +103,7 @@ impl LaunchNote {
 impl AppSettings {
     /// The saved Speech engine (`transcription_device`), read without
     /// loading, normalizing, or writing anything else, for a command that
-    /// never loads settings (`hex model import`). Auto when unreadable.
+    /// never loads settings (`voinc model import`). Auto when unreadable.
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     pub fn saved_transcription_device() -> super::TranscriptionDevice {
         #[derive(Deserialize)]
@@ -134,7 +134,7 @@ impl AppSettings {
                         Some(LaunchNote::Unparseable(reason.launch_note()))
                     }
                     Some(LoadIssue::Unreadable) => Some(LaunchNote::Failed(
-                        "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; restart Hex once it can be read.".into(),
+                        "Voinc couldn't read settings.json and started with defaults. Your file wasn't changed; restart Voinc once it can be read.".into(),
                     )),
                     None => None,
                 };
@@ -145,7 +145,7 @@ impl AppSettings {
                 LaunchLoad {
                     settings: Self::default(),
                     note: Some(LaunchNote::Failed(format!(
-                        "Hex couldn't read its settings and started with defaults. ({error:#})"
+                        "Voinc couldn't read its settings and started with defaults. ({error:#})"
                     ))),
                 }
             }
@@ -185,7 +185,7 @@ impl AppSettings {
     /// Publishes the saved values the embedded transcription service reads:
     /// the Labs switches transcription checks (Labs › Vocabulary help
     /// gates the list), the vocabulary and its boost, and, on Linux and
-    /// Windows, the speech engine. `hex transcribe` and the TypeScript SDK's
+    /// Windows, the speech engine. `voinc transcribe` and the TypeScript SDK's
     /// direct child start that service without the app's launch, so nothing
     /// else publishes these for it; this writes nothing.
     pub(crate) fn apply_for_embedded_service() -> Option<Self> {
@@ -414,7 +414,7 @@ impl AppSettings {
         // They may be stale defaults, so a fixed file must be loaded instead.
         if self.source.revision != 0 && !self.source.writable {
             return Err(eyre!(
-                "settings.json couldn't be read when Hex loaded it. Restart Hex to load the fixed file. Nothing was saved."
+                "settings.json couldn't be read when Voinc loaded it. Restart Voinc to load the fixed file. Nothing was saved."
             ));
         }
         match &original {
@@ -558,13 +558,13 @@ pub(crate) enum LoadIssue {
 }
 
 impl LoadIssue {
-    /// What a running Hex says when a saved edit can't be adopted.
+    /// What a running Voinc says when a saved edit can't be adopted.
     #[cfg(target_os = "linux")]
     pub(crate) fn reload_error(&self) -> String {
         match self {
             Self::Unparseable(reason) => reason.reload_error(),
             Self::Unreadable => {
-                "Hex couldn't read settings.json; keeping the settings it already has.".into()
+                "Voinc couldn't read settings.json; keeping the settings it already has.".into()
             }
         }
     }
@@ -596,7 +596,7 @@ impl Unparseable {
 
     fn launch_note(&self) -> String {
         format!(
-            "Hex couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Hex. ({})",
+            "Voinc couldn't read settings.json and started with defaults. Your file wasn't changed; fix or remove it, then restart Voinc. ({})",
             self.reason()
         )
     }
@@ -604,16 +604,16 @@ impl Unparseable {
     /// The error a save returns; nothing is written.
     fn save_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex. Nothing was saved.",
+            "settings.json {}. Fix or remove it, then restart Voinc. Nothing was saved.",
             self.sentence()
         )
     }
 
-    /// What a running Hex says when a saved edit isn't a JSON object.
+    /// What a running Voinc says when a saved edit isn't a JSON object.
     #[cfg(target_os = "linux")]
     fn reload_error(&self) -> String {
         format!(
-            "settings.json {}. Fix or remove it, then restart Hex.",
+            "settings.json {}. Fix or remove it, then restart Voinc.",
             self.sentence()
         )
     }

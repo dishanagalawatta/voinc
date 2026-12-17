@@ -421,7 +421,7 @@ pub(super) fn fact(p: Paint, key: &str, label: &str, value: &str) -> El {
         )
 }
 
-/// How a permission's control reads, everywhere Hex asks for one.
+/// How a permission's control reads, everywhere Voinc asks for one.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum PermissionControl {
     Allow,
@@ -514,7 +514,7 @@ pub(super) fn permission_control(
         PermissionControl::Restart => (
             None,
             12.0,
-            row_button(p, key, tr("Restart Hex"), kind, move |ui: &mut Ui, _| {
+            row_button(p, key, tr("Restart Voinc"), kind, move |ui: &mut Ui, _| {
                 allow(ui)
             }),
         ),

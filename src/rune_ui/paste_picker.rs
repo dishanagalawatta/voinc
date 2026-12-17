@@ -67,7 +67,7 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) {
         OverlaySpec,
     };
     // Installed at launch, hidden until a picker opens.
-    let spec = OverlaySpec::new("Hex Paste Last", (view::CARD_W, 560.0), panel)
+    let spec = OverlaySpec::new("Voinc Paste Last", (view::CARD_W, 560.0), panel)
         .options(OverlayOptions {
             placement: Some(OverlayPlacement::FullScreen),
             input: OverlayInput::Regions,
@@ -196,7 +196,7 @@ fn shown_text<'a>(view: &View, entry: &'a Entry) -> &'a str {
 /// Copies a capture as Annotate does, off the panel's thread.
 fn copy_capture(bundle: PathBuf) {
     let spawned = std::thread::Builder::new()
-        .name("hex-paste-copy".into())
+        .name("voinc-paste-copy".into())
         .spawn(move || {
             let copied = objc2::rc::autoreleasepool(|_| {
                 scrawl_capture::handoff::copy_bundle_to_clipboard(&bundle)

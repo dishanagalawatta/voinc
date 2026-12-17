@@ -466,7 +466,7 @@ fn keep_bluetooth_mic_warm_lab_keeps_stream_warm_across_media_and_idle_hours() {
     let lookup_called = Arc::new(AtomicBool::new(false));
     let flag = lookup_called.clone();
     let _ = open_initial_input_with(
-        Some("Hex nonexistent Bluetooth test mic"),
+        Some("Voinc nonexistent Bluetooth test mic"),
         0,
         None,
         false,

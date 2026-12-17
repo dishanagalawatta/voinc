@@ -17,7 +17,7 @@ use crate::rune_ui::platform::MeetingRequest;
 
 /// A list of lines with a check column, for the detail header.
 static SELECT_ICON: Icon = Icon {
-    name: "hex-select-lines",
+    name: "voinc-select-lines",
     view: 16.0,
     // Inside the 16 point box, at the weight of the copy and sparkle beside it.
     body: r#"<path d="M2.5 3.5l1.25 1.25 2.5-2.5M2.5 8l1.25 1.25 2.5-2.5M2.5 12.5l1.25 1.25 2.5-2.5M9.5 3.5H14M9.5 8H14M9.5 12.5H14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>"#,
@@ -25,14 +25,14 @@ static SELECT_ICON: Icon = Icon {
 
 /// An unchecked line, before its turn.
 static EMPTY_BOX: Icon = Icon {
-    name: "hex-line-box",
+    name: "voinc-line-box",
     view: 16.0,
     body: r#"<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>"#,
 };
 
 /// A checked line, before its turn.
 static CHECKED_BOX: Icon = Icon {
-    name: "hex-line-checked",
+    name: "voinc-line-checked",
     view: 16.0,
     body: r#"<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 8.2l1.8 1.8 3.8-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>"#,
 };

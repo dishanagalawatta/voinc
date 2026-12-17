@@ -313,7 +313,7 @@ pub(crate) fn warm_cache_async() {
         return;
     }
     let _ = std::thread::Builder::new()
-        .name("hex-voice-remote-sessions".into())
+        .name("voinc-voice-remote-sessions".into())
         .spawn(|| {
             let fresh = fetch_live_catalog();
             let mut guard = CACHE.lock().unwrap_or_else(|e| e.into_inner());

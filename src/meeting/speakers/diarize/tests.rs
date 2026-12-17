@@ -43,7 +43,7 @@ fn wt(text: &str, start_ms: u64, end_ms: u64) -> WordTiming {
 
 fn temp_folder(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "hex-diarize-{tag}-{}-{}",
+        "voinc-diarize-{tag}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

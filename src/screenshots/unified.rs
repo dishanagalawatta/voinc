@@ -99,7 +99,7 @@ pub(super) fn spawn_microphone_load(id: u64) {
     };
     let picker = overlays.picker.clone();
     let spawned = std::thread::Builder::new()
-        .name("hex-unified-mics".into())
+        .name("voinc-unified-mics".into())
         .spawn(move || {
             let microphones = super::toolbar::microphones();
             picker.update_bar_if(
@@ -358,14 +358,14 @@ pub(super) fn annotate(from_shift: bool) {
         AnnotateAim::Window(id) => start(command_for(CaptureTarget::Window { id }, from_shift)),
         AnnotateAim::Desktop => start(command_for(CaptureTarget::Pointer, from_shift)),
         AnnotateAim::Unresolved if from_shift => {
-            // Already running on the `hex-shift-hold` background thread.
+            // Already running on the `voinc-shift-hold` background thread.
             let target = resolve_window_under_pointer()
                 .map_or(CaptureTarget::Pointer, |id| CaptureTarget::Window { id });
             start(command_for(target, true));
         }
         AnnotateAim::Unresolved => {
             let spawned = std::thread::Builder::new()
-                .name("hex-unified-annotate".into())
+                .name("voinc-unified-annotate".into())
                 .spawn(move || {
                     let target = resolve_window_under_pointer()
                         .map_or(CaptureTarget::Pointer, |id| CaptureTarget::Window { id });

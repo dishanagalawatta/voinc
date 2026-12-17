@@ -730,7 +730,7 @@ fn activate(pid: u32) -> std::result::Result<IAudioClient, String> {
 ///
 /// It is never dropped: PROPVARIANT's Drop runs PropVariantClear, which
 /// frees a VT_BLOB's data with CoTaskMemFree, and this blob points at the
-/// caller's stack. Freeing it corrupted the heap and crashed Hex every time a
+/// caller's stack. Freeing it corrupted the heap and crashed Voinc every time a
 /// meeting recorded one app (#2815). The value owns nothing else to release.
 fn activation_propvariant(
     params: &mut AUDIOCLIENT_ACTIVATION_PARAMS,
@@ -795,7 +795,7 @@ impl Drop for OwnedEvent {
 
 /// The process-tree roots of the app now: its processes whose parent is not
 /// one of its own, so a helper and its children are captured once, and never
-/// Hex's own process.
+/// Voinc's own process.
 fn root_processes(id: &str) -> Option<Vec<u32>> {
     // Roots need each process's parent, never its start time: attribution
     // does, and only the pane's app listing asks for it.
@@ -805,7 +805,7 @@ fn root_processes(id: &str) -> Option<Vec<u32>> {
 
 /// The tree roots among `processes` whose executable is the id and whose
 /// parent's executable is not, sorted: one loopback of a root already covers
-/// its children. Hex's own pid is never a root, whatever it is named.
+/// its children. Voinc's own pid is never a root, whatever it is named.
 fn root_pids(
     id: &str,
     processes: &[crate::microphone_activity::RunningProcess],
@@ -964,22 +964,22 @@ mod tests {
         assert_eq!(root_pids("zoom.exe", &processes, 9_000), vec![50]);
     }
 
-    /// Hex's own pid is never a capture root, whatever it is named, so a
-    /// chosen app's tree can never include Hex.
+    /// Voinc's own pid is never a capture root, whatever it is named, so a
+    /// chosen app's tree can never include Voinc.
     #[test]
     fn hex_is_never_a_part_of_a_capture_target() {
         let processes = [
             process(60, 4, "chrome.exe"),
             process(61, 60, "chrome.exe"),
-            process(70, 60, "hex.exe"),
+            process(70, 60, "voinc.exe"),
         ];
         assert_eq!(
             root_pids("chrome.exe", &processes, 60),
             Vec::<u32>::new(),
-            "the only root is Hex's own pid"
+            "the only root is Voinc's own pid"
         );
-        assert_eq!(root_pids("hex.exe", &processes, 70), Vec::<u32>::new());
-        assert_eq!(root_pids("hex.exe", &processes, 9_000), vec![70]);
+        assert_eq!(root_pids("voinc.exe", &processes, 70), Vec::<u32>::new());
+        assert_eq!(root_pids("voinc.exe", &processes, 9_000), vec![70]);
     }
 
     #[test]

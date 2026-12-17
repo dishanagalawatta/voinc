@@ -50,7 +50,7 @@ pub enum OutputTarget {
     /// Programmatic `/dictations` API capture: no processing, no signature, no
     /// insertion, no Paste Last, no History.
     Service,
-    /// `hex dictation stop --print`: processed as a paste, then handed to the
+    /// `voinc dictation stop --print`: processed as a paste, then handed to the
     /// waiting command instead of pasted. Paste Last skips it.
     Print,
     /// A printing stop of a raw dictation: the transcript as heard.
@@ -100,7 +100,7 @@ impl OutputTarget {
         matches!(self, Self::CopyOnlyPaste | Self::RawCopyOnlyPaste)
     }
 
-    /// Whether this target belongs to `hex dictation stop --print`.
+    /// Whether this target belongs to `voinc dictation stop --print`.
     pub const fn is_print(self) -> bool {
         matches!(self, Self::Print | Self::RawPrint)
     }
@@ -520,7 +520,7 @@ mod tests {
 
     fn temp_history(tag: &str) -> (History, std::path::PathBuf) {
         let dir =
-            std::env::temp_dir().join(format!("hex-output-policy-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-output-policy-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let history = History::new(crate::history::HistoryStore::open(
@@ -667,7 +667,7 @@ mod tests {
             None,
             &mut adapter,
             None,
-            "Sent from Hex",
+            "Sent from Voinc",
             true,
             false,
             false,
@@ -693,7 +693,7 @@ mod tests {
             Some(&history),
             &mut adapter,
             None,
-            "Sent from Hex",
+            "Sent from Voinc",
             true,
             false,
             false,
@@ -714,7 +714,7 @@ mod tests {
         for (target, expected_text, expected_signed, expected_plan) in [
             (
                 OutputTarget::Paste,
-                "ship it\nSent from Hex",
+                "ship it\nSent from Voinc",
                 true,
                 Some(InsertPlan::Paste {
                     send: false,
@@ -723,7 +723,7 @@ mod tests {
             ),
             (
                 OutputTarget::CopyOnlyPaste,
-                "ship it\nSent from Hex",
+                "ship it\nSent from Voinc",
                 true,
                 Some(InsertPlan::CopyOnly),
             ),
@@ -744,7 +744,7 @@ mod tests {
                 None,
                 &mut adapter,
                 None,
-                "Sent from Hex",
+                "Sent from Voinc",
                 true,
                 false,
                 false,
@@ -823,12 +823,12 @@ mod tests {
         for (target, expected_text, reads) in [
             (
                 OutputTarget::Paste,
-                "fix \"panic at main.rs:4\" now\nSent from Hex",
+                "fix \"panic at main.rs:4\" now\nSent from Voinc",
                 1,
             ),
             (
                 OutputTarget::CopyOnlyPaste,
-                "fix \"panic at main.rs:4\" now\nSent from Hex",
+                "fix \"panic at main.rs:4\" now\nSent from Voinc",
                 1,
             ),
             (OutputTarget::Print, "fix \"panic at main.rs:4\" now", 1),
@@ -844,7 +844,7 @@ mod tests {
                 None,
                 &mut adapter,
                 Some(crate::dictation::clipboard_phrase::DEFAULT_PHRASE),
-                "Sent from Hex",
+                "Sent from Voinc",
                 true,
                 false,
                 false,
@@ -930,7 +930,7 @@ mod tests {
             Some(&history),
             &mut adapter,
             None,
-            "Sent from Hex",
+            "Sent from Voinc",
             true,
             false,
             false,
@@ -942,7 +942,7 @@ mod tests {
         assert_eq!(
             adapter.remembered,
             vec![(
-                LastDictation::new("keep this\nSent from Hex".into(), true),
+                LastDictation::new("keep this\nSent from Voinc".into(), true),
                 false
             )]
         );

@@ -8,9 +8,9 @@ use hound::{SampleFormat, WavSpec, WavWriter};
 
 use super::PARAKEET_SAMPLE_RATE as SAMPLE_RATE;
 
-const RETENTION_ENV: &str = "HEX_RETAIN_DICTATION_AUDIO";
+const RETENTION_ENV: &str = "VOINC_RETAIN_DICTATION_AUDIO";
 
-/// Whether clips are being retained (`HEX_RETAIN_DICTATION_AUDIO`), so a
+/// Whether clips are being retained (`VOINC_RETAIN_DICTATION_AUDIO`), so a
 /// caller can skip copying a clip nobody will keep.
 pub fn enabled() -> bool {
     retention().is_some()
@@ -129,7 +129,7 @@ mod tests {
     #[test]
     fn diagnostic_recordings_are_owner_only_and_bounded() {
         let directory =
-            std::env::temp_dir().join(format!("hex-dictation-diagnostics-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-dictation-diagnostics-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         persist_at(&directory, &[0.25; 16_000], Kind::Transcribed, 1).unwrap();
         std::thread::sleep(std::time::Duration::from_millis(2));
@@ -154,7 +154,7 @@ mod tests {
     #[test]
     fn near_silent_recordings_are_marked_and_share_the_bound() {
         let directory = std::env::temp_dir().join(format!(
-            "hex-dictation-diagnostics-near-silent-{}",
+            "voinc-dictation-diagnostics-near-silent-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);

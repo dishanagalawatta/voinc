@@ -2,7 +2,7 @@
 //! transition detector shared by live rolling chunks and offline WAV rebuilds.
 //!
 //! [`SpeakerReader::start`] is the gate. With `meetings.speaker_names` off, or
-//! a call in an app Hex has no adapter for, there is no thread: nothing is
+//! a call in an app Voinc has no adapter for, there is no thread: nothing is
 //! read through Accessibility and no app is asked for its web tree. With a
 //! reader started, turning the lab off ends it at its next look.
 //!
@@ -16,7 +16,7 @@
 //! it.
 //!
 //! A recording started by hand names no call app. Its reader waits for an
-//! app Hex can read to take the microphone, so a recording started before
+//! app Voinc can read to take the microphone, so a recording started before
 //! the huddle is joined is still read.
 //!
 //! macOS reads the call app through Accessibility, caching tile handles
@@ -197,7 +197,7 @@ mod live {
 
     impl SpeakerReader {
         /// Starts reading the call app of a recording into `directory`, when
-        /// `meetings.speaker_names` is on and Hex can read the app. `application`
+        /// `meetings.speaker_names` is on and Voinc can read the app. `application`
         /// is the call's canonical bundle id, or nothing for a recording that
         /// knows of no call app. `capture` is the recording's clock, and
         /// `first_audio` when on it the first audio arrived, in microseconds
@@ -319,7 +319,7 @@ mod live {
         }
     }
 
-    /// A call app Hex can read: the app whose windows are read (by its
+    /// A call app Voinc can read: the app whose windows are read (by its
     /// canonical bundle id), the call app they show, and its adapter.
     pub(super) struct Readable {
         pub(super) bundle_id: &'static str,
@@ -328,7 +328,7 @@ mod live {
     }
 
     /// The call app read while the app with this bundle id holds the
-    /// microphone, when Hex has an adapter for it. A browser is read as the
+    /// microphone, when Voinc has an adapter for it. A browser is read as the
     /// Google Meet app it may have installed only on Windows, while Labs ›
     /// Google Meet speaker names is on.
     pub(super) fn readable(bundle_id: &str) -> Option<Readable> {
@@ -348,7 +348,7 @@ mod live {
         crate::app_settings::meeting_speaker_names() && crate::labs::meet_app_speaker_names()
     }
 
-    /// Waits for a call app Hex can read to hold the microphone. Nothing when
+    /// Waits for a call app Voinc can read to hold the microphone. Nothing when
     /// the recording stops first.
     fn call_on_the_microphone(clock: &mut Clock) -> Option<Readable> {
         loop {

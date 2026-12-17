@@ -1,10 +1,10 @@
 # Roadmap
 
-Hex ships native local dictation, modes and OpenCode rewriting, user TypeScript
+Voinc ships native local dictation, modes and OpenCode rewriting, user TypeScript
 transformations, History, Annotate (`.hexannotation` screen/window/area capture and session
 routing), Meetings, the Rune desktop app, and release-service self-updates across
 Apple Silicon macOS, Windows (x64 and ARM64), and Linux (x64 and ARM64, X11 and compatible
-Wayland compositors), plus Hex Mobile on the App Store and Android preview builds.
+Wayland compositors), plus Voinc Mobile on the App Store and Android preview builds.
 
 This document tracks genuinely unshipped work and physical validation gates. Shipped
 behavior lives in [`docs/README.md`](docs/README.md) and the source.
@@ -14,16 +14,16 @@ behavior lives in [`docs/README.md`](docs/README.md) and the source.
 Automated tests and offscreen `--snap` goldens do not replace physical OS and device checks
 before stable releases:
 
-- **macOS clean-account & legacy upgrade:** Validate the notarized `anomaly.hex` DMG from a
+- **macOS clean-account & legacy upgrade:** Validate the notarized `io.voinc.voinc` DMG from a
   clean macOS account (TCC prompts for Microphone, Accessibility, and Screen/System Audio
   Recording, model download, `SMAppService` Launch at Login via `sfltool dumpbtm`, and
-  source-free launch), plus a real Sparkle `Install Update` upgrade from 2.3.1 / Swift Hex
+  source-free launch), plus a real Sparkle `Install Update` upgrade from 2.3.1 / Swift Voinc
   on hardware. Verify macOS 27.3 split Accessibility / event-posting grants on a real
   device.
 - **Linux X11, Wayland & signed updates:** Validate a genuine signed cross-version
   self-update on the supported Arch host (artifact signature verification, atomic
   activation, restart, and rollback), and run physical Wayland smoke checks across wlroots
-  compositors, KDE, and GNOME (GlobalShortcuts portal triggers, `hex` keybinding commands,
+  compositors, KDE, and GNOME (GlobalShortcuts portal triggers, `voinc` keybinding commands,
   `wtype` and RemoteDesktop paste, clipboard restore, and closing the window without
   stopping capture or accepted work; see [`docs/linux.md`](docs/linux.md)).
 - **Windows x64 & ARM64 desktop parity:** Run physical smoke checks of the tray host, WASAPI
@@ -48,8 +48,8 @@ works with an explicit helper command. Remaining work before turnkey third-party
 ## Shared Engine Service
 
 Later, not started. Move local model ownership and inference into an on-demand per-user
-daemon (`hex engine`) coordinated by `engine.lock` and `local-api.json`, serving the
-existing [`/streams`](docs/streams.md) and `/transcriptions` routes while `Hex.app` and
+daemon (`voinc engine`) coordinated by `engine.lock` and `local-api.json`, serving the
+existing [`/streams`](docs/streams.md) and `/transcriptions` routes while `Voinc.app` and
 external clients share one warm model and one dictation-first queue. On macOS the daemon
 must run with interactive task policy (`ProcessType = Interactive` / `PRIO_DARWIN_PROCESS`),
 because `TASK_BACKGROUND_APPLICATION` clamps Metal and CPU decode threads to E-cores even
@@ -65,7 +65,7 @@ when thread QoS is interactive.
   exclusions for the `pause-menu` Lab ([#82](https://github.com/anomalyco/hex/issues/82)).
 - **Diagnostics & developer control:** Add process-liveness/heartbeat evidence to
   `live.ndjson` so a crash never leaves a stale `Listening` state looking live. Extend debug
-  `hex dev` over `/control` with deterministic capture/job/UI state assertions; publish an
+  `voinc dev` over `/control` with deterministic capture/job/UI state assertions; publish an
   `npx` MCP wrapper only once it exposes a supported user capability rather than creating a
   second control server.
 
@@ -74,9 +74,9 @@ when thread QoS is interactive.
 - **Meetings:** Validate end-to-end call recordings on Windows and Linux; record capture
   arrival offsets so offline `meeting_echo_replay` runs need no manual offset; add EventKit
   attendees to `list_meetings`; evaluate on-device semantic search only if BM25 misses real
-  paraphrased queries; add a one-shot `hex meeting import-granola <csv>` CLI importer for
+  paraphrased queries; add a one-shot `voinc meeting import-granola <csv>` CLI importer for
   exported Granola CSV transcripts (`microphone` -> `You`, `speaker` -> `Them`, keeping
-  Granola summaries separate from Hex notes).
+  Granola summaries separate from Voinc notes).
 - **Model picker recommendations:** Add a gentle, dismissible update hint in Settings and
   the model picker when a user's saved model is superseded by a better recommendation for
   their language, without switching or downloading automatically.
@@ -92,9 +92,9 @@ hardware:
 - Copy text in a shot (OCR via Apple Vision).
 - Self-timer before the shot and pinning a shot as a floating window.
 
-## Grow Hex Mobile (iOS)
+## Grow Voinc Mobile (iOS)
 
-Hex Mobile ships on the App Store (with continuous TestFlight builds) and an on-device dictation keyboard. Larger tester requests
+Voinc Mobile ships on the App Store (with continuous TestFlight builds) and an on-device dictation keyboard. Larger tester requests
 kept on device and commercially safe:
 
 - **Adaptive touch offsets:** per-user key offsets learned on device from confirmed
@@ -110,7 +110,7 @@ kept on device and commercially safe:
 
 ## Deliberate Deferrals
 
-- Keep `~/.config/hex/hex.config.ts` focused on deterministic user transformations; do not
+- Keep `~/.config/voinc/voinc.config.ts` focused on deterministic user transformations; do not
   turn it into a general plugin framework.
 - Introduce platform or browser-context seams only when a second concrete implementation
   requires one.

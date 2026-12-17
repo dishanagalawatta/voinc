@@ -402,7 +402,7 @@ pub(crate) struct Key {
     pub trigger: bool,
     /// Paste Last's key, whatever modifiers are down (V once ⌥⇧ are up).
     pub trigger_key: bool,
-    /// Another of Hex's shortcuts.
+    /// Another of Voinc's shortcuts.
     pub other_shortcut: bool,
     /// ⌘C in the active layout.
     pub copy: bool,
@@ -657,7 +657,7 @@ mod tests {
     }
 
     /// While the picker is open over an Annotate capture, its clicks,
-    /// scrolls, and keys are Hex's: the capture never records (or inks)
+    /// scrolls, and keys are Voinc's: the capture never records (or inks)
     /// them. The click that closes it keeps its release; moves always pass.
     #[test]
     fn an_open_picker_keeps_its_clicks_scrolls_and_keys_out_of_a_capture() {

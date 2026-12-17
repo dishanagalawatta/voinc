@@ -4,18 +4,18 @@
 //! With a plain write, a fixed timer decides when the user's old clipboard
 //! returns, and an app that reads late (a busy Mac, an app stalled as ⌘V
 //! arrives) gets the old clipboard instead of the dictation. Here the
-//! clipboard only advertises the text; the pasteboard server asks Hex for it
+//! clipboard only advertises the text; the pasteboard server asks Voinc for it
 //! when an app reads, and that request is what releases the restore. When no
 //! request comes, the dictation is left on the clipboard as ordinary data.
 //!
-//! The trade-off: AppKit hands those requests to Hex's main thread, and serves
+//! The trade-off: AppKit hands those requests to Voinc's main thread, and serves
 //! them only from the main run loop's default mode. A paste is offered lazily
 //! only when the main loop is in that mode at paste time, and the wait for a
 //! read gives up early once it leaves it, writing the text out so later reads
-//! never depend on Hex. A read that arrives while the main thread is stalled
+//! never depend on Voinc. A read that arrives while the main thread is stalled
 //! or tracking a menu still waits for it (AppKit allows such a request about
 //! 20 s), so a slow read can now hold up the target's paste rather than hand
-//! it the wrong text. If Hex exits (`_exit`) or crashes inside the window,
+//! it the wrong text. If Voinc exits (`_exit`) or crashes inside the window,
 //! nothing can supply the text and the clipboard reads as empty.
 
 use std::sync::Mutex;
@@ -35,7 +35,7 @@ use objc2_foundation::{NSArray, NSData, NSObject, NSString};
 
 use super::{CLIPBOARD_MANAGER_MARKERS, write_items};
 
-/// How long after ⌘V Hex waits for the target to ask for lazily supplied
+/// How long after ⌘V Voinc waits for the target to ask for lazily supplied
 /// text before it writes the text out and keeps it on the clipboard.
 pub(super) const PASTE_READ_DEADLINE: Duration = Duration::from_secs(2);
 
@@ -110,7 +110,7 @@ impl LazyPaste {
     }
 }
 
-/// Whether AppKit can serve a lazy clipboard read right now: Hex's main run
+/// Whether AppKit can serve a lazy clipboard read right now: Voinc's main run
 /// loop is running in its default mode, not tracking a menu or a modal.
 pub(super) fn reads_can_be_served() -> bool {
     let Some(main) = CFRunLoop::main() else {
@@ -124,7 +124,7 @@ pub(super) fn reads_can_be_served() -> bool {
     }
 }
 
-/// Offers `dictation` on the clipboard without writing it, next to Hex's
+/// Offers `dictation` on the clipboard without writing it, next to Voinc's
 /// transient markers, so the first read can be heard.
 pub(super) fn offer_lazily(clipboard: &NSPasteboard, dictation: &str) -> Result<LazyPaste> {
     static NEXT_ID: Mutex<u64> = Mutex::new(0);

@@ -194,7 +194,7 @@ fn tap_description(recorded: &Recorded, muted: bool) -> Retained<CATapDescriptio
                 )
             }
         };
-        description.setName(&NSString::from_str("Hex meeting system audio"));
+        description.setName(&NSString::from_str("Voinc meeting system audio"));
         description.setPrivate(true);
         description.setMuteBehavior(if muted {
             CATapMuteBehavior::MutedWhenTapped
@@ -206,7 +206,7 @@ fn tap_description(recorded: &Recorded, muted: bool) -> Retained<CATapDescriptio
 }
 
 fn create_aggregate(tap_uid: &NSString, recorded: &Recorded) -> Result<AudioObjectID> {
-    let name = "Hex Meeting System Audio";
+    let name = "Voinc Meeting System Audio";
     match recorded {
         Recorded::Device(device_uid) => {
             let device_uid = NSString::from_str(device_uid);
@@ -237,13 +237,13 @@ fn create_aggregate(tap_uid: &NSString, recorded: &Recorded) -> Result<AudioObje
 fn next_aggregate_uid() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     format!(
-        "anomaly.hex.meeting-tap.{}.{}",
+        "io.voinc.voinc.meeting-tap.{}.{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )
 }
 
-/// Hex's own Core Audio process object, so a tap never records Hex's sounds.
+/// Voinc's own Core Audio process object, so a tap never records Voinc's sounds.
 fn own_process_object() -> Option<AudioObjectID> {
     let pid = std::process::id() as i32;
     let mut object: AudioObjectID = 0;

@@ -48,7 +48,7 @@ pub enum Audience {
     Dev,
 }
 
-/// An OS Hex runs on.
+/// An OS Voinc runs on.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Os {
     Macos,
@@ -430,7 +430,7 @@ fn encode_where(settings: &LabsSettings, reaches: impl Fn(Feature) -> bool) -> S
     bank
 }
 
-/// The names of the features on, for `hex status`.
+/// The names of the features on, for `voinc status`.
 pub fn active_names(settings: &AppSettings) -> Vec<String> {
     Feature::available()
         .filter(|feature| feature.on(settings))
@@ -438,7 +438,7 @@ pub fn active_names(settings: &AppSettings) -> Vec<String> {
         .collect()
 }
 
-/// Logs the switches to process.log; call once logging is up in a long-lived Hex.
+/// Logs the switches to process.log; call once logging is up in a long-lived Voinc.
 pub fn log_launch() {
     tracing::info!(
         live_text = live_text(),
@@ -858,7 +858,7 @@ mod tests {
         assert_eq!(
             Feature::from_name("meeting-audio-source"),
             Some(feature),
-            "hex labs on meeting-audio-source takes its CLI name"
+            "voinc labs on meeting-audio-source takes its CLI name"
         );
         assert_eq!(
             feature.extra_settings_keys(),

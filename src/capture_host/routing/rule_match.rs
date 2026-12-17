@@ -57,7 +57,7 @@ pub enum RuleMatch {
         /// Short display form (`~/code/acme-web`).
         display: String,
     },
-    /// An application (e.g. Hex, Xcode, Figma), including a browser, terminal
+    /// An application (e.g. Voinc, Xcode, Figma), including a browser, terminal
     /// or OpenCode when the capture has no URL or working folder to key on.
     App {
         /// Bundle ID saved to `routing.apps`.
@@ -341,7 +341,7 @@ mod tests {
 
     #[test]
     fn a_plain_loopback_site_offers_its_host_and_port() {
-        // Plain localhost and loopback IPs run any project, so Hex never learns a rule for
+        // Plain localhost and loopback IPs run any project, so Voinc never learns a rule for
         // them on its own; the user's explicit `Always…` still keys the exact port.
         let ipv4 = rule_match(
             Some("http://127.0.0.1:5295/"),
@@ -363,7 +363,7 @@ mod tests {
         );
         // A dev server's own subpath is offered beside the whole site, like any other site.
         let localhost = rule_match(
-            Some("http://localhost:4325/hex/annotate/"),
+            Some("http://localhost:4325/voinc/annotate/"),
             None,
             None,
             None,
@@ -371,7 +371,7 @@ mod tests {
         assert_eq!(
             localhost,
             Some(RuleMatch::Site {
-                subpath: Some("localhost:4325/hex/".into()),
+                subpath: Some("localhost:4325/voinc/".into()),
                 host: "localhost:4325".into(),
                 default_subpath: true,
             })
@@ -383,7 +383,7 @@ mod tests {
         );
         assert_eq!(
             localhost.rule_key(true),
-            (RuleKind::Site, "localhost:4325/hex/".into())
+            (RuleKind::Site, "localhost:4325/voinc/".into())
         );
         // IPv6 hosts keep their brackets in the key, and a non-default port stays on it.
         assert_eq!(
@@ -462,7 +462,7 @@ mod tests {
         // rule explicitly: the capture has no URL or working folder, so the app is
         // the only thing left to key on.
         for (id, name) in [
-            ("anomaly.hex", "Hex"),
+            ("io.voinc.voinc", "Voinc"),
             ("com.apple.finder", "Finder"),
             ("com.tinyspeck.slackmacgap", "Slack"),
             ("com.brave.Browser", "Brave Browser"),
@@ -523,10 +523,10 @@ mod tests {
         // A bundle ID offers an app rule, even for a general-purpose app: the
         // checkout is only the last resort when there is no app to key on.
         assert_eq!(
-            rule_match_with_dev_build(None, None, Some("anomaly.hex"), Some(&root), None),
+            rule_match_with_dev_build(None, None, Some("io.voinc.voinc"), Some(&root), None),
             Some(RuleMatch::App {
-                bundle_id: "anomaly.hex".into(),
-                name: "anomaly.hex".into(),
+                bundle_id: "io.voinc.voinc".into(),
+                name: "io.voinc.voinc".into(),
             })
         );
         assert_eq!(

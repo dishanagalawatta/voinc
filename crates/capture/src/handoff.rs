@@ -841,10 +841,10 @@ mod tests {
     #[test]
     fn copied_summary_names_the_folder_the_server_sees() {
         let directory = Path::new("/captures/a.hexannotation");
-        let summary = "[hex-annotate 0:09 · App · /captures/a.hexannotation]\n- #1 “hi”\n";
+        let summary = "[voinc-annotate 0:09 · App · /captures/a.hexannotation]\n- #1 “hi”\n";
         assert_eq!(
             with_server_folder(summary, directory, Some("/mnt/c/captures/a.hexannotation")),
-            "[hex-annotate 0:09 · App · /captures/a.hexannotation]\n\
+            "[voinc-annotate 0:09 · App · /captures/a.hexannotation]\n\
              Open the folder at /mnt/c/captures/a.hexannotation.\n- #1 “hi”\n"
         );
         assert_eq!(with_server_folder(summary, directory, None), summary);
@@ -968,13 +968,13 @@ mod tests {
     #[test]
     fn parse_scrawl_config_parses_engine_settings_purely() {
         let raw = r#"{
-            "transcriber": "hex",
+            "transcriber": "voinc",
             "hexModel": "parakeet-tdt-0.6b-v3",
             "capturesDir": "~/Captures",
             "experiments": {"agentContext": true}
         }"#;
         let engine = parse_scrawl_config(raw);
-        assert_eq!(engine.transcriber.as_deref(), Some("hex"));
+        assert_eq!(engine.transcriber.as_deref(), Some("voinc"));
         assert_eq!(engine.hex_model().as_deref(), Some("parakeet-tdt-0.6b-v3"));
         assert!(engine.experiment(AGENT_CONTEXT));
     }
@@ -985,11 +985,11 @@ mod tests {
         let path = fixture.0.join("config.json");
         fs::write(
             &path,
-            r#"{"agentHost": "studio", "autoSend": "maybe", "usbApps": "not-a-list", "transcriber": "hex", "unknown": {"x": 1}}"#,
+            r#"{"agentHost": "studio", "autoSend": "maybe", "usbApps": "not-a-list", "transcriber": "voinc", "unknown": {"x": 1}}"#,
         )
         .unwrap();
         let cfg = load_config_from(&path);
-        assert_eq!(cfg.transcriber.as_deref(), Some("hex"));
+        assert_eq!(cfg.transcriber.as_deref(), Some("voinc"));
         assert_eq!(cfg.auto_send, None);
         assert!(cfg.usb_apps.is_empty());
     }

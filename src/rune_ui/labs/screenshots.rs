@@ -145,7 +145,7 @@ fn folder_row(p: Paint, label: &str, open_at: PathBuf) -> El {
 }
 
 /// The saves-folder chooser, one at a time, starting where shots go now (or
-/// its parent folder before the default `Pictures/Hex` folder has been made).
+/// its parent folder before the default `Pictures/Voinc` folder has been made).
 fn choose_folder(ui: &mut Ui) {
     if ui.screenshot_folder.pending.is_some() {
         return;

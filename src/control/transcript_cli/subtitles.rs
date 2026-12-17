@@ -1,8 +1,8 @@
-//! Timed subtitles for `hex meetings show --srt|--vtt`.
+//! Timed subtitles for `voinc meetings show --srt|--vtt`.
 
 use crate::meeting::{Labels, TranscriptEntry};
 
-/// A timed subtitle format for `hex meetings show --srt|--vtt`.
+/// A timed subtitle format for `voinc meetings show --srt|--vtt`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum SubtitleFormat {
     Srt,

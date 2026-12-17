@@ -1,6 +1,6 @@
 //! The Stereo HFP worker: one lazily started thread that owns CoreAudio,
 //! driven by a bounded command queue so route and sleep callbacks only ever
-//! try to enqueue a command. It resolves Hex's current Bluetooth microphone
+//! try to enqueue a command. It resolves Voinc's current Bluetooth microphone
 //! without opening a stream, reconciles whenever a command or its own cadence
 //! wakes it, and parks on the queue with no timer while the lab is off.
 //!
@@ -256,7 +256,7 @@ fn spawn(slot: &mut Option<Worker>) {
     let (tx, rx) = mpsc::sync_channel(COMMAND_QUEUE);
     let generation = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
     let spawned = thread::Builder::new()
-        .name("hex-airpods-stereo".to_owned())
+        .name("voinc-airpods-stereo".to_owned())
         .spawn(move || run_worker(rx, generation));
     match spawned {
         Ok(join) => {
@@ -469,8 +469,8 @@ fn stop_action(want_running: bool, engaged: bool) -> StopAction {
     }
 }
 
-/// Hex's current Bluetooth microphone: the input dictation resolves to,
-/// named by the same stand-in rules Hex opens with, and mapped to its
+/// Voinc's current Bluetooth microphone: the input dictation resolves to,
+/// named by the same stand-in rules Voinc opens with, and mapped to its
 /// CoreAudio UID. Never opens a stream.
 fn resolve_target(hal: &CoreAudioHal) -> Option<HeadsetTarget> {
     let (_, selected) = crate::app_settings::microphone_selection();

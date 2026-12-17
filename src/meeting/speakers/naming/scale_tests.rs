@@ -72,7 +72,7 @@ fn write_pcm16_wav(path: &std::path::Path, total_ms: u64, spans: &[(u64, u64, u3
 
 #[test]
 fn live_names_scales_incrementally_across_20k_floor_events_and_1000_turns() {
-    let folder = std::env::temp_dir().join(format!("hex-speaker-scale-20k-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("voinc-speaker-scale-20k-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     let onnx_path = folder.join("synth_campplus.onnx");

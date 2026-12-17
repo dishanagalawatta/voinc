@@ -87,11 +87,11 @@ impl DictationSink<'_> {
 #[derive(Debug)]
 pub enum RecognitionControl {
     /// Pastes the last dictation once nothing records; `reply` answers
-    /// `hex paste-last`, and the menu bar sends none.
+    /// `voinc paste-last`, and the menu bar sends none.
     PasteLast {
         reply: Option<SyncSender<ControlReply>>,
     },
-    /// `hex dictation`: drives the shortcut machine as a press would, so the
+    /// `voinc dictation`: drives the shortcut machine as a press would, so the
     /// shortcut still finishes it.
     /// A `stop` with `print` answers `reply` once recording stops and sends
     /// the transcript to `print` instead of pasting it; a `start` with
@@ -106,12 +106,12 @@ pub enum RecognitionControl {
         microphone: Option<String>,
         reply: SyncSender<ControlReply>,
     },
-    /// What is recording, for `hex status`.
+    /// What is recording, for `voinc status`.
     CaptureStatus { reply: SyncSender<CaptureSnapshot> },
     /// Transitions an actively held hold-to-talk dictation into hands-free
     /// locked mode (Labs › Liquid Glass HUD, macOS).
     LockActive,
-    /// `hex capture` (the `capture` experiment; see `capture_host`).
+    /// `voinc capture` (the `capture` experiment; see `capture_host`).
     #[cfg(hex_capture)]
     ScrawlCapture {
         action: crate::control::ScrawlCaptureAction,
@@ -287,7 +287,7 @@ pub fn listen(
         }
     }
     emit_state(&mut events, hotkeys.any_recording(), &input.device_name())?;
-    // Labs › Clean up what I say: the tagger's model loads as Hex starts,
+    // Labs › Clean up what I say: the tagger's model loads as Voinc starts,
     // so the first dictation after launch (even one held through the
     // start, which skips the press's own prepare) finds it warm.
     #[cfg(target_os = "macos")]
@@ -372,7 +372,7 @@ pub fn listen(
                             None => ControlReply::error(
                                 "feature-off",
                                 "Annotate is off; turn it on in Settings › Annotate or \
-                                 run `hex settings set capture.enabled true`",
+                                 run `voinc settings set capture.enabled true`",
                             ),
                         };
                         let _ = reply.send(answer);
@@ -1097,7 +1097,7 @@ pub fn listen(
         let capture_escape = false;
         // A held Hold capture takes Escape once it is past the hold threshold;
         // Toggle's cancel key (and Caps Lock / extra rows' cancel keys) is
-        // Hex's only while its recording runs. A YOLO Return waiting out its
+        // Voinc's only while its recording runs. A YOLO Return waiting out its
         // window keeps the Escape meant to cancel it away from the app in
         // front, so that Escape never closes a modal or aborts a turn there.
         // During a programmatic capture the listener ignores every key, so the
@@ -1418,7 +1418,7 @@ fn fail_capture(
 enum CaptureEnd {
     /// The capture never became a dictation; no feedback tone.
     Discarded(Option<DiscardCause>),
-    /// The capture ended unfinished: the cancel shortcut, or Hex itself
+    /// The capture ended unfinished: the cancel shortcut, or Voinc itself
     /// when its shortcuts were suspended or the event tap was lost.
     Cancelled,
 }
@@ -1798,7 +1798,7 @@ mod tests {
         assert!(!hotkeys.extra[0].as_ref().unwrap().is_recording());
 
         // Hold dictation ignores Escape until the hold threshold makes the
-        // press Hex's (it may be Option-Escape); then Escape cancels it, and
+        // press Voinc's (it may be Option-Escape); then Escape cancels it, and
         // the tap keeps it from the app.
         assert_eq!(
             press(&mut hotkeys, OPTION_KEY_MASK, 600),
@@ -2221,7 +2221,7 @@ mod tests {
         let caps_lock = crate::caps_lock_dictation::CapsLockDictation::for_test();
         let (hud, notices) = crate::dictation::indicator::channel();
         let path = std::env::temp_dir().join(format!(
-            "hex-paste-last-refusal-{}-{}.ndjson",
+            "voinc-paste-last-refusal-{}-{}.ndjson",
             std::process::id(),
             now_ms()
         ));
@@ -2272,7 +2272,7 @@ mod tests {
         let (mut owner, input) =
             crate::dictation::audio::OwnerForTest::interrupted_hold(pressed_at);
         let path = std::env::temp_dir().join(format!(
-            "hex-kept-hotkey-{}-{}.ndjson",
+            "voinc-kept-hotkey-{}-{}.ndjson",
             std::process::id(),
             now_ms()
         ));

@@ -1,5 +1,5 @@
 //! Resolving the configured microphone and opening it: `--device`, the saved
-//! microphone, else the system default, with the stand-in rules that keep Hex
+//! microphone, else the system default, with the stand-in rules that keep Voinc
 //! Microphone, a lid-closed built-in microphone, or a Bluetooth headset from
 //! recording the wrong input.
 
@@ -86,7 +86,7 @@ pub(super) enum InputTarget {
     Named(usize),
     /// The OS's default input.
     SystemDefault,
-    /// A real input standing in for a default that is Hex Microphone, the
+    /// A real input standing in for a default that is Voinc Microphone, the
     /// built-in microphone with the lid closed, a passed-over Bluetooth
     /// headset, or missing: the built-in microphone while the lid is open,
     /// else the first usable one listed, never a virtual input or an
@@ -113,9 +113,9 @@ pub(super) struct InputPlan {
     pub(super) selection: Selection,
 }
 
-/// Resolves the input Hex captures from: `--device` exactly as named, else
-/// the saved microphone while it is listed, else the system default. Hex
-/// never captures from its own virtual microphone, so a default that is Hex
+/// Resolves the input Voinc captures from: `--device` exactly as named, else
+/// the saved microphone while it is listed, else the system default. Voinc
+/// never captures from its own virtual microphone, so a default that is Voinc
 /// Microphone (or none) falls back to a real input. With the lid closed, the
 /// built-in microphone is switched off in hardware though still listed, so
 /// it is passed over the same way. With `avoid_bluetooth`, a Bluetooth
@@ -140,7 +140,7 @@ pub(super) fn resolve_input(
     if let Some(name) = device_override {
         if is_hex(name) {
             return Err(format!(
-                "Hex cannot capture from its own virtual microphone: {name}"
+                "Voinc cannot capture from its own virtual microphone: {name}"
             ));
         }
         return position(name)
@@ -342,7 +342,7 @@ pub(super) fn open_configured_input(request: &OpenRequest) -> Result<Opened> {
                 using = %name,
                 lid_closed = route.lid_closed,
                 avoid_bluetooth = route.avoid_bluetooth,
-                "the system default input is Hex Microphone, off with the lid closed, Bluetooth, or missing; using another microphone"
+                "the system default input is Voinc Microphone, off with the lid closed, Bluetooth, or missing; using another microphone"
             );
         }
         match plan.selection {
@@ -438,7 +438,7 @@ pub(super) fn open_configured_input(request: &OpenRequest) -> Result<Opened> {
 /// returns `None` to resolve it as usual. Under PipeWire (or PulseAudio) the
 /// sound server holds each card, so ALSA's own device for it is busy
 /// (#3559); instead ALSA's default device opens, under the saved
-/// microphone's name so it is kept rather than reopened, and Hex moves its
+/// microphone's name so it is kept rather than reopened, and Voinc moves its
 /// streams to that source. Until they record there, the input stands in for
 /// the saved microphone (`Selection::Unopenable`), so later looks move them
 /// again.
@@ -583,7 +583,7 @@ pub fn open_named_input(device: &str) -> Result<AudioInput> {
 }
 
 /// Opens the input dictation would open now: the saved microphone, else the
-/// system default, passing over Hex Microphone and (as set) a Bluetooth
+/// system default, passing over Voinc Microphone and (as set) a Bluetooth
 /// default. For a level meter while dictation's own is closed.
 #[cfg(target_os = "macos")]
 pub fn open_dictation_input(selected_device: Option<&str>) -> Result<AudioInput> {

@@ -132,7 +132,7 @@ mod tests {
 
     fn test_events(tag: &str) -> (EventLog, std::path::PathBuf) {
         let path = std::env::temp_dir().join(format!(
-            "hex-context-watch-{tag}-{}-{}.ndjson",
+            "voinc-context-watch-{tag}-{}-{}.ndjson",
             std::process::id(),
             now_ms()
         ));

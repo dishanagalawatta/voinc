@@ -1429,7 +1429,7 @@ mod tests {
         );
         begin_add(&mut ui);
         ui.routing.kind = 2;
-        ui.routing.selected_app = Some("anomaly.hex".into());
+        ui.routing.selected_app = Some("io.voinc.voinc".into());
         ui.routing.to_kind = 0;
         ui.routing.selected_session = Some("ses_acme".into());
         save_new_rule(&mut ui);
@@ -1440,7 +1440,7 @@ mod tests {
                 .routing
                 .config()
                 .apps
-                .get("anomaly.hex")
+                .get("io.voinc.voinc")
                 .map(String::as_str),
             Some("ses_acme")
         );
@@ -1473,7 +1473,7 @@ mod tests {
         );
         remove_rule(&mut ui, RuleKind::Terminal, "~/code/acme-web".into());
         assert!(ui.settings.capture.routing.config().terminals.is_empty());
-        remove_rule(&mut ui, RuleKind::App, "anomaly.hex".into());
+        remove_rule(&mut ui, RuleKind::App, "io.voinc.voinc".into());
         remove_rule(&mut ui, RuleKind::App, "anomaly.opencode-rune".into());
         remove_rule(&mut ui, RuleKind::App, "com.apple.Safari".into());
         assert!(ui.settings.capture.routing.config().apps.is_empty());

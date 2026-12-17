@@ -17,7 +17,7 @@ use crate::meeting::transcript::FloorTransitions;
 
 fn folder(name: &str) -> std::path::PathBuf {
     let folder =
-        std::env::temp_dir().join(format!("hex-speaker-watch-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("voinc-speaker-watch-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     folder
@@ -107,7 +107,7 @@ fn only_a_call_app_hex_can_read_gets_a_reader() {
     for other in [
         "us.zoom.xos",
         "com.google.Chrome",
-        "invalid.hex.no-such-call-app",
+        "invalid.voinc.no-such-call-app",
         "",
     ] {
         assert!(readable(other).is_none(), "{other}");

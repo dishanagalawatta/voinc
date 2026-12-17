@@ -130,7 +130,7 @@ pub(super) fn view(
             tr_fill("Recording stops in {} s", &seconds(left).to_string()),
             p.tabular(p.meta()),
         ),
-        None => (tr("Hex is still recording.").to_owned(), p.meta()),
+        None => (tr("Voinc is still recording.").to_owned(), p.meta()),
     };
     let stop_label = if content.countdown.is_some() {
         tr("Stop now")

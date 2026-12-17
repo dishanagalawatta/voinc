@@ -47,7 +47,7 @@ pub enum DeveloperReply {
     },
 }
 
-/// `hex dev voice-filter`: offline renders, run in the `hex` process before
+/// `voinc dev voice-filter`: offline renders, run in the `voinc` process before
 /// any startup.
 #[cfg(target_os = "macos")]
 #[derive(clap::Subcommand)]

@@ -22,17 +22,17 @@ pub(super) fn permission_lines(need: CaptureNeed, grant: Grant) -> Done {
             why: why.map(Into::into),
             ask: Some(tr("Allow").into()),
             ask_button: true,
-            ..Done::plain(Lead::Warning, tr_fill("Hex needs {}", name))
+            ..Done::plain(Lead::Warning, tr_fill("Voinc needs {}", name))
         },
         Grant::Asked => Done {
-            why: Some(tr("turn Hex on in System Settings").into()),
+            why: Some(tr("turn Voinc on in System Settings").into()),
             ask: Some(tr("Allow").into()),
             ask_button: true,
-            ..Done::plain(Lead::Warning, tr_fill("Hex needs {}", name))
+            ..Done::plain(Lead::Warning, tr_fill("Voinc needs {}", name))
         },
         Grant::Restart => Done {
-            why: Some(tr("restart Hex to start annotating").into()),
-            ask: Some(tr("Restart Hex").into()),
+            why: Some(tr("restart Voinc to start annotating").into()),
+            ask: Some(tr("Restart Voinc").into()),
             ask_button: true,
             ..Done::plain(Lead::Warning, tr_fill("{} allowed", name))
         },
@@ -106,7 +106,7 @@ pub(super) fn hold_until(phase: &Phase) -> Option<f64> {
     }
 }
 
-/// Applies an editing key from Hex's tap or hook to `edit` through Rune's
+/// Applies an editing key from Voinc's tap or hook to `edit` through Rune's
 /// `TextEdit::key`, returning true when `edit.text` changed.
 pub(super) fn apply_edit(edit: &mut TextEdit, key: crate::capture_host::EditKey) -> bool {
     use crate::capture_host::{EditKey, TextStep};

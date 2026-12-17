@@ -1,4 +1,4 @@
-//! Silent HUD echo confirmation beside Hex's floating dictation indicator.
+//! Silent HUD echo confirmation beside Voinc's floating dictation indicator.
 //!
 //! Zero TTS, zero audio chimes: every executed Voice Remote command flashes a
 //! compact 900 ms pill using rune-theme-opencode tokens and polite AccessKit
@@ -120,7 +120,7 @@ fn placement(spot: Spot) -> OverlayPlacement {
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
     let spec = OverlaySpec {
-        name: "Hex voice remote echo",
+        name: "Voinc voice remote echo",
         size: SIZE,
         edge: ScreenEdge::Top,
         margin: 0.0,
@@ -166,7 +166,7 @@ fn schedule(deadline: Instant) {
     let sender = TIMER.get_or_init(|| {
         let (sender, receiver) = mpsc::channel();
         let _ = std::thread::Builder::new()
-            .name("hex-voice-remote-echo".into())
+            .name("voinc-voice-remote-echo".into())
             .spawn(move || run_timer(receiver));
         sender
     });

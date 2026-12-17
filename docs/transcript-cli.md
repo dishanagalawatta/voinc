@@ -1,28 +1,28 @@
 # Read transcripts from the command line
 
-`hex` reads retained dictations and recorded meetings directly from disk on
+`voinc` reads retained dictations and recorded meetings directly from disk on
 macOS, Windows, and Linux without starting or contacting a running app. On macOS,
-use `/Applications/Hex.app/Contents/MacOS/hex` if `hex` is not on your PATH.
+use `/Applications/Voinc.app/Contents/MacOS/voinc` if `voinc` is not on your PATH.
 
 ```sh
-hex history --since 3d --app 'OpenCode Beta' --grep problems --json
-hex history --since 2026-10-20 --until 2026-10-21 --raw --oldest-first --limit 500
-hex history --since 7d --search 'problems board' --json
-hex history stats --since 7d --json   # Labs › Dictation stats
-hex meetings list --since 7d --json
-hex meetings show latest --md
-hex meetings show 1790000500000-1002 --json
-hex meetings show 1790000500000-1002 --from 113:03 --to 120:43 --md
-hex meetings chapters latest --json
-hex meetings show 1790003000000-1005 --chapter 2
-hex meetings show latest --srt > call.srt
-hex meetings search 'release schedule'
-hex meetings search --meeting latest 'release schedule'
-hex meetings search pricing --tag Acme --json     # Labs › Meeting tags
-hex meetings list --tag Acme --since 7d --json
-hex meetings tags list --prefix ac --json
-hex meetings tags add 1790000500000-1002 Kickoff
-hex meetings tags remove 1790000500000-1002 Kickoff
+voinc history --since 3d --app 'OpenCode Beta' --grep problems --json
+voinc history --since 2026-10-20 --until 2026-10-21 --raw --oldest-first --limit 500
+voinc history --since 7d --search 'problems board' --json
+voinc history stats --since 7d --json   # Labs › Dictation stats
+voinc meetings list --since 7d --json
+voinc meetings show latest --md
+voinc meetings show 1790000500000-1002 --json
+voinc meetings show 1790000500000-1002 --from 113:03 --to 120:43 --md
+voinc meetings chapters latest --json
+voinc meetings show 1790003000000-1005 --chapter 2
+voinc meetings show latest --srt > call.srt
+voinc meetings search 'release schedule'
+voinc meetings search --meeting latest 'release schedule'
+voinc meetings search pricing --tag Acme --json     # Labs › Meeting tags
+voinc meetings list --tag Acme --since 7d --json
+voinc meetings tags list --prefix ac --json
+voinc meetings tags add 1790000500000-1002 Kickoff
+voinc meetings tags remove 1790000500000-1002 Kickoff
 ```
 
 ## History filters apply before the limit
@@ -30,7 +30,7 @@ hex meetings tags remove 1790000500000-1002 Kickoff
 `history` returns successful retained results, including Send and Voice Action.
 Each result has a timestamp, application, recorded processing mode if present,
 and final text. `--raw` adds the stored pre-processing transcript. Older entries
-may have no app or mode; Hex does not infer missing metadata. With Labs › Keep
+may have no app or mode; Voinc does not infer missing metadata. With Labs › Keep
 recordings on, an entry whose WAV is still beside the store adds its absolute
 path as `recording` in JSON; every other entry omits it.
 
@@ -58,7 +58,7 @@ path as `recording` in JSON; every other entry omits it.
 
 ## History stats sum up what is retained
 
-`history stats` (Labs › Dictation stats, `hex labs on history-stats`, off by
+`history stats` (Labs › Dictation stats, `voinc labs on history-stats`, off by
 default) prints a summary of the retained entries: dictations, words (the
 inserted text split on whitespace), words per minute (words over recorded
 audio minutes, counting only entries with audio; unknown without any), how
@@ -119,7 +119,7 @@ outside the list is an error. Plain `show` Markdown adds a `## Chapters` list
 when there are any.
 
 `show --srt` and `show --vtt` write timed subtitles to stdout instead, for
-example `hex meetings show latest --vtt > call.vtt`. They take the same IDs, `--from`/`--to`, and `--chapter` as the other outputs
+example `voinc meetings show latest --vtt > call.vtt`. They take the same IDs, `--from`/`--to`, and `--chapter` as the other outputs
 and conflict with `--md`, `--json`, and each other. Each transcript entry (a
 speaker turn) becomes one cue timed by its offsets from the meeting's start,
 not by word timings: SRT numbers its cues, uses `HH:MM:SS,mmm` times, and
@@ -139,7 +139,7 @@ read around it with `show --from/--to`.
 
 ## Meeting tags (Labs)
 
-With Labs › Meeting tags on (`hex labs on meeting-tags`), the commands read and
+With Labs › Meeting tags on (`voinc labs on meeting-tags`), the commands read and
 write the same tags as the Meetings pane:
 
 - `meetings list --tag NAME` lists only meetings with that tag, and
@@ -174,7 +174,7 @@ in `blog`, `Bob`, or `believe` once three passages say `blob`, and `media` does
 not pull in a word as common as `made`. When several words in a passage could
 stand for one term, the exact stem wins, then the higher score, the more
 trusted match, and the alphabetically first word, so results never vary between
-runs. `hex history --search` uses the same ranking, with an entry's raw and
+runs. `voinc history --search` uses the same ranking, with an entry's raw and
 final text counted as one document (so a word in both counts once) and its
 better text as the hit.
 
@@ -192,7 +192,7 @@ Everything above only reads, except `meetings tags add`/`remove`, which
 rewrite that meeting's `manifest.json` (and its exported Markdown) on disk
 without contacting the app, which shows the change on its next rescan.
 `meetings delete <id>`, `meetings retranscribe <id>`, and
-`meetings restore-transcript <id>` go through the running Hex over `/control`
+`meetings restore-transcript <id>` go through the running Voinc over `/control`
 ([`cli.md`](cli.md#commands)). A meeting transcribed again in another language
 carries `transcript_language` in its manifest.
 
@@ -210,7 +210,7 @@ meeting has none, `chapter`, which is omitted without `--chapter`, and a
 meeting's `speakers` and an entry's `speaker`, which are omitted unless the
 meeting has named speakers (macOS and Windows, `meetings.speaker_names`), and a
 meeting's `tags`, which is omitted while Labs › Meeting tags is off. `yearly`
-is always present in `hex history stats` output, which refuses while Labs ›
+is always present in `voinc history stats` output, which refuses while Labs ›
 Dictation stats is off.
 JSON goes to stdout; errors go to stderr with a nonzero exit status. Empty
 results are successful responses. `truncated` reports the query's output limit,
@@ -235,7 +235,7 @@ type History = {
   }[]
 }
 
-type HistoryStats = { // hex history stats --json
+type HistoryStats = { // voinc history stats --json
   version: 1
   retention: "off" | "day" | "week" | "month" | "forever"
   dictations: number
@@ -297,7 +297,7 @@ type MeetingShow = {
     start_ms: number // relative to the meeting start
     end_ms: number
     text: string
-    speaker?: string // a speakers[].id on a remote entry; omitted when Hex is not sure who spoke
+    speaker?: string // a speakers[].id on a remote entry; omitted when Voinc is not sure who spoke
   }[]
 }
 type Chapter = {
@@ -307,7 +307,7 @@ type Chapter = {
   start_ms: number // relative to the meeting start
   end_ms: number // the next chapter's start, or the meeting's end (now while recording)
 }
-type MeetingSearch = { // hex meetings search --json
+type MeetingSearch = { // voinc meetings search --json
   version: 1
   query: string
   meetings_searched: number
@@ -322,7 +322,7 @@ type MeetingSearch = { // hex meetings search --json
   skipped: { id: string; reason: string }[]
   truncated: boolean
 }
-type MeetingTags = { // hex meetings tags list --json
+type MeetingTags = { // voinc meetings tags list --json
   version: 1
   tags: { name: string; meetings: number }[]
 }
@@ -337,14 +337,14 @@ type MeetingChapters = {
 ## Reads never start or change the app
 
 These commands dispatch before logging, instance locking,
-local API startup, permissions, GUI, and Hex Microphone. They open no microphone,
+local API startup, permissions, GUI, and Voinc Microphone. They open no microphone,
 load no model, make no network request, and create no files or directories.
 History reads one file descriptor, so an atomic replacement yields a complete
 old or new snapshot. Malformed history produces an error without recovery writes.
 
-Data comes from `~/Library/Application Support/hex`. `HEX_APPLICATION_SUPPORT_DIR` overrides the
-root for fixtures or a mirrored copy (`%APPDATA%\hex` on Windows,
-`~/.local/share/hex` or `$XDG_DATA_HOME/hex` on Linux). These commands are
+Data comes from `~/Library/Application Support/voinc`. `VOINC_APPLICATION_SUPPORT_DIR` overrides the
+root for fixtures or a mirrored copy (`%APPDATA%\voinc` on Windows,
+`~/.local/share/voinc` or `$XDG_DATA_HOME/voinc` on Linux). These commands are
 available on every OS.
 
 ## Retention stays bounded in one store

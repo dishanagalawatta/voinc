@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// Annotate: Scrawl's captures inside Hex, on macOS, Linux, and Windows
+/// Annotate: Scrawl's captures inside Voinc, on macOS, Linux, and Windows
 /// (`capture_host`). On by default; off means no capture work at all.
 #[cfg(hex_capture)]
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -16,7 +16,7 @@ pub struct CaptureSettings {
     /// to export the last 15 s, or hold to narrate over it.
     pub replay_hotkey: Option<HotkeyBinding>,
     pub transcriber: CaptureTranscriber,
-    /// Where new captures go; `None` is Hex's own annotations folder.
+    /// Where new captures go; `None` is Voinc's own annotations folder.
     pub folder: Option<PathBuf>,
     /// Days a capture keeps its video, audio, and full-size frames; `None`
     /// keeps them.
@@ -25,7 +25,7 @@ pub struct CaptureSettings {
     pub bundle_days: Option<u32>,
     /// Where a written capture is sent among OpenCode sessions.
     pub routing: CaptureRouting,
-    /// Lets screen recordings, Hex's own captures included, show Hex's
+    /// Lets screen recordings, Voinc's own captures included, show Voinc's
     /// overlays: the capture capsule, picker, and ink, the dictation HUD,
     /// and the meeting capsules. Off keeps them out (`capture_host`).
     pub show_overlays_in_recordings: bool,
@@ -51,7 +51,7 @@ impl Default for CaptureSettings {
 
 /// Scrawl's router settings (`scrawl_capture::RouterConfig`, its
 /// camelCase JSON). Never holds a Jev key: Jev is called with
-/// `$OPENCODE_API_KEY` or OpenCode's own credential, so `hex settings`
+/// `$OPENCODE_API_KEY` or OpenCode's own credential, so `voinc settings`
 /// never shows one.
 #[cfg(hex_capture)]
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
@@ -86,17 +86,17 @@ impl CaptureRouting {
         &self.0
     }
 
-    /// Runtime router configuration: `HEX_AGENT_HOST` / `HEX_AGENT_OPENCODE`
+    /// Runtime router configuration: `VOINC_AGENT_HOST` / `VOINC_AGENT_OPENCODE`
     /// override everything, falling back silently to `SCRAWL_AGENT_HOST` /
-    /// `SCRAWL_AGENT_OPENCODE`, then Hex's own `capture.routing` settings, and
-    /// finally legacy `~/.config/scrawl/config.json` only when Hex's own
+    /// `SCRAWL_AGENT_OPENCODE`, then Voinc's own `capture.routing` settings, and
+    /// finally legacy `~/.config/scrawl/config.json` only when Voinc's own
     /// `agent_host` isn't set.
     pub fn effective_config(&self) -> scrawl_capture::RouterConfig {
         if cfg!(test) {
             return self.0.clone();
         }
         let legacy = (!crate::app_paths::is_macos_test_build()
-            && std::env::var_os("HEX_APPLICATION_SUPPORT_DIR").is_none())
+            && std::env::var_os("VOINC_APPLICATION_SUPPORT_DIR").is_none())
         .then(scrawl_capture::handoff::default_config_path);
         self.effective_config_with(legacy.as_deref(), |name| std::env::var(name).ok())
     }
@@ -145,7 +145,7 @@ impl CaptureSettings {
         if self.folder.is_none()
             && !cfg!(test)
             && !crate::app_paths::is_macos_test_build()
-            && std::env::var_os("HEX_APPLICATION_SUPPORT_DIR").is_none()
+            && std::env::var_os("VOINC_APPLICATION_SUPPORT_DIR").is_none()
         {
             roots.push(scrawl_capture::handoff::builtin_captures_dir());
         }
@@ -170,7 +170,7 @@ impl CaptureSettings {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CaptureTranscriber {
-    /// The dictation model Hex already has loaded, with word times.
+    /// The dictation model Voinc already has loaded, with word times.
     #[default]
     Parakeet,
     /// Apple's speech recognizer, as Scrawl uses by default.
@@ -216,7 +216,7 @@ pub fn capture_on() -> bool {
     CAPTURE_ON.load(Ordering::Acquire)
 }
 
-/// Scrawl's own app is running, so it owns the capture shortcut and Hex
+/// Scrawl's own app is running, so it owns the capture shortcut and Voinc
 /// doesn't match it.
 #[cfg(hex_capture)]
 pub fn scrawl_app_running() -> bool {
@@ -256,7 +256,7 @@ fn a_retired_capsule_flow_still_loads() {
 #[test]
 fn effective_routing_prefers_hex_env_then_scrawl_env_then_hex_settings_then_legacy_file() {
     let dir = std::env::temp_dir().join(format!(
-        "hex-legacy-agent-{}",
+        "voinc-legacy-agent-{}",
         scrawl_capture::pipeline::make_bundle_id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
@@ -267,21 +267,21 @@ fn effective_routing_prefers_hex_env_then_scrawl_env_then_hex_settings_then_lega
     )
     .unwrap();
 
-    // 1. Unset in Hex settings -> reads legacy ~/.config/scrawl/config.json silently.
+    // 1. Unset in Voinc settings -> reads legacy ~/.config/scrawl/config.json silently.
     let empty = CaptureRouting::default();
     let resolved = empty.effective_config_with(Some(&legacy), |_| None);
     assert_eq!(resolved.agent_host(), Some("legacy-box"));
     assert_eq!(resolved.agent_opencode(), "~/legacy/opencode");
 
-    // 2. Set in Hex settings -> ignores legacy ~/.config/scrawl/config.json completely.
+    // 2. Set in Voinc settings -> ignores legacy ~/.config/scrawl/config.json completely.
     let mut hex_owned = CaptureRouting::default();
-    hex_owned.update(|cfg| cfg.agent_host = Some("hex-settings-box".into()));
+    hex_owned.update(|cfg| cfg.agent_host = Some("voinc-settings-box".into()));
     let resolved = hex_owned.effective_config_with(Some(&legacy), |_| None);
-    assert_eq!(resolved.agent_host(), Some("hex-settings-box"));
+    assert_eq!(resolved.agent_host(), Some("voinc-settings-box"));
     assert_eq!(resolved.configured_agent_opencode(), None);
     assert_eq!(resolved.agent_opencode(), "opencode");
 
-    // 3. SCRAWL_AGENT_* env vars silently override saved settings when HEX_AGENT_* are unset.
+    // 3. SCRAWL_AGENT_* env vars silently override saved settings when VOINC_AGENT_* are unset.
     let resolved = hex_owned.effective_config_with(Some(&legacy), |name| match name {
         "SCRAWL_AGENT_HOST" => Some("scrawl-env-box".into()),
         "SCRAWL_AGENT_OPENCODE" => Some("~/scrawl-env/opencode".into()),
@@ -290,16 +290,16 @@ fn effective_routing_prefers_hex_env_then_scrawl_env_then_hex_settings_then_lega
     assert_eq!(resolved.agent_host(), Some("scrawl-env-box"));
     assert_eq!(resolved.agent_opencode(), "~/scrawl-env/opencode");
 
-    // 4. HEX_AGENT_* env vars take highest precedence over SCRAWL_AGENT_* and saved settings.
+    // 4. VOINC_AGENT_* env vars take highest precedence over SCRAWL_AGENT_* and saved settings.
     let resolved = hex_owned.effective_config_with(Some(&legacy), |name| match name {
-        "HEX_AGENT_HOST" => Some("hex-env-box".into()),
+        "VOINC_AGENT_HOST" => Some("voinc-env-box".into()),
         "SCRAWL_AGENT_HOST" => Some("scrawl-env-box".into()),
-        "HEX_AGENT_OPENCODE" => Some("~/hex-env/opencode".into()),
+        "VOINC_AGENT_OPENCODE" => Some("~/voinc-env/opencode".into()),
         "SCRAWL_AGENT_OPENCODE" => Some("~/scrawl-env/opencode".into()),
         _ => None,
     });
-    assert_eq!(resolved.agent_host(), Some("hex-env-box"));
-    assert_eq!(resolved.agent_opencode(), "~/hex-env/opencode");
+    assert_eq!(resolved.agent_host(), Some("voinc-env-box"));
+    assert_eq!(resolved.agent_opencode(), "~/voinc-env/opencode");
 
     std::fs::remove_dir_all(dir).unwrap();
 }

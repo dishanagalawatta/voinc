@@ -187,7 +187,7 @@ fn spawn_feed_worker(mut scanner: MeetingScanner) -> Option<FeedWorker> {
     let (requests, request_rx) = std::sync::mpsc::sync_channel(1);
     let (result_tx, results) = std::sync::mpsc::sync_channel(1);
     std::thread::Builder::new()
-        .name("hex-meetings-feed".into())
+        .name("voinc-meetings-feed".into())
         .spawn(move || {
             while request_rx.recv().is_ok() {
                 if result_tx.send(scanner.scan()).is_err() {
@@ -325,7 +325,7 @@ fn pane_meeting_with(
         transcript,
         imported: manifest.imported,
         // Sections come from the transcript lines, not the merged turns, as
-        // the menu bar and `hex meetings show --chapter` read them.
+        // the menu bar and `voinc meetings show --chapter` read them.
         kept_for: (!meeting.status.is_active())
             .then(|| {
                 crate::meeting::retention_for(manifest, crate::app_settings::meeting_retention())
@@ -546,7 +546,7 @@ mod tests {
     #[test]
     fn copy_section_matches_the_menu_bar_and_the_cli() {
         let root = std::env::temp_dir().join(format!(
-            "hex-copy-section-{}-{}",
+            "voinc-copy-section-{}-{}",
             std::process::id(),
             crate::desktop::events::now_ms()
         ));

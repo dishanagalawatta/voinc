@@ -11,7 +11,7 @@ private let storeLock = NSLock()
 private var changes: UInt64 = 0
 private var observer: NSObjectProtocol?
 /// This process's request was granted. EventKit's class-level status can
-/// keep answering from before the prompt (still not determined) until Hex
+/// keep answering from before the prompt (still not determined) until Voinc
 /// relaunches, so the answer itself is the evidence.
 private var grantedHere = false
 
@@ -143,7 +143,7 @@ public func hexCalendarChangeCount() -> UInt64 {
 
 @_cdecl("hex_calendar_calendars")
 public func hexCalendarCalendars() -> UnsafeMutablePointer<CChar>? {
-    // Called from Hex's own threads, which have no autorelease pool to drain.
+    // Called from Voinc's own threads, which have no autorelease pool to drain.
     autoreleasepool {
         guard currentStatus() == .fullAccess else { return nil }
         storeLock.lock()

@@ -1,6 +1,6 @@
-//! `hex annotate inspect|zoom|frames|skill`: reading a capture bundle for a
+//! `voinc annotate inspect|zoom|frames|skill`: reading a capture bundle for a
 //! coding agent. These run in this process on every OS — they only read files
-//! and decode the bundle's video — instead of over the running Hex's control
+//! and decode the bundle's video — instead of over the running Voinc's control
 //! socket, and Labs › Agent tools for captures gates them.
 
 use clap::Args;
@@ -8,11 +8,11 @@ use clap::Args;
 use super::fail;
 
 /// Why these commands refuse while the Labs feature is off, naming its switch.
-const LAB_OFF: &str = "Agent tools for captures is a Labs feature and is off. Turn it on with `hex labs on annotate-agent-tools` or in Settings › Labs.";
+const LAB_OFF: &str = "Agent tools for captures is a Labs feature and is off. Turn it on with `voinc labs on annotate-agent-tools` or in Settings › Labs.";
 
-/// What `hex annotate skill` prints, and what the Annotate pane's Agents
+/// What `voinc annotate skill` prints, and what the Annotate pane's Agents
 /// section writes into an agent's folder: the skill an agent installs.
-pub(crate) const SKILL: &str = include_str!("../../../skills/hex-annotate/SKILL.md");
+pub(crate) const SKILL: &str = include_str!("../../../skills/voinc-annotate/SKILL.md");
 
 #[derive(Args, Debug)]
 pub(crate) struct Inspect {
@@ -74,22 +74,22 @@ pub(crate) struct Frames {
     json: bool,
 }
 
-/// `hex annotate inspect`.
+/// `voinc annotate inspect`.
 pub(super) fn inspect(args: Inspect) -> u8 {
     print_text(require_lab().and_then(|()| inspect_capture(&args)))
 }
 
-/// `hex annotate zoom`.
+/// `voinc annotate zoom`.
 pub(super) fn zoom(args: Zoom) -> u8 {
     print_text(require_lab().and_then(|()| zoom_capture(&args)))
 }
 
-/// `hex annotate frames`.
+/// `voinc annotate frames`.
 pub(super) fn frames(args: Frames) -> u8 {
     print_text(require_lab().and_then(|()| frames_capture(&args)))
 }
 
-/// `hex annotate skill`: the guide this Hex ships (`skills/hex-annotate`).
+/// `voinc annotate skill`: the guide this Voinc ships (`skills/voinc-annotate`).
 pub(super) fn skill() -> u8 {
     print_text(require_lab().map(|()| SKILL.to_owned()))
 }
@@ -180,7 +180,7 @@ mod tests {
     use super::*;
     use crate::control::cli::{CaptureCommand, ControlCli};
 
-    /// The shared command tree every OS's `hex` flattens; the top-level `Cli`
+    /// The shared command tree every OS's `voinc` flattens; the top-level `Cli`
     /// is macOS's own, so tests parse beside it as `transcript_cli_tests` does.
     #[derive(Parser)]
     struct Cli {
@@ -190,7 +190,7 @@ mod tests {
 
     fn parse(arguments: &[&str]) -> Result<Cli, clap::Error> {
         Cli::try_parse_from(
-            ["hex", "annotate"]
+            ["voinc", "annotate"]
                 .into_iter()
                 .chain(arguments.iter().copied()),
         )
@@ -275,7 +275,7 @@ mod tests {
     fn the_off_message_names_its_switch() {
         assert!(lab_check(true).is_ok());
         assert_eq!(lab_check(false), Err(LAB_OFF.into()));
-        assert!(LAB_OFF.contains("hex labs on annotate-agent-tools"));
+        assert!(LAB_OFF.contains("voinc labs on annotate-agent-tools"));
         assert!(LAB_OFF.contains("Settings › Labs"));
     }
 
@@ -284,8 +284,8 @@ mod tests {
         // A Windows checkout writes the guide with CRLF; its content is the
         // same either way.
         let skill = SKILL.replace("\r\n", "\n");
-        assert!(skill.starts_with("---\nname: hex-annotate\n"));
-        assert!(skill.contains("npx skills add anomalyco/hex --skill hex-annotate"));
+        assert!(skill.starts_with("---\nname: voinc-annotate\n"));
+        assert!(skill.contains("npx skills add dishanagalawatta/voinc --skill voinc-annotate"));
         assert!(skill.contains("labs.annotate_agent_tools"));
     }
 }

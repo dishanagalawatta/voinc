@@ -21,8 +21,8 @@ pub(super) const FRENCH: &[(&str, &str)] = &[
     ),
     ("Liquid Glass HUD", "HUD Liquid Glass"),
     (
-        "Give the dictation HUD and Hex's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
-        "Donnez au HUD de dictée et aux panneaux flottants de Hex une coque Liquid Glass fumée, ainsi qu'un bouton au survol pour verrouiller ou terminer la dictée",
+        "Give the dictation HUD and Voinc's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
+        "Donnez au HUD de dictée et aux panneaux flottants de Voinc une coque Liquid Glass fumée, ainsi qu'un bouton au survol pour verrouiller ou terminer la dictée",
     ),
     (
         "Lock dictation hands-free",
@@ -51,8 +51,8 @@ pub(super) const PORTUGUESE: &[(&str, &str)] = &[
     ),
     ("Liquid Glass HUD", "HUD Liquid Glass"),
     (
-        "Give the dictation HUD and Hex's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
-        "Dê ao HUD de ditado e aos painéis flutuantes do Hex uma carcaça fumê de Liquid Glass e um botão ao passar o cursor para travar ou concluir o ditado",
+        "Give the dictation HUD and Voinc's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
+        "Dê ao HUD de ditado e aos painéis flutuantes do Voinc uma carcaça fumê de Liquid Glass e um botão ao passar o cursor para travar ou concluir o ditado",
     ),
     ("Lock dictation hands-free", "Travar ditado sem as mãos"),
     (
@@ -78,8 +78,8 @@ pub(super) const RUSSIAN: &[(&str, &str)] = &[
     ),
     ("Liquid Glass HUD", "HUD Liquid Glass"),
     (
-        "Give the dictation HUD and Hex's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
-        "Придайте HUD диктовки и плавающим панелям Hex дымчатую оболочку Liquid Glass и кнопку при наведении для фиксации или завершения диктовки",
+        "Give the dictation HUD and Voinc's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
+        "Придайте HUD диктовки и плавающим панелям Voinc дымчатую оболочку Liquid Glass и кнопку при наведении для фиксации или завершения диктовки",
     ),
     (
         "Lock dictation hands-free",
@@ -109,8 +109,8 @@ pub(super) const HUNGARIAN: &[(&str, &str)] = &[
     ),
     ("Liquid Glass HUD", "Liquid Glass kijelző"),
     (
-        "Give the dictation HUD and Hex's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
-        "Adjon a diktálás kijelzőjének és a Hex lebegő paneljeinek füstszínű Liquid Glass burkot, valamint rámutatáskor megjelenő gombot a diktálás zárolásához vagy befejezéséhez",
+        "Give the dictation HUD and Voinc's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
+        "Adjon a diktálás kijelzőjének és a Voinc lebegő paneljeinek füstszínű Liquid Glass burkot, valamint rámutatáskor megjelenő gombot a diktálás zárolásához vagy befejezéséhez",
     ),
     ("Lock dictation hands-free", "Kéz nélküli diktálás zárolása"),
     (
@@ -136,8 +136,8 @@ pub(super) const TURKISH: &[(&str, &str)] = &[
     ),
     ("Liquid Glass HUD", "Liquid Glass gösterge"),
     (
-        "Give the dictation HUD and Hex's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
-        "Dikte göstergesine ve Hex'in kayan panellerine füme bir Liquid Glass kabuk, ayrıca üzerine gelindiğinde dikteyi kilitleme ya da bitirme düğmesi kazandırın",
+        "Give the dictation HUD and Voinc's floating panels a smoked Liquid Glass shell, and a hover button to lock or finish dictation",
+        "Dikte göstergesine ve Voinc'in kayan panellerine füme bir Liquid Glass kabuk, ayrıca üzerine gelindiğinde dikteyi kilitleme ya da bitirme düğmesi kazandırın",
     ),
     ("Lock dictation hands-free", "Eller serbest dikteyi kilitle"),
     (

@@ -1,5 +1,5 @@
-//! `hex` control: the typed command/reply protocol an agent uses to drive the
-//! one running Hex, the settings registry behind `hex settings`, and the CLI
+//! `voinc` control: the typed command/reply protocol an agent uses to drive the
+//! one running Voinc, the settings registry behind `voinc settings`, and the CLI
 //! client. Transports (the macOS local API's `POST /control`) only move
 //! [`ControlRequest`]s and [`ControlResponse`]s; the app's host carries out
 //! each command, and every rule shared between the window and the CLI lives
@@ -12,7 +12,7 @@ pub(crate) mod dashboard;
 pub(crate) mod developer_control;
 #[cfg(not(target_os = "macos"))]
 pub(crate) mod host;
-/// `hex meetings record|stop` and `hex status`'s meeting state, as the
+/// `voinc meetings record|stop` and `voinc status`'s meeting state, as the
 /// state the app mirrors answers them.
 pub(crate) mod meetings;
 pub mod settings;
@@ -46,7 +46,7 @@ pub enum CaptureAction {
     Cancel,
 }
 
-/// What `hex capture` does (the `capture` experiment).
+/// What `voinc capture` does (the `capture` experiment).
 /// Idempotent like [`CaptureAction`].
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -65,7 +65,7 @@ pub enum ScrawlCaptureAction {
     Replay,
 }
 
-/// The window's panes, by the names `hex window show` takes.
+/// The window's panes, by the names `voinc window show` takes.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub enum Pane {
@@ -122,8 +122,8 @@ pub enum ControlCommand {
         #[serde(default)]
         title: Option<String>,
     },
-    /// Stop & Transcribe. With `id` (the id `hex status` and
-    /// `hex meetings list --json` print), only that meeting: another one
+    /// Stop & Transcribe. With `id` (the id `voinc status` and
+    /// `voinc meetings list --json` print), only that meeting: another one
     /// recording answers `meeting-mismatch` and keeps recording.
     MeetingStop {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -133,7 +133,7 @@ pub enum ControlCommand {
     /// Move a finished meeting to the Trash, as the Meetings pane's Delete
     /// does: its exported Markdown and notes file, then its recording folder.
     MeetingDelete {
-        /// The exact id `hex meetings list --json` prints.
+        /// The exact id `voinc meetings list --json` prints.
         id: String,
     },
     /// Labs › Transcribe meetings again: transcribe finished or failed
@@ -160,7 +160,7 @@ pub enum ControlCommand {
         key: String,
         value: String,
     },
-    /// Several settings at once, all or none (`hex settings apply`).
+    /// Several settings at once, all or none (`voinc settings apply`).
     SettingsApply {
         values: serde_json::Map<String, serde_json::Value>,
     },
@@ -282,7 +282,7 @@ pub enum ControlReply {
     ScrawlCaptureRoute {
         explanation: String,
     },
-    /// `hex dictation stop --print` or `hex transcribe`: the transcript.
+    /// `voinc dictation stop --print` or `voinc transcribe`: the transcript.
     Transcript {
         text: String,
     },
@@ -333,7 +333,7 @@ impl From<ControlError> for ControlReply {
     }
 }
 
-/// `hex meetings delete`: the meeting module's typed answer as a reply, so
+/// `voinc meetings delete`: the meeting module's typed answer as a reply, so
 /// the refusal codes travel with the reply the wire and the CLI print.
 pub fn meeting_deleted(
     answer: Result<crate::meeting::TrashedMeeting, crate::meeting::DeleteError>,
@@ -346,7 +346,7 @@ pub fn meeting_deleted(
     }
 }
 
-/// `hex meetings retranscribe` and `restore-transcript`: the meeting
+/// `voinc meetings retranscribe` and `restore-transcript`: the meeting
 /// module's answer as a reply, with its refusal code.
 pub fn meeting_again(request: crate::meeting::retranscribe::Request) -> ControlReply {
     use crate::meeting::retranscribe::Request;
@@ -420,7 +420,7 @@ pub struct ScrawlCaptureOutcome {
     /// Spans of a written capture's audio that went missing.
     #[serde(default)]
     pub gaps: Option<usize>,
-    /// Where a written capture's audio stops (ms on its clock), when Hex had
+    /// Where a written capture's audio stops (ms on its clock), when Voinc had
     /// to stop keeping it; the rest is silence.
     #[serde(default)]
     pub audio_stopped_at_ms: Option<u64>,
@@ -430,7 +430,7 @@ pub struct ScrawlCaptureOutcome {
     pub missing_transcript: Option<String>,
 }
 
-/// A capture on disk, as `hex capture list` shows it.
+/// A capture on disk, as `voinc capture list` shows it.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct ScrawlCaptureSummary {
     /// The bundle's folder name, which `show`, `send`, and `route` take.
@@ -444,7 +444,7 @@ pub struct ScrawlCaptureSummary {
     pub words: usize,
     /// The session it was sent to, if it was.
     pub sent_to: Option<ScrawlCaptureSession>,
-    /// OpenCode didn't take its send yet; Hex retries it.
+    /// OpenCode didn't take its send yet; Voinc retries it.
     #[serde(default)]
     pub queued: bool,
 }
@@ -455,7 +455,7 @@ pub struct ScrawlCaptureSession {
     pub title: String,
 }
 
-/// `hex capture show`: a capture's summary with its words and files.
+/// `voinc capture show`: a capture's summary with its words and files.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct ScrawlCaptureDetail {
     #[serde(flatten)]
@@ -465,7 +465,7 @@ pub struct ScrawlCaptureDetail {
     pub note: Option<String>,
     /// Why there is no transcript although there was audio.
     pub missing_transcript: Option<String>,
-    /// Where the capture's audio stops (ms on its clock), when Hex had to
+    /// Where the capture's audio stops (ms on its clock), when Voinc had to
     /// stop keeping it; the rest is silence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audio_stopped_at_ms: Option<u64>,
@@ -492,9 +492,9 @@ impl ControlError {
     }
 }
 
-/// How long `hex dictation stop --print` waits for its transcript.
+/// How long `voinc dictation stop --print` waits for its transcript.
 pub const PRINT_WAIT: Duration = Duration::from_secs(60);
-/// How long `hex dictation start --print` waits for its dictation to end.
+/// How long `voinc dictation start --print` waits for its dictation to end.
 pub const PRINT_START_WAIT: Duration = Duration::from_secs(31 * 60);
 /// How long the app may take to carry out any other control command.
 const CONTROL_DEADLINE: Duration = Duration::from_secs(10);
@@ -607,25 +607,25 @@ pub fn check_flags(
     if print && !matches!(action, CaptureAction::Start | CaptureAction::Stop) {
         return Err(ControlError::new(
             "invalid-value",
-            "--print works only with `hex dictation start` and `hex dictation stop`",
+            "--print works only with `voinc dictation start` and `voinc dictation stop`",
         ));
     }
     if raw && !matches!(action, CaptureAction::Start | CaptureAction::Toggle) {
         return Err(ControlError::new(
             "invalid-value",
-            "--raw works only with `hex dictation start` and `hex dictation toggle`",
+            "--raw works only with `voinc dictation start` and `voinc dictation toggle`",
         ));
     }
     if mic && !matches!(action, CaptureAction::Start | CaptureAction::Toggle) {
         return Err(ControlError::new(
             "invalid-value",
-            "--mic works only with `hex dictation start` and `hex dictation toggle`",
+            "--mic works only with `voinc dictation start` and `voinc dictation toggle`",
         ));
     }
     Ok(action)
 }
 
-/// `hex dictation start --mic`: the connected microphone `requested` names,
+/// `voinc dictation start --mic`: the connected microphone `requested` names,
 /// exactly as Settings lists it, else ignoring case, else the only one whose
 /// name contains it.
 pub fn resolve_microphone(requested: &str, connected: &[String]) -> Result<String, ControlError> {
@@ -678,7 +678,7 @@ pub struct ControlCall {
     pub reply: SyncSender<ControlResponse>,
 }
 
-/// Rejects a request from a `hex` built for another protocol version.
+/// Rejects a request from a `voinc` built for another protocol version.
 pub fn check_version(request: &ControlRequest) -> Result<(), ControlError> {
     if request.version == CONTROL_VERSION {
         return Ok(());
@@ -690,8 +690,8 @@ pub fn version_mismatch(version: u64) -> ControlError {
     ControlError::new(
         "version-mismatch",
         format!(
-            "this hex speaks control version {version}, but the running Hex speaks \
-             {CONTROL_VERSION}; use the hex inside the running app or restart Hex"
+            "this voinc speaks control version {version}, but the running Voinc speaks \
+             {CONTROL_VERSION}; use the voinc inside the running app or restart Voinc"
         ),
     )
 }
@@ -711,10 +711,10 @@ pub struct StatusReport {
     pub window: WindowReport,
     /// current, checking, available, or unavailable.
     pub update: String,
-    /// The Labs features turned on (`crate::labs`), by `hex labs` name.
+    /// The Labs features turned on (`crate::labs`), by `voinc labs` name.
     #[serde(default)]
     pub labs: Vec<String>,
-    /// What this OS's Hex can do, by capability name (`rune_ui::platform`).
+    /// What this OS's Voinc can do, by capability name (`rune_ui::platform`).
     /// A command for one it can't do answers `unsupported`.
     #[serde(default)]
     pub capabilities: std::collections::BTreeMap<String, bool>,
@@ -814,7 +814,7 @@ pub struct MeetingReport {
     pub state: String,
     /// The recording's meeting id (recording or stopping, and with Labs ›
     /// Meeting events for other apps transcribing), as
-    /// `hex meetings list --json` prints it.
+    /// `voinc meetings list --json` prints it.
     pub id: Option<String>,
     pub title: Option<String>,
     pub elapsed_seconds: Option<u64>,
@@ -847,16 +847,16 @@ pub struct ModelReport {
     pub preparing: Option<String>,
     pub downloaded_bytes: u64,
     pub error: Option<String>,
-    /// The loaded model's device, when the running Hex has one to report.
+    /// The loaded model's device, when the running Voinc has one to report.
     #[serde(default)]
     pub backend: Option<crate::transcription::SpeechBackend>,
-    /// The model Hex runs in place of the saved one while that can't run.
+    /// The model Voinc runs in place of the saved one while that can't run.
     #[serde(default)]
     pub fallback: Option<FallbackReport>,
 }
 
 impl ModelReport {
-    /// The saved `selection`, and the fallback Hex runs while it can't run;
+    /// The saved `selection`, and the fallback Voinc runs while it can't run;
     /// no preparation.
     pub fn saved(selection: &crate::transcription::models::TranscriptionSelection) -> Self {
         use crate::transcription::{custom_models, models, readiness};
@@ -928,33 +928,33 @@ pub struct ModelInfo {
     /// Deprecated: whether the model reads the vocabulary as its prompt,
     /// which is what recognition hints became. Use `vocabulary`.
     pub supports_recognition_hints: bool,
-    /// Where the file is or comes from: `download` (Hex downloads it),
-    /// `hex` (Hex's own download), `imported` (Hex's copy of a file you
+    /// Where the file is or comes from: `download` (Voinc downloads it),
+    /// `voinc` (Voinc's own download), `imported` (Voinc's copy of a file you
     /// added), or `found: owner/name@abcdef1` (another app's download in the
     /// Hugging Face cache, used where it is).
     #[serde(default)]
     pub source: String,
     /// Whether the model hears which language is spoken (it offers `auto`).
-    /// `null` for a found file Hex hasn't checked, or from an older Hex.
+    /// `null` for a found file Voinc hasn't checked, or from an older Voinc.
     #[serde(default)]
     pub supports_language_detection: Option<bool>,
     /// Whether the selected language reaches transcription. `false` for
     /// models that transcribe every language they know whatever is selected.
-    /// `null` for a found file Hex hasn't checked, or from an older Hex.
+    /// `null` for a found file Voinc hasn't checked, or from an older Voinc.
     #[serde(default)]
     pub accepts_language_hint: Option<bool>,
     /// How many seconds of speech one second of transcription covers
-    /// (`~33x` → 33). `null` where Hex has no figure (imports, found files).
+    /// (`~33x` → 33). `null` where Voinc has no figure (imports, found files).
     #[serde(default)]
     pub realtime: Option<f32>,
     /// The model file's architecture: `parakeet`, `whisper`, `qwen3_asr`,
     /// `cohere_asr`, `cohere_v2`, `gigaam`, `sensevoice`, or
-    /// `granite_speech5_ctc`. `null` when Hex doesn't know it.
+    /// `granite_speech5_ctc`. `null` when Voinc doesn't know it.
     #[serde(default)]
     pub architecture: Option<String>,
 }
 
-/// Every model `hex model` can name, with what this computer has installed.
+/// Every model `voinc model` can name, with what this computer has installed.
 pub fn model_infos(
     selection: &crate::transcription::models::TranscriptionSelection,
 ) -> Vec<ModelInfo> {
@@ -967,7 +967,7 @@ pub fn model_infos(
         .map(|model| listed_catalog_model(model, selection.model))
         .collect();
     // Compatible files that aren't catalog models and aren't in use yet:
-    // `hex model use` takes their id and checks them in full first.
+    // `voinc model use` takes their id and checks them in full first.
     for model in found.into_iter().filter(|found| {
         found.catalog.is_none() && !crate::transcription::custom_models::uses_path(&found.path)
     }) {
@@ -985,7 +985,7 @@ pub fn model_infos(
             streams: false,
             vocabulary: readiness::vocabulary_use_label(vocabulary).into(),
             supports_recognition_hints: vocabulary == VocabularyUse::Prompt,
-            source: format!("found: {} (not tested by Hex)", model.source()),
+            source: format!("found: {} (not tested by Voinc)", model.source()),
             supports_language_detection: None,
             accepts_language_hint: None,
             realtime: None,
@@ -995,7 +995,7 @@ pub fn model_infos(
     infos
 }
 
-/// How `hex model list` shows one catalog or imported model; `selected` is
+/// How `voinc model list` shows one catalog or imported model; `selected` is
 /// the model dictation uses now.
 fn listed_catalog_model(
     model: crate::transcription::readiness::CatalogModelInfo,
@@ -1021,7 +1021,7 @@ fn listed_catalog_model(
     }
 }
 
-/// The selection `hex model use` or `install` asks for: a known, available
+/// The selection `voinc model use` or `install` asks for: a known, available
 /// model, and a language it supports (the model's best match for the
 /// current language when none is given).
 pub fn model_selection(
@@ -1037,7 +1037,7 @@ pub fn model_selection(
 }
 
 /// [`model_selection`] against the Labs `settings` turn on rather than this
-/// process's switches, so `hex settings apply` can turn a model's lab on and
+/// process's switches, so `voinc settings apply` can turn a model's lab on and
 /// choose the model in one payload.
 pub fn model_selection_in(
     settings: &crate::app_settings::AppSettings,
@@ -1057,10 +1057,10 @@ pub fn model_selection_in(
 /// What an import with K-quant weights needs before it can be chosen.
 fn k_quant_requirement() -> &'static str {
     if cfg!(target_os = "macos") {
-        "its weights need Labs › Smaller model files: hex labs on k-quant-models"
+        "its weights need Labs › Smaller model files: voinc labs on k-quant-models"
     } else {
         "its weights need Labs › Smaller model files and the speech engine on the CPU: \
-         hex labs on k-quant-models && hex settings set transcription_device cpu"
+         voinc labs on k-quant-models && voinc settings set transcription_device cpu"
     }
 }
 
@@ -1129,7 +1129,7 @@ fn model_selection_where(
         return Err(ControlError::new(
             "model-unavailable",
             format!(
-                "`{model}` can't be used: turn on Labs › Parakeet Ultra: hex labs on parakeet-ultra"
+                "`{model}` can't be used: turn on Labs › Parakeet Ultra: voinc labs on parakeet-ultra"
             ),
         ));
     }
@@ -1152,7 +1152,7 @@ fn model_selection_where(
         .ok_or_else(|| {
             ControlError::new(
                 "unknown-model",
-                format!("unknown model `{model}`; run `hex model list` for the ids"),
+                format!("unknown model `{model}`; run `voinc model list` for the ids"),
             )
         })?;
     // The model's own remembered language, as the menu bar picks it; only
@@ -1165,7 +1165,7 @@ fn model_selection_where(
     let ultra = labs.parakeet_ultra;
     crate::transcription::models::validate_where(&selection, k_quants, ultra).map_err(|error| {
         let supported = if definition.languages.contains(&"*") {
-            "any language code Hex knows (en, de, fr, ja, …)".to_owned()
+            "any language code Voinc knows (en, de, fr, ja, …)".to_owned()
         } else {
             definition.languages.join(", ")
         };
@@ -1177,7 +1177,7 @@ fn model_selection_where(
     Ok(selection)
 }
 
-/// Refuses to stop Hex while it records, unless forced. `capture` is the
+/// Refuses to stop Voinc while it records, unless forced. `capture` is the
 /// listener's answer (idle when no listener runs or setup gates it); a
 /// listener that couldn't answer might be recording, so it refuses too.
 pub fn check_quit(
@@ -1190,11 +1190,11 @@ pub fn check_quit(
     }
     if meeting.state != "idle" {
         // A stop under way has nothing to stop, and a transcription has
-        // already begun: both finish before Hex can quit with them saved.
+        // already begun: both finish before Voinc can quit with them saved.
         let advice = if matches!(meeting.state.as_str(), "stopping" | "transcribing") {
             "wait for it to finish, or pass --force"
         } else {
-            "stop it first (`hex meetings stop`) or pass --force"
+            "stop it first (`voinc meetings stop`) or pass --force"
         };
         return Err(ControlError::new(
             "meeting-active",
@@ -1219,7 +1219,7 @@ pub fn check_quit(
     }
 }
 
-/// Carries out `hex vocabulary add|remove` on the saved list. The reply's
+/// Carries out `voinc vocabulary add|remove` on the saved list. The reply's
 /// `changed` says whether the list needs saving.
 pub fn edit_vocabulary(
     list: &mut Vec<VocabularyEntry>,
@@ -1313,7 +1313,7 @@ mod tests {
         assert_eq!(whisper["architecture"], "whisper");
     }
 
-    /// The newer fields are optional, so a reply from an older Hex still reads.
+    /// The newer fields are optional, so a reply from an older Voinc still reads.
     #[test]
     fn a_model_listing_from_an_older_hex_reads_without_the_newer_fields() {
         let info: ModelInfo = serde_json::from_value(serde_json::json!({
@@ -1337,7 +1337,7 @@ mod tests {
         use crate::transcription::gguf_header::TensorTypes;
         use crate::transcription::gguf_header::tests::gguf;
         let models =
-            std::env::temp_dir().join(format!("hex-control-models-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-control-models-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&models);
         std::fs::create_dir_all(&models).unwrap();
         crate::transcription::models::set_test_models_dir(Some(models.clone()));
@@ -1383,7 +1383,7 @@ mod tests {
             error.message
         );
         assert!(
-            error.message.contains("hex labs on k-quant-models"),
+            error.message.contains("voinc labs on k-quant-models"),
             "{}",
             error.message
         );
@@ -1401,7 +1401,7 @@ mod tests {
             chosen.model,
             crate::transcription::models::TranscriptionModelId::Custom(plain)
         );
-        // `hex settings apply` turns the lab on and chooses these weights in
+        // `voinc settings apply` turns the lab on and chooses these weights in
         // one payload, while this process's own switch stays off. On Linux
         // and Windows they run only on the CPU, so the lab alone isn't enough
         // there (#3590).
@@ -1922,7 +1922,7 @@ mod tests {
                     id: "1.scrawl".into(),
                     sent_to: Some(ScrawlCaptureSession {
                         session: "ses_1".into(),
-                        title: "Hex".into(),
+                        title: "Voinc".into(),
                     }),
                     ..ScrawlCaptureSummary::default()
                 }],
@@ -1943,7 +1943,7 @@ mod tests {
             ControlReply::Transcript {
                 text: "Ship it.".into(),
             },
-            ControlReply::error("busy", "Hex is busy"),
+            ControlReply::error("busy", "Voinc is busy"),
         ] {
             let response = ControlResponse::from(reply);
             let json = serde_json::to_string(&response).unwrap();
@@ -2048,7 +2048,7 @@ mod tests {
         assert_eq!(remembered.language, "de");
         let french = pick("whisper_large_v3_turbo", Some("fr")).unwrap();
         assert_eq!(french.language, "fr");
-        // Whisper's wildcard takes any language Hex knows, not any string.
+        // Whisper's wildcard takes any language Voinc knows, not any string.
         for (model, language) in [("whisper_large_v3_turbo", "klingon"), ("parakeet_v2", "de")] {
             assert_eq!(
                 pick(model, Some(language)).unwrap_err().code,

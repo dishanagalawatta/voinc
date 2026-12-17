@@ -280,7 +280,7 @@ impl PendingInputEvents {
     }
 }
 
-/// Extra keys the session tap keeps from the app in front besides Hex's
+/// Extra keys the session tap keeps from the app in front besides Voinc's
 /// always-bound shortcuts. Published as one policy so Escape and Toggle's
 /// cancel shortcut cannot disagree across a listener pass, and a programmatic
 /// dictation claims neither.
@@ -634,8 +634,8 @@ unsafe extern "C" fn physical_event_callback(
     event
 }
 
-/// Whether a HID key press can reveal a chord Hex would otherwise miss.
-/// Escape ends no dictation, and Hex's own shortcuts act through their session events.
+/// Whether a HID key press can reveal a chord Voinc would otherwise miss.
+/// Escape ends no dictation, and Voinc's own shortcuts act through their session events.
 fn is_chord_evidence(code: u16, flags: u64, hotkeys: RuntimeHotkeys) -> bool {
     // The Globe key's own event is the shortcut itself for the dictation
     // shortcuts that can hold Fn: the main, second, raw, and extra ones. Any
@@ -750,7 +750,7 @@ unsafe extern "C" fn event_callback(
             _ => crate::middle_mouse_dictation::reset(),
         }
     }
-    // Labs › Caps Lock dictation: every AlphaShift change, including Hex's
+    // Labs › Caps Lock dictation: every AlphaShift change, including Voinc's
     // own lock reset, reaches the gate; no IOKit runs on this thread.
     if event_type == EVENT_FLAGS_CHANGED {
         // SAFETY: CoreGraphics supplied a valid event to this callback.
@@ -900,7 +900,7 @@ unsafe extern "C" fn event_callback(
     hotkeys.cancel_any_mode = policy.cancel_by_key();
     let suppress = suppression.process_all(input, hotkeys, delivered, policy.takes_escape());
     context.activity.observe(input, suppress);
-    // A key Hex consumed (its shortcuts, Escape) was never the app's chord.
+    // A key Voinc consumed (its shortcuts, Escape) was never the app's chord.
     #[cfg(hex_capture)]
     if let Some(key) = capture_key
         && !suppress
@@ -932,7 +932,7 @@ enum ListSwallow {
 
 /// Whether the capsule's list or suggestions may take a key press: only
 /// while captures are on, something is open, and shortcuts are live (no
-/// binding is being recorded and Hex isn't paused). With captures turned
+/// binding is being recorded and Voinc isn't paused). With captures turned
 /// off, a capsule left open takes nothing.
 #[cfg(hex_capture)]
 fn list_takes_keys(capture_on: bool, open: bool, suspended: bool) -> bool {
@@ -1270,8 +1270,8 @@ impl ShortcutSuppression {
         self.key_presses.clear();
     }
 
-    /// Whether the tap keeps `input` from the app in front: Hex's shortcuts,
-    /// Escape while Hex takes it, and `hotkeys.cancel`, which the caller
+    /// Whether the tap keeps `input` from the app in front: Voinc's shortcuts,
+    /// Escape while Voinc takes it, and `hotkeys.cancel`, which the caller
     /// leaves set only while a recording runs. `hotkeys.cancel_any_mode` also
     /// claims the cancel key by its key alone, for a held capture whose
     /// trigger's modifiers are still down.
@@ -1346,7 +1346,7 @@ fn paste_action(input: InputEvent, hotkeys: RuntimeHotkeys) -> Option<HotkeyActi
         .map(|_| HotkeyAction::PasteLast)
 }
 
-/// Labs › Model switch shortcut, matched like Paste Last: its press is Hex's
+/// Labs › Model switch shortcut, matched like Paste Last: its press is Voinc's
 /// and nothing else acts on it.
 fn model_switch_action(input: InputEvent, hotkeys: RuntimeHotkeys) -> Option<HotkeyAction> {
     let InputEvent::Key {
@@ -1363,7 +1363,7 @@ fn model_switch_action(input: InputEvent, hotkeys: RuntimeHotkeys) -> Option<Hot
         .map(|_| HotkeyAction::ModelSwitch)
 }
 
-/// Labs › Meeting shortcut, matched like Paste Last: its press is Hex's and
+/// Labs › Meeting shortcut, matched like Paste Last: its press is Voinc's and
 /// toggles meeting recording.
 fn meeting_action(input: InputEvent, hotkeys: RuntimeHotkeys) -> Option<HotkeyAction> {
     let InputEvent::Key {

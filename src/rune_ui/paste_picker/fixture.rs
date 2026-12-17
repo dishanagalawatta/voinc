@@ -18,7 +18,7 @@ const MIN: u64 = 60_000;
 const SHOT: (u32, u32) = ((PICTURE_W * 2.0) as u32, (PICTURE_W * 2.0 / 1.6) as u32);
 
 const NEWEST_WORDS: &str = "Let's move the launch review to Thursday. Dana needs one more day on the pricing numbers, and I'd rather walk through the final deck than a draft.\n\nSame room, same time. I'll update the invite after lunch and add the pricing appendix to the shared folder.\n\nIf Thursday doesn't work for the design team, Friday morning is the fallback. Let's keep it to forty-five minutes either way.";
-/// The same dictation as it was heard, before Hex cleaned it up.
+/// The same dictation as it was heard, before Voinc cleaned it up.
 const NEWEST_RAW: &str = "um so let's move the launch review to thursday uh Dana needs like one more day on the pricing numbers and I'd rather walk through the final deck than a draft same room same time I'll update the invite after lunch and uh add the pricing appendix to the shared folder and if thursday doesn't work for the design team friday morning is the fallback let's keep it to forty five minutes either way";
 
 /// Rows across Today, Yesterday, and Earlier, wherever the scene renders:
@@ -107,7 +107,7 @@ pub(super) fn rows() -> Vec<Entry> {
         capture(
             170,
             "This row's switch sits a few points lower than the others.",
-            "Hex",
+            "Voinc",
             9,
             SETTINGS,
         ),

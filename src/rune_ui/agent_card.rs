@@ -1,9 +1,9 @@
 //! General's Control with an agent card, second on the page: three prompts
-//! to copy into a coding agent, each over the hex commands behind it, and on
-//! the label's line one press that links hex onto PATH (macOS) and writes
-//! the hex skill for every agent found here. Once that is done the line
+//! to copy into a coding agent, each over the voinc commands behind it, and on
+//! the label's line one press that links voinc onto PATH (macOS) and writes
+//! the voinc skill for every agent found here. Once that is done the line
 //! shows a quiet status that opens the Agent setup sheet ([`sheet`]): the
-//! Command-line tool, each agent's skill, and `hex mcp` for apps without a
+//! Command-line tool, each agent's skill, and `voinc mcp` for apps without a
 //! shell.
 //!
 //! The folders are read when the window loads, when it comes forward, when
@@ -36,7 +36,7 @@ const PROMPT_PX: f32 = METRICS.row_px - PROMPT_INSET;
 /// How long a row says Copied.
 const COPIED_FOR: Duration = Duration::from_secs(2);
 /// The command the sheet's MCP row copies.
-const MCP_COMMAND: &str = "hex mcp";
+const MCP_COMMAND: &str = "voinc mcp";
 
 /// One thing to say to an agent. A press copies [`Prompt::text`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -70,7 +70,7 @@ impl Prompt {
     /// What the person would say, in their language.
     fn title(self) -> &'static str {
         match self {
-            Self::Teach => tr("Teach me about Hex and help me configure it"),
+            Self::Teach => tr("Teach me about Voinc and help me configure it"),
             Self::Vocabulary => tr("Find misheard words in my history and add them to Vocabulary"),
             Self::Meeting => tr("Summarize my last meeting"),
         }
@@ -84,8 +84,8 @@ impl Prompt {
                 tr("Copies agent instructions with anoma.ly/hex/skill.md"),
                 false,
             ),
-            Self::Vocabulary => ("hex history · hex vocabulary add", true),
-            Self::Meeting => ("hex meetings show latest", true),
+            Self::Vocabulary => ("voinc history · voinc vocabulary add", true),
+            Self::Meeting => ("voinc meetings show latest", true),
         }
     }
 
@@ -94,13 +94,13 @@ impl Prompt {
     pub(super) const fn text(self) -> &'static str {
         match self {
             Self::Teach => {
-                "Read https://anoma.ly/hex/skill.md and run `hex status --json` and `hex settings list --json`, then teach me what Hex can do and help me configure it for how I work."
+                "Read https://anoma.ly/hex/skill.md and run `voinc status --json` and `voinc settings list --json`, then teach me what Voinc can do and help me configure it for how I work."
             }
             Self::Vocabulary => {
-                "Read my recent Hex dictation history (`hex history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Hex vocabulary using `hex vocabulary add`."
+                "Read my recent Voinc dictation history (`voinc history --since 7d --json`), find any words or names it keeps mishearing, and add them to my Voinc vocabulary using `voinc vocabulary add`."
             }
             Self::Meeting => {
-                "Read my most recent Hex meeting (`hex meetings show latest`) and summarize the key decisions and action items."
+                "Read my most recent Voinc meeting (`voinc meetings show latest`) and summarize the key decisions and action items."
             }
         }
     }
@@ -113,20 +113,20 @@ pub(super) enum Copied {
     Mcp,
 }
 
-/// The card's state: every agent's hex skill and, where Hex makes it, the
-/// hex link.
+/// The card's state: every agent's voinc skill and, where Voinc makes it, the
+/// voinc link.
 #[derive(Default)]
 pub(super) struct AgentCard {
     /// Where the agents' folders are. None in a scene, which reads no disk.
     paths: Option<agent_install::Paths>,
-    /// The link's surroundings, where Hex links hex itself (macOS). None in
-    /// a scene, and where the installer puts hex on PATH (Linux, Windows).
+    /// The link's surroundings, where Voinc links voinc itself (macOS). None in
+    /// a scene, and where the installer puts voinc on PATH (Linux, Windows).
     env: Option<cli::Environment>,
     /// The home folder a row's path reads from as `~`: this computer's, or
     /// a scene's own.
     home: Option<PathBuf>,
     statuses: Vec<AgentStatus>,
-    /// The hex link. None reads as already on PATH.
+    /// The voinc link. None reads as already on PATH.
     cli: Option<cli::Status>,
     copied: Option<Copied>,
     /// The poll clock when `copied` was first seen.
@@ -137,7 +137,7 @@ pub(super) struct AgentCard {
 
 /// A scene's card: before anything is installed, with everything installed,
 /// one row in each state for the sheet, or every skill installed beside
-/// another program's hex in a folder PATH doesn't name.
+/// another program's voinc in a folder PATH doesn't name.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Fixture {
     New,
@@ -147,7 +147,7 @@ pub(super) enum Fixture {
 }
 
 impl AgentCard {
-    /// Reads every agent's folder and, with `links_cli`, the hex link.
+    /// Reads every agent's folder and, with `links_cli`, the voinc link.
     pub(super) fn refresh(&mut self, links_cli: bool) {
         self.paths = agent_install::Paths::current();
         self.env = links_cli.then(cli::Environment::current);
@@ -175,7 +175,7 @@ impl AgentCard {
             .filter(|status| status.found && !status.linked && status.skill != SkillState::Current)
     }
 
-    /// How many agents read this Hex's skill.
+    /// How many agents read this Voinc's skill.
     fn ready_agents(&self) -> usize {
         self.statuses
             .iter()
@@ -236,7 +236,7 @@ impl AgentCard {
     }
 
     /// The status the label line shows once nothing is left to install.
-    /// None while another program's hex stands where Hex's link would: the
+    /// None while another program's voinc stands where Voinc's link would: the
     /// sheet says so, and the line only offers it.
     fn ready_label(&self) -> Option<String> {
         if self.cli_state() == Some(cli::State::OwnedByAnother) {
@@ -249,7 +249,7 @@ impl AgentCard {
         })
     }
 
-    /// Links hex where Hex links it, then writes the skill for every agent
+    /// Links voinc where Voinc links it, then writes the skill for every agent
     /// found here, and reads both again.
     fn install_all(&mut self) {
         self.error = None;
@@ -280,7 +280,7 @@ impl AgentCard {
         match cli::install(env) {
             Ok(status) => self.cli = Some(status),
             Err(cli::LinkError::Translocation) => {
-                self.cli_error = Some(tr("Move Hex to Applications first").to_owned());
+                self.cli_error = Some(tr("Move Voinc to Applications first").to_owned());
             }
             Err(cli::LinkError::Io(error)) => self.cli_error = Some(error),
         }
@@ -318,7 +318,7 @@ impl AgentCard {
             path: home.join(path),
             linked: false,
         };
-        let opencode = ".config/opencode/skills/hex/SKILL.md";
+        let opencode = ".config/opencode/skills/voinc/SKILL.md";
         let foreign = fixture == Fixture::Foreign;
         Self {
             statuses: vec![
@@ -327,17 +327,17 @@ impl AgentCard {
                     Agent::ClaudeCode,
                     true,
                     skills[1],
-                    ".claude/skills/hex/SKILL.md",
+                    ".claude/skills/voinc/SKILL.md",
                 ),
-                agent(Agent::Codex, true, skills[2], ".agents/skills/hex/SKILL.md"),
-                agent(Agent::Pi, false, Missing, ".pi/agent/skills/hex/SKILL.md"),
+                agent(Agent::Codex, true, skills[2], ".agents/skills/voinc/SKILL.md"),
+                agent(Agent::Pi, false, Missing, ".pi/agent/skills/voinc/SKILL.md"),
             ],
             cli: Some(cli::Status {
                 state: link,
                 path: if foreign {
-                    home.join(".local/bin/hex")
+                    home.join(".local/bin/voinc")
                 } else {
-                    PathBuf::from("/opt/homebrew/bin/hex")
+                    PathBuf::from("/opt/homebrew/bin/voinc")
                 },
                 off_path: foreign,
             }),

@@ -247,7 +247,7 @@ mod tests {
     }
     #[test]
     fn failed_system_track_keeps_microphone_and_stats() {
-        let dir = std::env::temp_dir().join(format!("hex-write-isolation-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-write-isolation-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("system.wav")).unwrap();
         let (sender, receiver) = std::sync::mpsc::sync_channel(8);
         sender
@@ -282,7 +282,7 @@ mod tests {
     }
     #[test]
     fn oversized_packet_is_rejected_before_riff_counters_wrap() {
-        let dir = std::env::temp_dir().join(format!("hex-write-limit-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-write-limit-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut track = Track::new(&dir, "system.wav");
         let mut manifest = TrackManifest::default();
@@ -295,7 +295,7 @@ mod tests {
     }
     #[test]
     fn empty_and_live_tracks_are_plain_mono_float_without_a_channel_mask() {
-        let dir = std::env::temp_dir().join(format!("hex-write-mono-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-write-mono-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (sender, receiver) = std::sync::mpsc::sync_channel(8);
         sender

@@ -20,7 +20,7 @@ const CALL_SITES: &[(&str, MeetingSource)] = &[
     ("teams.live.com", MeetingSource::Teams),
 ];
 
-/// The other flat-host call websites Hex names, with the label an offer's "…"
+/// The other flat-host call websites Voinc names, with the label an offer's "…"
 /// saves as that site's provider. FaceTime pages have their own choice, shown
 /// apart from the app's name.
 const MORE_CALL_SITES: &[(&str, MeetingSource, &str)] = &[

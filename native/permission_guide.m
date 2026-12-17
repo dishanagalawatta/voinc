@@ -24,7 +24,7 @@ static NSUInteger guideReopens;
 static const NSUInteger guideReopenLimit = 2;
 static NSView *guideTile;
 
-/// The tile flies on its own from the click in Hex's window to its place in
+/// The tile flies on its own from the click in Voinc's window to its place in
 /// the guide, so the eye can follow it to System Settings.
 static NSPanel *flightPanel;
 static CALayer *flightLayer;
@@ -51,7 +51,7 @@ static NSString *hexAppName(NSURL *bundleURL) {
     if ([name.pathExtension.lowercaseString isEqualToString:@"app"]) {
         name = name.stringByDeletingPathExtension;
     }
-    return name.length > 0 ? name : @"Hex";
+    return name.length > 0 ? name : @"Voinc";
 }
 
 /// macOS 27 renamed the Accessibility list to Device Control and Data Access.
@@ -94,8 +94,8 @@ const char *hex_permission_list_name(int permission) {
     return "Privacy & Security";
 }
 
-/// Whether Hex's guide can offer a tile for `permission` to drop into its
-/// list. System Settings' Microphone list only holds apps that asked, so Hex
+/// Whether Voinc's guide can offer a tile for `permission` to drop into its
+/// list. System Settings' Microphone list only holds apps that asked, so Voinc
 /// switches it on instead, and macOS 27.3's System & App Protection Override
 /// refuses dropped tiles: it asks for a click on the Privacy & Security
 /// notification and adds apps with the pane's own + control. macOS 27.0
@@ -295,7 +295,7 @@ static BOOL settingsHasWindow(void) {
 
 /// Bit 0: System Settings has an open window.
 /// Bit 1: System Settings is the frontmost application.
-/// Bit 2: Hex is the active application.
+/// Bit 2: Voinc is the active application.
 int hex_permission_settings_state(void) {
     NSCAssert(NSThread.isMainThread, @"settings state must run on the main thread");
     BOOL open = settingsHasWindow();
@@ -339,7 +339,7 @@ static void openSettingsPaneMayQuit(NSURL *url, BOOL mayQuit) {
     BOOL cold = running.count == 0;
     NSUInteger request = ++settingsRequest;
     // A Settings window left on another Space would pull the whole screen
-    // there, away from Hex. Quit it so it opens fresh on this Space.
+    // there, away from Voinc. Quit it so it opens fresh on this Space.
     if (mayQuit && !cold && !settingsHasWindow() && settingsWindowExists()) {
         NSRunningApplication *settings = running.firstObject;
         [settings terminate];
@@ -424,15 +424,15 @@ static BOOL systemAudioGranted(void) {
 
 /// Screen Recording, read from TCC: `CGPreflightScreenCaptureAccess` keeps
 /// the answer it read first for the life of the process, so a grant made in
-/// System Settings while Hex runs never reached the guide and it hung there
-/// until Hex restarted. TCC's preflight reads it now; the CoreGraphics one
+/// System Settings while Voinc runs never reached the guide and it hung there
+/// until Voinc restarted. TCC's preflight reads it now; the CoreGraphics one
 /// remains only for a system where that preflight is unavailable.
 static BOOL screenRecordingGranted(void) {
     int status = tccPreflight(CFSTR("kTCCServiceScreenCapture"));
     return status >= 0 ? status == 0 : CGPreflightScreenCaptureAccess();
 }
 
-/// AVFoundation keeps the microphone answer it read first until Hex itself
+/// AVFoundation keeps the microphone answer it read first until Voinc itself
 /// asks, so a grant that came another way (macOS prompting when CoreAudio
 /// opened an input, or the switch in System Settings) reads from TCC.
 int hex_microphone_preflight(void) {
@@ -442,7 +442,7 @@ int hex_microphone_preflight(void) {
 static BOOL permissionGranted(void) {
     switch (activePermission) {
         // What System Settings shows now: the preflights keep their launch
-        // answer until Hex restarts.
+        // answer until Voinc restarts.
         case HexPermissionAccessibility:
             return AXIsProcessTrusted();
         case HexPermissionMicrophone:
@@ -485,7 +485,7 @@ bool hex_permission_guide_active(int permission) {
     return guidePanel != nil && activePermission == (HexPermission)permission;
 }
 
-/// Closes the guide for `permission`: Hex read the grant itself (Screen
+/// Closes the guide for `permission`: Voinc read the grant itself (Screen
 /// Recording through a fresh helper, since this process's own preflight keeps
 /// the launch answer), so there is nothing left for the tile to point at.
 void hex_close_permission_guide(int permission) {
@@ -557,7 +557,7 @@ static void stepFlight(void) {
     }
 }
 
-/// The click that asked for the guide, when it was in one of Hex's windows.
+/// The click that asked for the guide, when it was in one of Voinc's windows.
 static BOOL clickInHexWindow(NSPoint point) {
     for (NSWindow *window in NSApp.windows) {
         if (window.visible && window != guidePanel && window != flightPanel &&
@@ -568,7 +568,7 @@ static BOOL clickInHexWindow(NSPoint point) {
     return NO;
 }
 
-/// Lifts a copy of the tile out of Hex's window at `origin`.
+/// Lifts a copy of the tile out of Voinc's window at `origin`.
 static void beginFlight(NSPoint origin, NSURL *bundleURL, NSSize tileSize) {
     flightOrigin = origin;
     flightShownAt = CACurrentMediaTime();
@@ -735,7 +735,7 @@ void hex_show_permission_guide(int permission) {
     // microphone is switched on rather than dragged in; macOS 27.3's
     // Accessibility pane no longer takes a dropped tile at all.
     BOOL draggable = hex_permission_drag_supported(permission);
-    // macOS 27.3 gets a compact bar that says where Hex is added instead of a
+    // macOS 27.3 gets a compact bar that says where Voinc is added instead of a
     // drag tile and its flight.
     BOOL protected = activePermission == HexPermissionAccessibility && accessibilityProtected();
     NSURL *settingsURL = [NSURL URLWithString:[NSString stringWithFormat:

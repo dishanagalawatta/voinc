@@ -146,7 +146,7 @@ pub(crate) fn application_running_output(canonical_bundle_id: &str) -> Result<bo
         }))
 }
 
-/// The canonical bundle identifier of `pid`'s executable, when Hex knows it.
+/// The canonical bundle identifier of `pid`'s executable, when Voinc knows it.
 pub(crate) fn process_canonical_bundle_id(pid: u32) -> Option<&'static str> {
     let path = process_path(pid)?;
     let executable = path.file_name()?.to_string_lossy().into_owned();
@@ -272,12 +272,12 @@ fn started_before(parent: Option<u64>, child: Option<u64>) -> bool {
 /// process climbs to its parent only when it is a known helper of it (a
 /// WebView2 helper, or the same executable as a browser's own children) and
 /// the parent started first; anything else is its own app, so an app
-/// launched by Chrome, Outlook, Terminal, VS Code, Steam, or Hex is not
+/// launched by Chrome, Outlook, Terminal, VS Code, Steam, or Voinc is not
 /// mistaken for its launcher and captured as the launcher's whole tree.
 /// The walk stops at a shell or system process, at a reserved pid (0 to 4,
-/// the System and Idle processes), at Hex's own process, at a parent that
+/// the System and Idle processes), at Voinc's own process, at a parent that
 /// has exited, and at a cycle, so it always ends; a pid the list does not
-/// hold answers itself. `own_pid` is Hex's process, which is never the app.
+/// hold answers itself. `own_pid` is Voinc's process, which is never the app.
 /// Like [`application_pid`], but lazily populates `started` via
 /// `OpenProcess` + `GetProcessTimes` only for the small handful of PIDs
 /// actually walked on an active audio session's ancestor chain instead of
@@ -390,7 +390,7 @@ fn process_path(pid: u32) -> Option<std::path::PathBuf> {
 mod tests {
     use super::*;
 
-    /// Hex's process, which no audio session is ever attributed to.
+    /// Voinc's process, which no audio session is ever attributed to.
     const OWN: u32 = 9_000;
 
     fn process(pid: u32, parent: u32, name: &str, started: u64) -> RunningProcess {
@@ -442,7 +442,7 @@ mod tests {
 
     /// An app another process launched is its own app: only a known helper
     /// climbs, so a game Steam started, a site Chrome opened, a program
-    /// Terminal or VS Code ran, or a helper Hex hosts is never captured as
+    /// Terminal or VS Code ran, or a helper Voinc hosts is never captured as
     /// the launcher's whole tree.
     #[test]
     fn an_app_launched_by_another_app_is_its_own_app() {
@@ -454,13 +454,13 @@ mod tests {
             process(601, 600, "windowsterminal.exe", 21),
             process(700, 4, "steam.exe", 30),
             process(701, 700, "game.exe", 31),
-            process(800, 4, "hex.exe", 40),
+            process(800, 4, "voinc.exe", 40),
             process(801, 800, "msedgewebview2.exe", 41),
         ];
         assert_eq!(application_pid(501, &processes, 800), 501);
         assert_eq!(application_pid(601, &processes, 800), 601);
         assert_eq!(application_pid(701, &processes, 800), 701);
-        // Hex's own process is never the app its helper belongs to.
+        // Voinc's own process is never the app its helper belongs to.
         assert_eq!(application_pid(801, &processes, 800), 801);
         assert_eq!(application_pid(800, &processes, 800), 800);
     }

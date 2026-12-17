@@ -44,11 +44,11 @@ pub(crate) fn string_value(text: &str) -> Option<String> {
             'v' => '\u{b}',
             digits @ ('u' | 'U') => {
                 let width = if digits == 'u' { 4 } else { 8 };
-                let hex = characters.by_ref().take(width).collect::<String>();
-                if hex.len() != width {
+                let voinc = characters.by_ref().take(width).collect::<String>();
+                if voinc.len() != width {
                     return None;
                 }
-                char::from_u32(u32::from_str_radix(&hex, 16).ok()?)?
+                char::from_u32(u32::from_str_radix(&voinc, 16).ok()?)?
             }
             other => other,
         };
@@ -108,35 +108,35 @@ mod tests {
     #[test]
     fn gsettings_string_lists_round_trip() {
         assert_eq!(
-            string_list("['hex', 'anomaly.hex']"),
-            ["hex", "anomaly.hex"]
+            string_list("['voinc', 'io.voinc.voinc']"),
+            ["voinc", "io.voinc.voinc"]
         );
         assert!(string_list("@as []").is_empty());
-        assert_eq!(string_list_text(&["anomaly.hex"]), "['anomaly.hex']");
+        assert_eq!(string_list_text(&["io.voinc.voinc"]), "['io.voinc.voinc']");
         assert_eq!(string_list_text(&[]), "@as []");
     }
 
     #[test]
     fn strings_quote_for_gsettings() {
-        assert_eq!(string_text("Hex"), "'Hex'");
+        assert_eq!(string_text("Voinc"), "'Voinc'");
         assert_eq!(string_text("it's \\ ok"), "'it\\'s \\\\ ok'");
     }
 
-    /// GNOME prints a string holding `'` in double quotes, so a quoted Hex
-    /// path still reads back as the command Hex wrote.
+    /// GNOME prints a string holding `'` in double quotes, so a quoted Voinc
+    /// path still reads back as the command Voinc wrote.
     #[test]
     fn printed_strings_read_back() {
         assert_eq!(
-            string_value("'Hex: dictation'").as_deref(),
-            Some("Hex: dictation")
+            string_value("'Voinc: dictation'").as_deref(),
+            Some("Voinc: dictation")
         );
         assert_eq!(
-            string_value("\"'/home/a b/hex' dictation toggle\"").as_deref(),
-            Some("'/home/a b/hex' dictation toggle")
+            string_value("\"'/home/a b/voinc' dictation toggle\"").as_deref(),
+            Some("'/home/a b/voinc' dictation toggle")
         );
         assert_eq!(string_value("'a\\\\b\\'c'").as_deref(), Some("a\\b'c"));
         assert_eq!(string_value("'caf\\u00e9'").as_deref(), Some("café"));
-        for value in ["Hex", "it's \\ ok", "'/home/a b/hex' paste-last"] {
+        for value in ["Voinc", "it's \\ ok", "'/home/a b/voinc' paste-last"] {
             assert_eq!(string_value(&string_text(value)).as_deref(), Some(value));
         }
         assert_eq!(string_value("@as []"), None);
