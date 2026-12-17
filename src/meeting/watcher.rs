@@ -2666,8 +2666,10 @@ mod tests {
     #[test]
     fn compiled_in_process_applescript_executes_and_caches_without_osascript() {
         let script = "with timeout of 1 second\nreturn \"https://meet.google.com/abc-defg-hij\" & linefeed & \"Meet - Standup\"\nend timeout";
-        let first = browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
-        let second = browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
+        let first =
+            browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
+        let second =
+            browser_probe::run_test_applescript_cached("voinc.test.script", script).unwrap();
         assert_eq!(first, second);
         assert!(first.starts_with("https://meet.google.com/abc-defg-hij\nMeet - Standup"));
     }

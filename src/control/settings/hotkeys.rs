@@ -54,7 +54,8 @@ fn cli_refusal_message(refusal: ShortcutRefusal) -> String {
             "the mic key needs Labs › Microphone key alone: voinc labs on microphone-key".into()
         }
         ShortcutRefusal::MicrophoneKeyOnScreenshot => {
-            "the mic key can't be the screenshot shortcut: macOS takes it before Voinc sees it".into()
+            "the mic key can't be the screenshot shortcut: macOS takes it before Voinc sees it"
+                .into()
         }
         ShortcutRefusal::NeedsNavigationKeyLab { key_name } => {
             format!("{key_name} alone needs Labs › Special keys alone: voinc labs on special-keys")

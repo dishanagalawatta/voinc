@@ -846,9 +846,9 @@ fn select_driver_candidate(
             "The cached HexMicrophone.driver is not installable: {reason}"
         )),
         None if shipped => Err("Bundled HexMicrophone.driver was not found in Voinc.app".into()),
-        None => {
-            Err("HexMicrophone.driver was not found in Voinc.app or ~/Library/Caches/voinc-mic".into())
-        }
+        None => Err(
+            "HexMicrophone.driver was not found in Voinc.app or ~/Library/Caches/voinc-mic".into(),
+        ),
     }
 }
 
@@ -1681,7 +1681,9 @@ mod tests {
     #[test]
     fn virtual_device_names_are_excluded_from_self_capture() {
         assert!(is_hex_virtual_device_name("Voinc Microphone"));
-        assert!(is_hex_virtual_device_name("Voinc Microphone (Internal Sink)"));
+        assert!(is_hex_virtual_device_name(
+            "Voinc Microphone (Internal Sink)"
+        ));
         assert!(is_hex_virtual_device_name("voinc microphone"));
         assert!(!is_hex_virtual_device_name("MacBook Pro Microphone"));
         assert!(!is_hex_virtual_device_name("Shure MV7"));

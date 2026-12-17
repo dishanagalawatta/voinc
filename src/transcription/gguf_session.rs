@@ -11,6 +11,8 @@ use std::time::{Duration, Instant};
 
 use color_eyre::eyre::{Result, WrapErr, eyre};
 
+use crate::transcription::stream_feed::StreamFeed;
+
 use crate::transcription::models::{
     AUTO_LANGUAGE, ModelDefinition, ModelRuntime, TranscriptionSelection,
 };
@@ -477,8 +479,13 @@ impl OfflineGgufSession {
             stream_options,
             &transcribe_cpp::CancelToken::new(),
             |stream| {
-                stream.feed(&vec![0.0; STREAM_PREWARM_SAMPLES])?;
-                stream.finalize().map(|_| ())
+                stream
+                    .feed(&vec![0.0; STREAM_PREWARM_SAMPLES])
+                    .map_err(transcribe_cpp::Error::Backend)?;
+                stream
+                    .finalize()
+                    .map(|_| ())
+                    .map_err(transcribe_cpp::Error::Backend)
             },
         )?
     }
@@ -491,7 +498,7 @@ impl OfflineGgufSession {
         options: &transcribe_cpp::RunOptions,
         stream_options: &transcribe_cpp::StreamOptions,
         cancel: &transcribe_cpp::CancelToken,
-        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
+        drive: impl FnOnce(&mut dyn StreamFeed) -> R,
     ) -> transcribe_cpp::Result<R> {
         let mut session = match self.session.take() {
             Some(session) => session,

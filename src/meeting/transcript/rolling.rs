@@ -770,7 +770,8 @@ mod tests {
 
     #[test]
     fn backlog_coalesces_intermediate_snapshots_and_flushes_immediately_when_caught_up() {
-        let dir = std::env::temp_dir().join(format!("voinc-rolling-coalesce-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("voinc-rolling-coalesce-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 

@@ -1077,7 +1077,8 @@ mod tests {
 
     #[test]
     fn a_streamed_audio_takes_its_final_name_only_when_its_build_settles_it() {
-        let dir = std::env::temp_dir().join(format!("voinc-pipeline-publish-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("voinc-pipeline-publish-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let partial = dir.join(crate::recover::PARTIAL_AUDIO);

@@ -293,7 +293,8 @@ fn model_selection_change_discards_completed_words_before_fallback() {
 #[test]
 fn stalled_asr_leaves_the_entire_wav_intact() {
     use crate::audio::CaptureInstant;
-    let dir = std::env::temp_dir().join(format!("voinc-rolling-backpressure-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("voinc-rolling-backpressure-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (queued, jobs) = mpsc::channel();
     let rolling = Rolling::new(

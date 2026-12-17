@@ -565,8 +565,10 @@ mod tests {
     use crate::transcription::pieces::PIECE_SAMPLES;
 
     fn temp_directory(name: &str) -> PathBuf {
-        let directory =
-            std::env::temp_dir().join(format!("voinc-transcribe-file-{name}-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!(
+            "voinc-transcribe-file-{name}-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         directory
@@ -958,7 +960,9 @@ mod tests {
             PieceError::UnsupportedCodec("AC-3".into()),
         );
         assert!(
-            codec.to_string().contains("codec Voinc cannot decode (AC-3)"),
+            codec
+                .to_string()
+                .contains("codec Voinc cannot decode (AC-3)"),
             "{codec}"
         );
         assert!(

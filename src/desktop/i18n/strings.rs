@@ -1124,4 +1124,6 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("Suggested", ["Proponowane", "建议", "候補", "Vorschläge", "Sugerencias", "Запропоновані"]),
     ("Recent", ["Ostatnie", "最近", "最近", "Zuletzt", "Recientes", "Нещодавні"]),
     ("Search sessions…", ["Szukaj sesji…", "搜索会话…", "セッションを検索…", "Sitzungen suchen…", "Buscar sesiones…", "Шукати сесії…"]),
+    ("Runs in Google's cloud", ["Działa w chmurze Google", "在 Google 云端运行", "Google のクラウドで実行", "Läuft in Googles Cloud", "Funciona en la nube de Google", "Працює в хмарі Google"]),
+    ("Google's Gemini, transcribing in the cloud with your API key", ["Gemini od Google, transkrybujące w chmurze z Twoim kluczem API", "Google 的 Gemini，使用你的 API 密钥在云端转录", "Google の Gemini。API キーでクラウド上の文字起こし", "Googles Gemini, transkribiert in der Cloud mit deinem API-Schlüssel", "El Gemini de Google, transcribe en la nube con tu clave de API", "Gemini від Google, транскрибуція в хмарі з вашим ключем API"]),
 ];

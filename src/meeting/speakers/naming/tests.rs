@@ -82,8 +82,10 @@ fn table(speakers: &Speakers) -> serde_json::Value {
 }
 
 fn folder(name: &str) -> std::path::PathBuf {
-    let folder =
-        std::env::temp_dir().join(format!("voinc-speaker-naming-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!(
+        "voinc-speaker-naming-{name}-{}",
+        std::process::id()
+    ));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     folder

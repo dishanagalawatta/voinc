@@ -154,7 +154,11 @@ fn walkthrough(recover: bool) {
             let copy = root.join(format!("{at}-copy.hexannotation"));
             fs::create_dir(&copy).unwrap();
             fs::copy(b.join("annotation.json"), copy.join("annotation.json")).unwrap();
-            fs::copy(b.join(".voinc-annotate-v1"), copy.join(".voinc-annotate-v1")).unwrap();
+            fs::copy(
+                b.join(".voinc-annotate-v1"),
+                copy.join(".voinc-annotate-v1"),
+            )
+            .unwrap();
         }
     }
     let mut index = saved::CaptureStore::open(root.join("index"));

@@ -1145,13 +1145,17 @@ impl LinuxDesktopHost {
         {
             self.supersede_automatic();
         }
-        let was_valid = self.settings_valid;
         self.settings = settings;
         self.settings_valid = true;
         self.apply_output_settings();
         if let Some(listener) = &self.listener {
             listener.update(ListenerUpdate::Settings(Box::new(self.settings.clone())));
-        } else if self.listen_when_ready && !was_valid {
+        } else if self.listen_when_ready {
+            // A pending listen retries with the new settings: a saved model
+            // that couldn't run — Google Transcribe without its key yet, a
+            // custom file gone missing — runs as soon as a save makes it
+            // installed. Google Transcribe never prepares, so its key save
+            // is the only thing that can start it.
             self.start();
         }
     }
@@ -1703,6 +1707,57 @@ mod tests {
         assert!(host.listen_when_ready);
         assert_eq!(host.status, ListenerStatus::ModelRequired);
         assert!(!host.is_running());
+    }
+
+    /// A saved Google Transcribe with no key yet is not installed — the
+    /// key, never a download, is its install — and the listener runs the
+    /// usual fallback for it until the key arrives (the pending listen then
+    /// retries with new settings). Observed live; a start past this gate
+    /// opens the real listener, which no unit test may do, so the start
+    /// assertion runs only where no fallback model is ready either (CI);
+    /// on a machine with one downloaded the gate components below are the
+    /// proof.
+    #[test]
+    fn a_saved_gemini_choice_waits_pending_until_its_key_arrives() {
+        let mut settings = host_for_edit(false).settings.clone();
+        settings.transcription = crate::transcription::models::TranscriptionSelection {
+            model: TranscriptionModelId::GeminiTranscribe,
+            language: "en".into(),
+        };
+        settings.labs.google_transcribe = true;
+        crate::labs::apply(&settings.labs);
+        crate::transcription::gemini::set_api_key(None);
+        let gemini =
+            crate::transcription::models::definition(TranscriptionModelId::GeminiTranscribe);
+        assert!(!crate::transcription::models::is_installed(&gemini, "en"));
+        assert_eq!(
+            crate::transcription::custom_models::runnable(&settings.transcription),
+            crate::transcription::custom_models::fallback(),
+            "with no key the listener runs the fallback, never a download"
+        );
+        let mut host = test_host(crate::app_settings::LaunchLoad {
+            settings: settings.clone(),
+            note: None,
+        });
+        if !crate::desktop::onboarding::model_ready(&settings.transcription) {
+            host.start();
+            assert!(host.listen_when_ready);
+            assert_eq!(
+                host.status,
+                crate::desktop::host::ListenerStatus::ModelRequired
+            );
+            assert!(!host.is_running());
+        }
+        // The key is the install: with it saved, the model answers installed
+        // and runs as itself.
+        crate::transcription::gemini::set_api_key(Some("test-key".into()));
+        assert!(crate::transcription::models::is_installed(&gemini, "en"));
+        assert_eq!(
+            crate::transcription::custom_models::runnable(&settings.transcription),
+            settings.transcription
+        );
+        crate::transcription::gemini::set_api_key(None);
+        assert!(!crate::transcription::models::is_installed(&gemini, "en"));
     }
 
     #[test]

@@ -1486,4 +1486,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Suggested", "Javasolt"),
     ("Recent", "Legutóbbi"),
     ("Search sessions…", "Munkamenetek keresése…"),
+    ("Runs in Google's cloud", "A Google felhőjében fut"),
+    ("Google's Gemini, transcribing in the cloud with your API key", "A Google Gemini, felhőben ír át az API-kulcsoddal"),
+    ("Google Transcribe", "Google Transcribe"),
+    ("Transcribe with Google's Gemini models in the cloud, using your Gemini API key. Your audio goes to Google.", "Írj át a Google Gemini modelljeivel a felhőben, a Gemini API-kulcsoddal. A hangod a Google-höz kerül."),
+    ("API key", "API-kulcs"),
+    ("Paste your Gemini API key", "Illeszd be a Gemini API-kulcsodat"),
+    ("Add your Gemini API key in Labs › Google Transcribe", "Add hozzá a Gemini API-kulcsodat a Labor › Google Transcribe alatt"),
+    ("Skip live streaming", "Élő adatfolyam kihagyása"),
 ];

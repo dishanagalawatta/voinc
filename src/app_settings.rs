@@ -21,6 +21,7 @@ mod chinese;
 mod dictation_defaults;
 mod dictation_processing;
 mod extra_shortcuts;
+mod google_transcribe;
 mod hotkeys;
 mod labs;
 mod meeting_folder;
@@ -46,6 +47,8 @@ pub use dictation_processing::{
     DictationMode, DictationPostProcessing, DictationProcessingSettings,
 };
 pub use extra_shortcuts::*;
+pub(crate) use google_transcribe::GOOGLE_KEY_MIGRATION;
+pub use google_transcribe::GoogleTranscribeSettings;
 pub use hotkeys::*;
 pub use labs::*;
 pub use meeting_folder::default_meeting_output_folder;
@@ -388,6 +391,8 @@ pub struct AppSettings {
     pub capture_from_other_build: Option<serde_json::Value>,
     #[serde(default)]
     pub experimental: ExperimentalSettings,
+    /// Google Transcribe's API key (`crate::transcription::gemini`).
+    pub google_transcribe: GoogleTranscribeSettings,
     /// The Labs features' own switches (`crate::labs`).
     pub labs: LabsSettings,
     /// Labs › Screenshots' shortcut and folder (macOS).
@@ -443,6 +448,7 @@ const VOINC_IDENTITY_MIGRATION: &str = "voinc-identity";
 #[cfg(hex_capture)]
 const MIGRATIONS: &[&str] = &[
     STREAMING_ENGLISH_MIGRATION,
+    GOOGLE_KEY_MIGRATION,
     ANNOTATE_DEFAULT_MIGRATION,
     VOINC_IDENTITY_MIGRATION,
     MEETING_RETENTION_DEFAULT_MIGRATION,
@@ -453,6 +459,7 @@ const MIGRATIONS: &[&str] = &[
 #[cfg(not(hex_capture))]
 const MIGRATIONS: &[&str] = &[
     STREAMING_ENGLISH_MIGRATION,
+    GOOGLE_KEY_MIGRATION,
     VOINC_IDENTITY_MIGRATION,
     MEETING_RETENTION_DEFAULT_MIGRATION,
     MEETING_SUMMARIES_MIGRATION,
@@ -535,6 +542,7 @@ impl Default for AppSettings {
             #[cfg(not(hex_capture))]
             capture_from_other_build: None,
             experimental: ExperimentalSettings::default(),
+            google_transcribe: GoogleTranscribeSettings::default(),
             labs: LabsSettings::default(),
             screenshots: ScreenshotSettings::default(),
             enable_on_launch: true,
@@ -585,6 +593,9 @@ impl KeyboardModelChoice {
         let model = crate::transcription::models::validate(&selection)?;
         match model.runtime {
             crate::transcription::models::ModelRuntime::Gguf(_) => Ok(()),
+            // Google Transcribe takes the language hint from the keyboard
+            // language like any other.
+            crate::transcription::models::ModelRuntime::Gemini => Ok(()),
             crate::transcription::models::ModelRuntime::AppleSpeech => {
                 Err(eyre!("{} can't be switched to by input source", model.name))
             }
@@ -879,6 +890,10 @@ impl AppSettings {
         MEETINGS_ENABLED.store(self.meetings.available(), Ordering::Release);
         crate::meeting::watcher::wake();
         crate::labs::apply(&self.labs);
+        google_transcribe::apply_runtime(
+            &self.google_transcribe.api_key,
+            self.google_transcribe.batch_only,
+        );
         screenshots::apply_screenshots(self);
         #[cfg(hex_capture)]
         {
@@ -1725,6 +1740,19 @@ mod tests {
         assert!(!settings.labs.history_stats);
         assert!(settings.labs.yearly_stats.is_none());
         assert!(AppSettings::default().has_migration(labs::YEARLY_STATS_MERGE_MIGRATION));
+    }
+
+    /// Labs › Skip live streaming: off by default, and a saved choice
+    /// survives the round trip older builds' files take.
+    #[test]
+    fn google_transcribe_batch_only_round_trips() {
+        let settings: AppSettings = serde_json::from_str("{}").unwrap();
+        assert!(!settings.google_transcribe.batch_only, "off by default");
+        let settings: AppSettings =
+            serde_json::from_str(r#"{"google_transcribe":{"batch_only":true}}"#).unwrap();
+        assert!(settings.google_transcribe.batch_only);
+        let written = serde_json::to_value(&settings).unwrap();
+        assert_eq!(written["google_transcribe"]["batch_only"], true);
     }
 
     #[test]

@@ -306,9 +306,11 @@ fn footer(ui: &Ui, p: Paint) -> El {
         ) => None,
         // Only a check the person asked for says how it went (#1120); the
         // hourly check alone shows nothing.
-        Some(DesktopUpdateStatus::Current) if ui.update_asked => {
-            Some(line("update-status", tr("Voinc is up to date"), c.text_muted))
-        }
+        Some(DesktopUpdateStatus::Current) if ui.update_asked => Some(line(
+            "update-status",
+            tr("Voinc is up to date"),
+            c.text_muted,
+        )),
         Some(DesktopUpdateStatus::Failed) if ui.update_asked => Some(line(
             "update-status",
             tr("Couldn't check for updates"),

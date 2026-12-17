@@ -953,6 +953,25 @@ pub(super) const KEYS: &[Key] = &[
          in a transcript, as the speech model heard them (timestamps=segment|word)",
     ),
     key(
+        "labs.google_transcribe",
+        Kind::Bool,
+        "Labs: transcribe with Google's Gemini models in the cloud, using the Gemini API key \
+         stored in the system keychain (or VOINC_GOOGLE_API_KEY); audio is sent to Google",
+    ),
+    optional(
+        "google_transcribe.api_key",
+        Kind::Text,
+        "The Gemini API key Google Transcribe uses, stored in the system keychain and never \
+         printed by `voinc settings`; none asks VOINC_GOOGLE_API_KEY first and otherwise leaves \
+         Google Transcribe unavailable",
+    ),
+    key(
+        "google_transcribe.batch_only",
+        Kind::Bool,
+        "Google Transcribe skips its live session: each dictation transcribes the whole clip with \
+         the batch API after you finish (may suit networks that cannot hold a live session)",
+    ),
+    key(
         "labs.speakers_only",
         Kind::Bool,
         "Labs: While dictating applies only while the default output is speakers; headphones are \

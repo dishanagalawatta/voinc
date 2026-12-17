@@ -150,7 +150,8 @@ mod tests {
 
     #[test]
     fn history_waits_for_show_and_immediate_editor_words_follow_registration_fifo() {
-        let folder = std::env::temp_dir().join(format!("voinc-history-fifo-{}", std::process::id()));
+        let folder =
+            std::env::temp_dir().join(format!("voinc-history-fifo-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let file = folder.join("shot.png");
         std::fs::write(&file, b"saved").unwrap();

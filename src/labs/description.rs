@@ -183,6 +183,9 @@ impl Feature {
             Self::DropTranscribe => {
                 "Drop a WAV, MP3, AAC, M4A, MP4, MOV, AIFF, CAF, FLAC, OGG, Opus, WebM, or MKV file on the Voinc window to save its transcript as a text file next to it"
             }
+            Self::GoogleTranscribe => {
+                "Transcribe with Google's Gemini models in the cloud, using your Gemini API key. Your audio goes to Google."
+            }
             Self::KeepCancelledWords => {
                 "Keep what you said in History, labeled Cancelled, when you cancel a dictation instead of discarding it (macOS)"
             }

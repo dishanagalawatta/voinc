@@ -900,6 +900,21 @@ pub fn drop_transcribe() -> bool {
     feature_on(Feature::DropTranscribe)
 }
 
+/// Google Transcribe's cloud runtime may transcribe (read where each
+/// transcription starts; the catalog also checks its API key).
+pub fn google_transcribe() -> bool {
+    feature_on(Feature::GoogleTranscribe)
+}
+
+/// Google Transcribe's lab as `settings` hold it: the switch the picker's
+/// rows and cards read, through the OS, the build, and the policy — the
+/// same gate [`google_transcribe`] reads from the applied state, without
+/// touching it, so fixture scenes can name the lab without moving what
+/// other scenes render.
+pub fn google_transcribe_in(settings: &AppSettings) -> bool {
+    Feature::GoogleTranscribe.enabled_under(settings, crate::policy::Policy::current())
+}
+
 /// How long the speech model may sit unused before the engine unloads it,
 /// while Labs › Free memory when idle is on.
 pub fn unload_idle() -> Option<std::time::Duration> {

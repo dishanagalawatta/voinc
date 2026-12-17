@@ -83,6 +83,7 @@ impl Feature {
             Self::ModesEditor => "Modes editor",
             Self::SkipShortRewrites => "Paste short dictations fast",
             Self::DropTranscribe => "Transcribe dropped audio",
+            Self::GoogleTranscribe => "Google Transcribe",
             Self::KeepCancelledWords => "Keep cancelled words",
             Self::VocabularyFiles => "Vocabulary files",
             Self::VocabularyMenu => "Vocabulary menu",
@@ -353,6 +354,9 @@ impl Feature {
             Self::DropTranscribe => {
                 "Drop a WAV, MP3, AAC, M4A, MP4, MOV, AIFF, CAF, FLAC, OGG, Opus, WebM, or MKV file on the Voinc window to save its transcript as a text file next to it"
             }
+            Self::GoogleTranscribe => {
+                "Transcribe with Google's Gemini models in the cloud, using your Gemini API key. Your audio goes to Google."
+            }
             Self::KeepCancelledWords => {
                 "A cancelled dictation keeps what you said in History, labeled Cancelled"
             }
@@ -380,7 +384,9 @@ impl Feature {
             Self::AnnotateRepeatSend => {
                 "Sends a capture to the session you picked for the same site, terminal folder, or app in the last five minutes"
             }
-            Self::Signature => "Add a line to the end of each dictation, such as \"Sent from Voinc\"",
+            Self::Signature => {
+                "Add a line to the end of each dictation, such as \"Sent from Voinc\""
+            }
             Self::DictationStyle => {
                 "Format every dictation as Polished, Casual, Notes, or Verbatim, like the iPhone app, without an AI model"
             }

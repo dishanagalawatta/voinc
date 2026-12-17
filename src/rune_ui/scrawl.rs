@@ -1227,12 +1227,9 @@ mod tests {
         let off = pane("mac-scrawl");
         assert!(off.find("agents").is_none());
         assert!(off.find("agents-install").is_none());
-        assert!(
-            !texts(&off)
-                .iter()
-                .any(|text| text
-                    == "Let coding agents read your captures with the voinc-annotate skill")
-        );
+        assert!(!texts(&off).iter().any(
+            |text| text == "Let coding agents read your captures with the voinc-annotate skill"
+        ));
 
         let on = pane("mac-scrawl-agents");
         assert!(on.find("agents").is_some());

@@ -1486,4 +1486,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Suggested", "Önerilen"),
     ("Recent", "Son kullanılanlar"),
     ("Search sessions…", "Oturumlarda ara…"),
+    ("Runs in Google's cloud", "Google bulutunda çalışır"),
+    ("Google's Gemini, transcribing in the cloud with your API key", "Google Gemini, API anahtarınızla bulutta yazıya döküyor"),
+    ("Google Transcribe", "Google Transcribe"),
+    ("Transcribe with Google's Gemini models in the cloud, using your Gemini API key. Your audio goes to Google.", "Google Gemini modelleriyle bulutta yazıya dökün, Gemini API anahtarınızı kullanarak. Sesiniz Google'a gider."),
+    ("API key", "API anahtarı"),
+    ("Paste your Gemini API key", "Gemini API anahtarınızı yapıştırın"),
+    ("Add your Gemini API key in Labs › Google Transcribe", "Gemini API anahtarınızı Labs › Google Transcribe bölümüne ekleyin"),
+    ("Skip live streaming", "Canlı akışı atla"),
 ];

@@ -317,7 +317,8 @@ mod tests {
         let folder =
             std::env::temp_dir().join(format!("voinc-recording-save-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
-        let source = std::env::temp_dir().join(format!("voinc-recording-{}.mp4", std::process::id()));
+        let source =
+            std::env::temp_dir().join(format!("voinc-recording-{}.mp4", std::process::id()));
         std::fs::write(&source, b"movie").unwrap();
         let (first, mux_failed_1) = save(&source, &[], &folder).unwrap();
         let (second, mux_failed_2) = save(&source, &[], &folder).unwrap();
@@ -370,7 +371,8 @@ mod tests {
 
     #[test]
     fn computer_audio_under_minus_75_dbfs_is_silence() {
-        let dir = std::env::temp_dir().join(format!("voinc-recording-level-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("voinc-recording-level-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let level = dir.join("level.wav");

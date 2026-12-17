@@ -1874,7 +1874,8 @@ fn floor_wordless_handoff_splits_confirmed_untimed_turn_and_abstains_on_disagree
     use crate::meeting::speakers::handoff::resolve_entries;
     use crate::meeting::speakers::names::name_lines;
 
-    let dir = std::env::temp_dir().join(format!("voinc-vp-wordless-handoff-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("voinc-vp-wordless-handoff-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     let onnx = dir.join("synth.onnx");
