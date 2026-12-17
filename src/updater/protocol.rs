@@ -525,7 +525,7 @@ mod tests {
         let manifest = "https://anoma.ly/release/hex/desktop/stable.json";
         assert_eq!(
             resolve_url(manifest, "/release/voinc/files/abc/Voinc.zip").as_deref(),
-            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
+            Some("https://anoma.ly/release/voinc/files/abc/Voinc.zip")
         );
         assert_eq!(
             resolve_url(
@@ -533,15 +533,15 @@ mod tests {
                 "/release/voinc/files/abc/Voinc.zip"
             )
             .as_deref(),
-            Some("https://dev.anoma.ly/release/hex/files/abc/Hex.zip")
+            Some("https://dev.anoma.ly/release/voinc/files/abc/Voinc.zip")
         );
         assert_eq!(
             resolve_url(manifest, "../files/abc/Voinc.zip").as_deref(),
-            Some("https://anoma.ly/release/hex/files/abc/Hex.zip")
+            Some("https://anoma.ly/release/hex/files/abc/Voinc.zip")
         );
         assert_eq!(
             resolve_url(manifest, "files/abc/Voinc.zip").as_deref(),
-            Some("https://anoma.ly/release/hex/desktop/files/abc/Hex.zip")
+            Some("https://anoma.ly/release/hex/desktop/files/abc/Voinc.zip")
         );
         assert_eq!(
             resolve_url(manifest, "https://anoma.ly/release/hex/files/abc/Hex.zip").as_deref(),

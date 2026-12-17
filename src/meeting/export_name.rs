@@ -568,7 +568,7 @@ mod tests {
             let shown = file_title(title);
             assert_eq!(
                 shown,
-                "Tech Conference Timing and Costs - small talk tech, artifacts feature, voinc word"
+                "Tech Conference Timing and Costs - small talk tech, artifacts feature, voinc"
             );
             assert!(!shown.ends_with(" f") && !shown.ends_with(" fi"), "{shown}");
             assert_whole_words(title, &shown);

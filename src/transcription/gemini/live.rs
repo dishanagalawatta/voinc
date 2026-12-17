@@ -438,8 +438,11 @@ struct Shared {
 struct State {
     /// Google accepted the setup.
     setup: bool,
-    /// Every finalized turn, in order, joined.
-    turns: String,
+    /// The whole document Google has finalized so far. In SMART mode every
+    /// `inputTranscription` is the complete updated replacement text, not
+    /// just the newest utterance, so a finalization replaces this rather
+    /// than joining it.
+    document: String,
     /// The current utterance's speculative text.
     interim: String,
     /// When Google last spoke: the quiet rule ends a finalize without a
@@ -506,12 +509,12 @@ impl Shared {
         }
     }
 
-    /// The stream's text so far: finalized turns, then the current
+    /// The stream's text so far: the finalized document, then the current
     /// utterance's speculative text.
     fn partial(&self) -> Partial {
         let state = self.state.lock().unwrap_or_else(|error| error.into_inner());
         Partial {
-            stable: state.turns.clone(),
+            stable: state.document.clone(),
             tentative: state.interim.clone(),
         }
     }
@@ -528,12 +531,12 @@ impl Shared {
 }
 
 impl State {
-    /// The session's whole text: committed turns, then the utterance still
-    /// speculative. After the stream end that speculation is the only text
-    /// for an utterance Google never committed, and dropping it would lose
-    /// what was said.
+    /// The session's whole text: the finalized document, then the utterance
+    /// still speculative. After the stream end that speculation is the only
+    /// text for an utterance Google never committed, and dropping it would
+    /// lose what was said.
     fn answer(&self) -> String {
-        let mut text = self.turns.clone();
+        let mut text = self.document.clone();
         let piece = self.interim.trim();
         if !piece.is_empty() {
             if !text.is_empty() {
@@ -544,16 +547,19 @@ impl State {
         text
     }
 
-    /// Google finalized one utterance: its text joins the turns.
+    /// Google finalized a speech turn. The setup asks for SMART mode, where
+    /// `inputTranscription` carries the complete updated replacement text for
+    /// the session so far (`VERBATIM` would carry just this turn), so the new
+    /// text replaces the document instead of joining it and an earlier
+    /// turn's words never repeat. An empty event is ignored rather than
+    /// clearing the document: a spurious empty turn must not wipe a
+    /// dictation, and only a finalization that leaves text rewrites it.
     fn hear(&mut self, text: &str, shared: &Shared) {
         let piece = text.trim();
         if piece.is_empty() {
             return;
         }
-        if !self.turns.is_empty() {
-            self.turns.push(' ');
-        }
-        self.turns.push_str(piece);
+        self.document = piece.to_owned();
         self.interim.clear();
         self.spoke(shared);
     }
@@ -567,16 +573,17 @@ impl State {
 
     /// A turn completed. The utterance's text normally arrived finalized
     /// (`inputTranscription`) first, but a turn whose text only ever came as
-    /// speculation still happened: commit it before the next turn's
-    /// speculation replaces it.
+    /// speculation still happened: append it to the document before the next
+    /// turn's speculation replaces it. A later SMART finalization replaces
+    /// the whole document, so this fallback cannot duplicate text.
     fn turn_complete(&mut self, shared: &Shared) {
         let pending = std::mem::take(&mut self.interim);
         let piece = pending.trim();
         if !piece.is_empty() {
-            if !self.turns.is_empty() {
-                self.turns.push(' ');
+            if !self.document.is_empty() {
+                self.document.push(' ');
             }
-            self.turns.push_str(piece);
+            self.document.push_str(piece);
         }
         self.spoke(shared);
     }
@@ -693,6 +700,8 @@ fn handle_event(text: &str, shared: &Shared, sent_end: bool) -> bool {
                 .unwrap_or_else(|error| error.into_inner());
             state.speculate(text, shared);
         }
+        // SMART mode's final transcript is the complete document so far, so
+        // `hear` replaces what came before instead of appending to it.
         if let Some(text) = content
             .get("inputTranscription")
             .and_then(|finalized| finalized.get("text"))
@@ -844,6 +853,12 @@ fn session(
 mod tests {
     use super::*;
 
+    /// Applies one SMART-mode finalization, the complete document so far.
+    fn finalize(shared: &Shared, text: &str) {
+        let event = serde_json::json!({"serverContent": {"inputTranscription": {"text": text}}});
+        handle_event(&event.to_string(), shared, false);
+    }
+
     /// Google's live session arms and streams over binary WebSocket frames
     /// whose payloads are the events' JSON (observed on the wire). The first
     /// binary frame, `setupComplete`, is what arms the session at all; a
@@ -872,7 +887,7 @@ mod tests {
             .state
             .lock()
             .unwrap_or_else(|error| error.into_inner());
-        assert_eq!(state.turns, "The latest tech build is ready to test.");
+        assert_eq!(state.document, "The latest tech build is ready to test.");
         assert_eq!(state.interim, "", "a finalized turn clears the interim");
         assert!(state.setup);
     }
@@ -943,6 +958,104 @@ mod tests {
         assert_eq!(answer, "The latest tech build is ready to test.");
     }
 
+    /// SMART mode's finalized `inputTranscription` is the complete updated
+    /// replacement text for the session so far, not just the newest
+    /// utterance: a second finalization replaces the first and never repeats
+    /// its opening. This is the exact shape of history entry 39, which pasted
+    /// "A. B. A. B. C." before the fix.
+    #[test]
+    fn smart_final_transcriptions_replace_the_document() {
+        let shared = Shared::default();
+        let first = "We need to fully revamp the card template selector. \
+                     Instead of text labels, we need a selector that previews the card.";
+        let second = "We need to fully revamp the card template selector. \
+                      Instead of text labels, we need a selector that previews the card. \
+                      Decide, not just a bunch of text.";
+        finalize(&shared, first);
+        finalize(&shared, second);
+        let state = shared
+            .state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        assert_eq!(state.document, second);
+        assert_eq!(
+            state
+                .document
+                .matches("We need to fully revamp the card template selector.")
+                .count(),
+            1,
+            "the opening must not repeat"
+        );
+    }
+
+    /// A spoken edit can make the document shorter; replacing is what keeps
+    /// the edit's result instead of appending the new text to the old one.
+    #[test]
+    fn a_smart_voice_edit_replaces_the_earlier_document() {
+        let shared = Shared::default();
+        finalize(
+            &shared,
+            "The new park downtown is finally open, and I've heard it has some \
+             really cool features.",
+        );
+        finalize(&shared, "The park is open.");
+        let state = shared
+            .state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        assert_eq!(state.document, "The park is open.");
+    }
+
+    /// Two SMART finalizations, then the turn end after the stream end: the
+    /// answer is the latest complete document, never the earlier one joined
+    /// ahead of it.
+    #[test]
+    fn a_generation_complete_settles_the_latest_smart_document() {
+        let shared = Shared::default();
+        finalize(
+            &shared,
+            "We need to fully revamp the card template selector.",
+        );
+        finalize(
+            &shared,
+            "We need to fully revamp the card template selector. Decide, not just a \
+             bunch of text.",
+        );
+        assert!(handle_event(
+            r#"{"serverContent":{"generationComplete":true}}"#,
+            &shared,
+            true,
+        ));
+        let state = shared
+            .state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        let answer = state
+            .result
+            .as_ref()
+            .and_then(|result| result.as_ref().ok())
+            .expect("the turn end settled the session");
+        assert_eq!(
+            answer,
+            "We need to fully revamp the card template selector. Decide, not just a bunch of text."
+        );
+    }
+
+    /// An empty finalization is not a document clear: a spurious empty turn
+    /// must not wipe a dictation. (A spoken edit that leaves text still
+    /// replaces the document through the same path.)
+    #[test]
+    fn an_empty_final_transcription_keeps_the_document() {
+        let shared = Shared::default();
+        finalize(&shared, "The latest tech build is ready to test.");
+        finalize(&shared, "");
+        let state = shared
+            .state
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        assert_eq!(state.document, "The latest tech build is ready to test.");
+    }
+
     /// The settled answer keeps an utterance Google speculated but never
     /// committed: after the stream end that speculation is the only text for
     /// it, and dropping it would lose what was said.
@@ -982,14 +1095,14 @@ mod tests {
             .state
             .lock()
             .unwrap_or_else(|error| error.into_inner());
-        assert_eq!(state.turns, "The latest");
+        assert_eq!(state.document, "The latest");
         assert_eq!(state.interim, "");
     }
 
     /// The owner's finalize wait: once Google has gone quiet its whole text
-    /// — committed turns and the speculative utterance — is the answer;
-    /// while its last event is still recent the deadline is a failure, the
-    /// whole clip's batch transcription covers it.
+    /// — the finalized document and the speculative utterance — is the
+    /// answer; while its last event is still recent the deadline is a
+    /// failure, the whole clip's batch transcription covers it.
     #[test]
     fn the_finalize_wait_answers_quiet_text_and_fails_recent_activity() {
         let shared = Shared::default();
@@ -999,7 +1112,7 @@ mod tests {
                 .state
                 .lock()
                 .unwrap_or_else(|error| error.into_inner());
-            state.turns = "Earlier words".into();
+            state.document = "Earlier words".into();
             state.interim = "the latest".into();
         }
         // No event yet: Google never spoke, so the quiet rule reads.

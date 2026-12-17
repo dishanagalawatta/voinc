@@ -36,8 +36,9 @@ Labs > Google Transcribe (off)                       // labs.google_transcribe
 │   picker value button stays
 ├── Dictate (hold) -> the capture rides one Gemini Live WebSocket session:
 │   setup (model, language hint, custom vocabulary, SMART mode), then 16 kHz
-│   mono PCM fed as base64; interim text replaces the words so far and each
-│   turn's final text appends
+│   mono PCM fed as base64; interim text replaces the current hypothesis,
+│   and each finalized turn replaces the whole document so far (SMART mode's
+│   complete updated transcript), never appending an earlier copy
 │   ├── Any stream failure — refused setup, a stalled or capped connection, a
 │   │   missed finish — is an ordinary stream error, and the whole clip
 │   │   decides, transcribed by batch as every runtime's fallback does
@@ -96,8 +97,14 @@ own stream machinery: the engine feeds it while the capture runs, a finish
 finalizes, and every rule the GGUF streams follow — deadlines, falling back
 to the whole clip, nothing pasting before the final text — applies unchanged,
 because it is the same code with a different transport under it. Google's
-Live API does not give word timestamps; interim text replaces and turn text
-appends, so the fallback's whole clip supplies anything the session dropped.
+Live API does not give word timestamps; the setup asks for SMART mode, where
+each finalized `inputTranscription` is the complete updated document for the
+session so far, not just the newest utterance (`VERBATIM` would emit only
+that turn). Voinc replaces the document with it — joining turns duplicated a
+long capture's opening — while interim text keeps replacing the current
+hypothesis, so the fallback's whole clip supplies anything the session
+dropped. An empty finalization is ignored rather than clearing the document,
+so a spurious empty turn cannot wipe a dictation.
 Google sends every live event — `setupComplete` included — as a binary
 WebSocket frame whose payload is the events' JSON, and accepts the same
 JSON in text frames going out; the session parses both frame types the
@@ -219,5 +226,10 @@ probe stays out of the tree.
 Still not observed: a macOS meeting with Gemini selected, `voinc
 transcribe` over a real long file (segment splitting against Google's
 truncation behavior), and the free tier's rate limit. The Live session's
-state machine (its reads between writes, tunnel timeouts, and turn
-assembly) has no unit tests — the engine's stream rules around it do.
+turn assembly is unit-tested in
+[live.rs](../src/transcription/gemini/live.rs):
+`smart_final_transcriptions_replace_the_document` (history entry 39's exact
+shape), `a_smart_voice_edit_replaces_the_earlier_document`,
+`a_generation_complete_settles_the_latest_smart_document`, and
+`an_empty_final_transcription_keeps_the_document`; its reads between writes
+and tunnel timeouts remain covered by the engine's stream rules around it.

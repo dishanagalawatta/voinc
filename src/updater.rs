@@ -1809,7 +1809,7 @@ mod tests {
     fn the_manifest_url_names_app_artifact_and_channel() {
         assert_eq!(
             manifest_url("stable"),
-            "https://anoma.ly/release/hex/desktop/stable.json"
+            "https://anoma.ly/release/voinc/desktop/stable.json"
         );
     }
 }
