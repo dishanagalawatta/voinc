@@ -314,15 +314,15 @@ fn connect(config: &Config) -> Result<SessionSocket, GeminiError> {
 fn tcp_stream(deadline: &Instant) -> Result<Underlying, GeminiError> {
     let left = || deadline.saturating_duration_since(Instant::now());
     let Some(proxy) = net::proxy_for(WS_URL) else {
-        let address = first_address(API_HOST, 443)?;
-        let socket = TcpStream::connect_timeout(&address, left())
+        let addrs = addresses(API_HOST, 443)?;
+        let socket = crate::net::connect_any(&addrs, Some(left()))
             .map_err(|error| GeminiError::Unreachable(unreachable(&error)))?;
         return Ok(Box::new(socket));
     };
     match proxy.protocol() {
         ureq::ProxyProtocol::Http | ureq::ProxyProtocol::Https => {
-            let address = first_address(proxy.host(), proxy.port())?;
-            let socket = TcpStream::connect_timeout(&address, left()).map_err(|error| {
+            let addrs = addresses(proxy.host(), proxy.port())?;
+            let socket = crate::net::connect_any(&addrs, Some(left())).map_err(|error| {
                 GeminiError::Unreachable(format!("the proxy refused ({error})"))
             })?;
             let _ = socket.set_read_timeout(Some(left()));
@@ -370,13 +370,22 @@ fn unreachable(error: &std::io::Error) -> String {
     }
 }
 
-fn first_address(host: &str, port: u16) -> Result<std::net::SocketAddr, GeminiError> {
+/// Every address `host` resolves to, in DNS order: trying only the first
+/// let a blackholed address family (DNS often puts IPv6 first) spend the
+/// whole connect budget before the working family was ever tried, so the
+/// caller races them all through `net::connect_any` instead.
+fn addresses(host: &str, port: u16) -> Result<Vec<std::net::SocketAddr>, GeminiError> {
     use std::net::ToSocketAddrs as _;
-    (host, port)
+    let addrs: Vec<std::net::SocketAddr> = (host, port)
         .to_socket_addrs()
         .map_err(|error| GeminiError::Unreachable(unreachable(&error)))?
-        .next()
-        .ok_or_else(|| GeminiError::Unreachable("the name couldn't be looked up".into()))
+        .collect();
+    if addrs.is_empty() {
+        return Err(GeminiError::Unreachable(
+            "the name couldn't be looked up".into(),
+        ));
+    }
+    Ok(addrs)
 }
 
 /// Asks a CONNECT proxy to carry the stream to Google, and waits for its

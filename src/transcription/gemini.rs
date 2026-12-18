@@ -38,7 +38,7 @@ use crate::transcription::transcript::Transcript;
 /// The batch model, as the Interactions API names it.
 pub(crate) const BATCH_MODEL: &str = "gemini-3.5-transcribe";
 /// The Live API's streaming model, under `models/`.
-pub(crate) const LIVE_MODEL: &str = "models/gemini-3.5-transcribe-live";
+pub(crate) const LIVE_MODEL: &str = "models/gemini-transcribe-live-1";
 /// The API's origin; its host is also where the WebSocket connects.
 pub(crate) const API_HOST: &str = "generativelanguage.googleapis.com";
 /// The Interactions endpoint a whole clip goes to.

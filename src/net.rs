@@ -11,6 +11,7 @@
 //!   (including a PAC file or WPAD) and macOS' network proxy settings.
 //! - Failures named for a person: "Couldn't reach huggingface.co: …".
 
+mod connect;
 mod download;
 mod proxy;
 #[cfg(target_os = "windows")]
@@ -19,6 +20,9 @@ mod tls12;
 use std::time::Duration;
 
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
+use ureq::unversioned::transport::{ConnectProxyConnector, Connector, NativeTlsConnector};
+
+pub(crate) use connect::{RacingTcpConnector, WarnOnSocksProxy, connect_any};
 
 pub use download::{Download, download};
 pub use proxy::proxy_for;
@@ -35,19 +39,38 @@ pub fn agent(url: &str, configure: impl FnOnce(Config) -> Config) -> ureq::Agent
 #[cfg(target_os = "windows")]
 use tls12::agent as with_tls;
 
-/// An agent with ureq's own connections and platform TLS.
+/// An agent with platform TLS over racing connections: ureq's own chain
+/// (CONNECT proxy, TCP, native TLS) with [`RacingTcpConnector`] standing in
+/// for its `TcpConnector`, whose budget split lets a blackholed address
+/// family starve the working one (see `connect`).
 #[cfg(not(target_os = "windows"))]
 fn with_tls(config: ureq::config::Config) -> ureq::Agent {
-    config.into()
+    let connector =
+        ().chain(WarnOnSocksProxy)
+            .chain(ConnectProxyConnector::default())
+            .chain(RacingTcpConnector)
+            .chain(NativeTlsConnector::default());
+    ureq::Agent::with_parts(
+        config,
+        connector,
+        ureq::unversioned::resolver::DefaultResolver::default(),
+    )
 }
 
 /// An agent that only connects to this computer: no proxy, and every name,
 /// redirects included, must resolve to loopback addresses alone
 /// ([`LoopbackResolver`]), checked on the addresses it then connects to.
 pub fn loopback_agent(configure: impl FnOnce(Config) -> Config) -> ureq::Agent {
+    // The same bespoke chain as `with_tls` above, duplicated because the
+    // concrete chain type can't be a shared function's return.
+    let connector =
+        ().chain(WarnOnSocksProxy)
+            .chain(ConnectProxyConnector::default())
+            .chain(RacingTcpConnector)
+            .chain(NativeTlsConnector::default());
     ureq::Agent::with_parts(
         configure(base().proxy(None)).build(),
-        ureq::unversioned::transport::DefaultConnector::new(),
+        connector,
         LoopbackResolver,
     )
 }

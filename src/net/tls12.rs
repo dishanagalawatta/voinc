@@ -18,8 +18,10 @@ use native_tls::{HandshakeError, Protocol, TlsConnector, TlsStream};
 use ureq::unversioned::resolver::DefaultResolver;
 use ureq::unversioned::transport::{
     Buffers, ConnectProxyConnector, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout,
-    TcpConnector, Transport, TransportAdapter,
+    Transport, TransportAdapter,
 };
+
+use crate::net::RacingTcpConnector;
 
 /// The newest TLS version Voinc's HTTPS asks Schannel for.
 pub const MAX: Protocol = Protocol::Tlsv12;
@@ -29,7 +31,7 @@ pub const MAX: Protocol = Protocol::Tlsv12;
 pub fn agent(config: ureq::config::Config) -> ureq::Agent {
     let connector =
         ().chain(ConnectProxyConnector::default())
-            .chain(TcpConnector::default())
+            .chain(RacingTcpConnector)
             .chain(Tls12);
     ureq::Agent::with_parts(config, connector, DefaultResolver::default())
 }
