@@ -671,7 +671,7 @@ impl LinuxPaster {
                 },
             );
         }
-        let result = self.send_paste(mime, bytes, shift);
+        let result = self.send_paste(mime, bytes, shift, selection, !keep);
         // The target requests the selection after the shortcut, so the next
         // transcript waits before replacing it. A bounded settling policy,
         // not an ACK; a lone paste returns at once.
@@ -688,18 +688,50 @@ impl LinuxPaster {
         result
     }
 
-    fn send_paste(&mut self, mime: Mime, bytes: &[u8], shift: bool) -> Result<()> {
+    fn send_paste(
+        &mut self,
+        mime: Mime,
+        bytes: &[u8],
+        shift: bool,
+        selection: Selection,
+        transient: bool,
+    ) -> Result<()> {
         let paste_with_shift = shift || self.paste_with_shift.load(Ordering::Relaxed);
         match &mut self.backend {
-            Backend::X11(paster) => {
-                paster.paste(mime, bytes, &self.stop, &self.keys, paste_with_shift)?
-            }
+            Backend::X11(paster) => paster.paste(
+                mime,
+                bytes,
+                &self.stop,
+                &self.keys,
+                paste_with_shift,
+                transient,
+            )?,
             Backend::Wayland(wayland) => {
-                require_wl_copy()?;
-                let mut copy = Command::new("wl-copy");
-                copy.args(["--type", mime.wayland()]);
-                run_helper(copy, bytes, &self.stop, HELPER_TIMEOUT)
-                    .wrap_err("could not own the Wayland clipboard; install wl-clipboard and check compositor support")?;
+                // A paste that the restore will replace is offered with the
+                // secret marker where Voinc can own the selection itself
+                // (data-control, or XWayland on GNOME), so clipboard
+                // managers do not record it; `wl-copy` offers one format
+                // only and stays the fallback where that is unavailable.
+                let served_transient = transient
+                    && match selection.serve_transient(mime.wayland(), bytes) {
+                        Ok(()) => true,
+                        Err(error) => {
+                            tracing::debug!(
+                                error = format!("{error:#}"),
+                                "could not own the clipboard with the secret marker; falling back to wl-copy"
+                            );
+                            false
+                        }
+                    };
+                if served_transient {
+                    thread::sleep(Duration::from_millis(60));
+                } else {
+                    require_wl_copy()?;
+                    let mut copy = Command::new("wl-copy");
+                    copy.args(["--type", mime.wayland()]);
+                    run_helper(copy, bytes, &self.stop, HELPER_TIMEOUT)
+                        .wrap_err("could not own the Wayland clipboard; install wl-clipboard and check compositor support")?;
+                }
                 // wl-copy's parent exits only after the selection is installed.
                 // Never read a pipe inherited by its clipboard-serving daemon.
                 self.keys.settle(&self.stop)?;
@@ -807,20 +839,29 @@ impl X11Paster {
         stop: &AtomicBool,
         keys: &ShortcutKeys,
         paste_with_shift: bool,
+        transient: bool,
     ) -> Result<()> {
         self.wait_for_modifier_release(stop, keys)?;
-        let atoms = &self.clipboard.getter.atoms;
-        let target = match mime {
-            Mime::Text => atoms.utf8_string,
-            Mime::Png => self
-                .clipboard
-                .getter
-                .get_atom("image/png")
-                .wrap_err("could not name the X11 image/png target")?,
+        // A paste the restore will replace is served with the secret marker,
+        // so clipboard managers do not record it; falling back to the
+        // single-target store where that serve fails.
+        let selection = Selection::X11 {
+            transcript_owner: self.clipboard.setter.window,
         };
-        self.clipboard
-            .store(atoms.clipboard, target, bytes)
-            .wrap_err("could not own the X11 clipboard")?;
+        let served_transient = transient
+            && match selection.serve_transient(mime.wayland(), bytes) {
+                Ok(()) => true,
+                Err(error) => {
+                    tracing::debug!(
+                        error = format!("{error:#}"),
+                        "could not own the X11 clipboard with the secret marker; falling back to a plain store"
+                    );
+                    false
+                }
+            };
+        if !served_transient {
+            self.store(mime, bytes)?;
+        }
         thread::sleep(Duration::from_millis(60));
         let mut sequence = vec![(KEY_PRESS, self.control)];
         if paste_with_shift {
@@ -832,6 +873,23 @@ impl X11Paster {
         }
         sequence.push((KEY_RELEASE, self.control));
         self.send_keys(&sequence)
+    }
+
+    /// Owns the X11 clipboard with `bytes` under `mime`'s target alone: the
+    /// fallback where a transient paste cannot be served with the marker.
+    fn store(&mut self, mime: Mime, bytes: &[u8]) -> Result<()> {
+        let atoms = &self.clipboard.getter.atoms;
+        let target = match mime {
+            Mime::Text => atoms.utf8_string,
+            Mime::Png => self
+                .clipboard
+                .getter
+                .get_atom("image/png")
+                .wrap_err("could not name the X11 image/png target")?,
+        };
+        self.clipboard
+            .store(atoms.clipboard, target, bytes)
+            .wrap_err("could not own the X11 clipboard")
     }
 
     /// Sends `sequence` in order. A call that fails may still reach the
