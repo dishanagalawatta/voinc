@@ -190,7 +190,7 @@ impl Backup {
         );
         let targets = Targets::new();
         for slot in SLOTS {
-            let change = self.voinc.change(slot);
+            let change = self.hex.change(slot);
             let expected_after = Some(targets.for_slot(slot).clone());
             ensure!(
                 change.after == expected_after,
@@ -556,7 +556,7 @@ fn replace_with(
     };
     let backup = Backup {
         version: BACKUP_VERSION,
-        voinc,
+        hex: voinc,
         os,
     };
     backup.validate()?;
@@ -624,7 +624,7 @@ fn restore_with(
     let mut next = current.clone();
     let mut hex_changed = false;
     for slot in SLOTS {
-        let change = backup.voinc.change(slot);
+        let change = backup.hex.change(slot);
         let current_binding = settings_binding(current, slot).cloned();
         if current_binding == change.after && current_binding != change.before {
             set_settings_binding(&mut next, slot, change.before.clone())?;
