@@ -231,6 +231,44 @@ index fc4db82c4..4fed3c52e 100644
          assert_eq!(list.title, "All sessions");
          assert_eq!(
              list.rows().map(|d| d.name.as_str()).collect::<Vec<_>>(),
+diff --git a/src/rune_ui/find_popover/catalog.rs b/src/rune_ui/find_popover/catalog.rs
+index 0897647f8..a936f7661 100644
+--- a/src/rune_ui/find_popover/catalog.rs
++++ b/src/rune_ui/find_popover/catalog.rs
+@@ -193,6 +193,18 @@ fn general(ui: &Ui, c: &mut Catalog) {
+             c.add(g, "annotate", commands, tr_both("Annotate"))
+                 .keywords("annotate shortcut hotkey keybind command capture screen");
+         }
++        // On GNOME without a shortcuts portal the row below the note
++        // writes the commands into GNOME's own custom shortcuts
++        // (settings.rs); index it like the command rows beside it.
++        if crate::rune_ui::settings::on_gnome() {
++            c.add(
++                g,
++                "gnome-shortcuts",
++                commands,
++                tr_both("GNOME keyboard shortcuts"),
++            )
++            .keywords("gnome linux custom shortcuts keyboard");
++        }
+     }
+     if ui.records_shortcuts() {
+         c.add(g, "dictation-shortcut", None, tr_both("Dictation shortcut"))
+diff --git a/src/rune_ui/settings.rs b/src/rune_ui/settings.rs
+index ea5d60e92..8a0f17a5c 100644
+--- a/src/rune_ui/settings.rs
++++ b/src/rune_ui/settings.rs
+@@ -23,8 +23,8 @@ use crate::transcription::models::{self as transcription_models, ModelPreparatio
+ 
+ mod grants;
+ 
+-pub(super) use self::grants::{gnome_clash_note, granted};
+-use self::grants::{on_gnome, portal_grant};
++use self::grants::portal_grant;
++pub(super) use self::grants::{gnome_clash_note, granted, on_gnome};
+ 
+ static CHECK: &rune::Icon = &rune_theme_opencode::icons::CHECK_SMALL;
+ 
 diff --git a/src/updater.rs b/src/updater.rs
 index 613efac57..e7355d1dc 100644
 --- a/src/updater.rs
