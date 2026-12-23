@@ -107,7 +107,9 @@ fn unsupported(key: &Key, env: &Environment<'_>) -> Option<ControlError> {
              saves directly to screenshots.folder, and has no video editor"
                 .to_owned()
         } else {
-            format!("does nothing on this OS: it needs {capability}, which Voinc has only elsewhere")
+            format!(
+                "does nothing on this OS: it needs {capability}, which Voinc has only elsewhere"
+            )
         }
     };
     Some(ControlError::new("unsupported", format!("`{name}` {why}")))

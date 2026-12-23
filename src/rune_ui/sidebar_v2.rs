@@ -55,10 +55,25 @@ macro_rules! glyph {
     };
 }
 
-glyph!(GENERAL, "voinc-sidebar-general", 16.0, "sidebar-general.svg");
+glyph!(
+    GENERAL,
+    "voinc-sidebar-general",
+    16.0,
+    "sidebar-general.svg"
+);
 glyph!(OUTPUT, "voinc-sidebar-output", 18.0, "sidebar-output.svg");
-glyph!(HISTORY, "voinc-sidebar-history", 16.0, "sidebar-history.svg");
-glyph!(CAPTURE, "voinc-sidebar-capture", 16.0, "sidebar-capture.svg");
+glyph!(
+    HISTORY,
+    "voinc-sidebar-history",
+    16.0,
+    "sidebar-history.svg"
+);
+glyph!(
+    CAPTURE,
+    "voinc-sidebar-capture",
+    16.0,
+    "sidebar-capture.svg"
+);
 glyph!(
     WHATS_NEW,
     "voinc-sidebar-whats-new",

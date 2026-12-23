@@ -21,6 +21,7 @@ Start with the document for your task.
 - [`cli.md`](cli.md): `voinc` control CLI and `POST /control` protocol contract.
 - [`transcript-cli.md`](transcript-cli.md): read-only `voinc history` and `voinc meetings` JSON contracts.
 - [`streams.md`](streams.md): live `/streams` pushed-audio transcription contract.
+- [`google-transcribe.md`](google-transcribe.md): Labs › Google Transcribe, Google's Gemini speech models behind the person's own API key (fork feature).
 - [`voinc-annotation.md`](voinc-annotation.md): `.hexannotation` v1 package format, legacy `.scrawl` discovery, and router boundaries.
 - [`opencode-compatibility.md`](opencode-compatibility.md): OpenCode loopback service discovery (including Windows WSL) and HTTP generation contract.
 - [`specs/local-transcription-service.md`](specs/local-transcription-service.md): embedded local transcription service protocol and host lifecycle guarantees.

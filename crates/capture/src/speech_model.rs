@@ -528,7 +528,12 @@ mod tests {
         assert!(dictation.retry && dictation.reason.contains("Turn on Dictation"));
         // macOS 15 without Speech Recognition: transcribed again once it's allowed.
         let off = missing("permission", "en_US", Some("Speech Recognition is off"));
-        assert!(off.retry && off.reason.starts_with("Speech Recognition is off for Voinc."));
+        assert!(
+            off.retry
+                && off
+                    .reason
+                    .starts_with("Speech Recognition is off for Voinc.")
+        );
         for reason in [
             &downloading.reason,
             &unsupported.reason,

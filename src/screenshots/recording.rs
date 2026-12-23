@@ -364,7 +364,8 @@ mod tests {
 
     #[test]
     fn write_movie_copies_the_silent_source_and_exports_never_overwrite() {
-        let root = std::env::temp_dir().join(format!("voinc-recording-save-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("voinc-recording-save-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let folder = root.join("exports");
         std::fs::create_dir_all(&root).unwrap();
@@ -423,7 +424,8 @@ mod tests {
 
     #[test]
     fn computer_audio_under_minus_75_dbfs_is_silence() {
-        let dir = std::env::temp_dir().join(format!("voinc-recording-level-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("voinc-recording-level-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let level = dir.join("level.wav");

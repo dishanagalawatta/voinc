@@ -457,8 +457,10 @@ mod tests {
 
     #[test]
     fn two_hit_flywheel_promotes_to_sounds_like_only_on_second_edit_and_respects_lab_gate() {
-        let dir =
-            std::env::temp_dir().join(format!("voinc-correction-flywheel-{}-1", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "voinc-correction-flywheel-{}-1",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         let pairs_path = dir.join("correction-pairs.json");
 
@@ -524,8 +526,10 @@ mod tests {
         };
         use crate::dictation::correction_terms::ConfusionCandidate;
 
-        let dir =
-            std::env::temp_dir().join(format!("voinc-correction-flywheel-{}-2", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "voinc-correction-flywheel-{}-2",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         let pairs_path = dir.join("correction-pairs.json");
 

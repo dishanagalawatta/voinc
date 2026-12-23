@@ -489,7 +489,7 @@ pub fn imported() -> Vec<Imported> {
             definition: ModelRef::Custom(Arc::clone(&entry.definition)),
             architecture: match &entry.definition.runtime {
                 ModelRuntime::Gguf(artifact) => artifact.architecture,
-                ModelRuntime::AppleSpeech => "",
+                ModelRuntime::AppleSpeech | ModelRuntime::Gemini => "",
             },
             sha256: entry.manifest.sha256.clone(),
             source: entry.manifest.source.clone(),
@@ -542,6 +542,15 @@ fn fallback_reason_where(
         TranscriptionModelId::ParakeetUltra => {
             (!crate::labs::parakeet_ultra()).then_some(FallbackReason::LabsOff)
         }
+        TranscriptionModelId::GeminiTranscribe => {
+            if !crate::labs::google_transcribe() {
+                Some(FallbackReason::LabsOff)
+            } else if crate::transcription::gemini::api_key().is_none() {
+                Some(FallbackReason::Missing)
+            } else {
+                None
+            }
+        }
         _ => None,
     }
 }
@@ -551,7 +560,13 @@ fn fallback_reason_where(
 /// saved choice stays as it is until the person fixes it or picks another.
 pub fn runnable(selection: &TranscriptionSelection) -> TranscriptionSelection {
     if fallback_reason(selection).is_some() {
-        fallback()
+        let fallback = fallback();
+        tracing::warn!(
+            saved = %selection.model.as_str(),
+            running = %fallback.model.as_str(),
+            "the saved transcription model cannot run; running the default until it can"
+        );
+        fallback
     } else {
         selection.clone()
     }

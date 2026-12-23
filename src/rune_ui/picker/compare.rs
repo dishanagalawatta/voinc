@@ -225,7 +225,7 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str, panel_w
                 .font(p.k.ty.body_medium)
                 .color(p.text());
             let name = if compact { name.wrap() } else { name };
-            let head = col()
+            let mut head = col()
                 .key("head")
                 .h(head_h)
                 .px(col_px)
@@ -245,6 +245,17 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str, panel_w
                         .color(p.muted())
                         .wrap(),
                 );
+            if let Some(note) =
+                super::key_note(&entry.def, crate::labs::google_transcribe_in(&ui.settings))
+            {
+                head = head.child(
+                    text(note)
+                        .key("key-note")
+                        .font(p.k.ty.caption())
+                        .color(p.warning())
+                        .wrap(),
+                );
+            }
             // A group named by its model, so its action reads with it.
             let mut column = col()
                 .key(format!("model{index}"))
@@ -388,6 +399,17 @@ fn stacked(
                     .color(p.muted())
                     .wrap(),
             );
+        if let Some(note) =
+            super::key_note(&entry.def, crate::labs::google_transcribe_in(&ui.settings))
+        {
+            head = head.child(
+                text(note)
+                    .key("key-note")
+                    .font(p.k.ty.caption())
+                    .color(p.warning())
+                    .wrap(),
+            );
+        }
         let mut card = col()
             .key(format!("model{index}"))
             .role("group")
@@ -464,7 +486,7 @@ mod tests {
     }
 
     fn entries(language: &str) -> Vec<Entry> {
-        crate::transcription::models::picker_models(language)
+        crate::transcription::models::picker_models(language, false)
             .into_iter()
             .map(|(def, recommendation)| Entry {
                 supports: def.supports_language(language),

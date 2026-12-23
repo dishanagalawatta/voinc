@@ -1153,8 +1153,7 @@ mod tests {
 
     #[test]
     fn notes_markers_with_whitespace_preserve_transcript() {
-        let text =
-            "# Meeting\n<!-- voinc:notes -->\nold\n<!-- /voinc:notes --> \n## Transcript\nkeep me\n";
+        let text = "# Meeting\n<!-- voinc:notes -->\nold\n<!-- /voinc:notes --> \n## Transcript\nkeep me\n";
         let updated = super::apply_notes(text, "Meeting", "Meeting", "new\n");
         assert!(updated.contains("## Transcript\nkeep me\n"));
         assert!(!updated.contains("old"));

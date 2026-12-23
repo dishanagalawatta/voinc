@@ -177,7 +177,12 @@ mod tests {
             keys::parts(&["Ctrl", "K"])
         );
         assert_eq!(entry(&rows, "Quit Voinc").keys, keys::parts(&["Ctrl", "Q"]));
-        for hidden in ["Open Settings", "Close the window", "Minimize", "Hide Voinc"] {
+        for hidden in [
+            "Open Settings",
+            "Close the window",
+            "Minimize",
+            "Hide Voinc",
+        ] {
             assert!(
                 rows.iter().all(|entry| entry.action != hidden),
                 "{hidden} should be hidden on Linux"

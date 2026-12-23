@@ -808,7 +808,13 @@ mod tests {
         let (store, _) = store("clipboard");
         let id = ArtifactId::generate(ArtifactKind::Still);
         let (file, lease) = store
-            .write(&id, ArtifactKind::Still, "Voinc Screenshot.png", b"png", true)
+            .write(
+                &id,
+                ArtifactKind::Still,
+                "Voinc Screenshot.png",
+                b"png",
+                true,
+            )
             .unwrap();
         store.hold_clipboard(lease.clone(), 11);
         let snapshot = ClipboardSnapshot {

@@ -309,7 +309,10 @@ mod tests {
         };
         assert_eq!(id(&shown, None, None), Some("ses_long"));
         // Two sessions with one title: the one in the terminal's folder.
-        assert_eq!(id("Fix the HUD", Some("/code/voinc"), None), Some("ses_here"));
+        assert_eq!(
+            id("Fix the HUD", Some("/code/voinc"), None),
+            Some("ses_here")
+        );
         // Nothing to tell them apart: no guess, not even the newest.
         assert_eq!(id("Fix the HUD", None, None), Some("several"));
         assert_eq!(id("Twins", Some("/code/voinc"), None), Some("several"));

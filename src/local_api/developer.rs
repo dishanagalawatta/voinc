@@ -182,7 +182,8 @@ mod tests {
     /// app is asked anything.
     #[test]
     fn the_accessibility_probe_route_answers_on_macos_only() {
-        let directory = std::env::temp_dir().join(format!("voinc-probe-api-{}", std::process::id()));
+        let directory =
+            std::env::temp_dir().join(format!("voinc-probe-api-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let events = EventLog::create(&directory.join("events.ndjson")).unwrap();
         let health = || HealthResponse {

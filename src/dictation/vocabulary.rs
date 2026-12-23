@@ -706,6 +706,47 @@ pub(crate) fn transcription_prompt(max_chars: usize) -> Option<String> {
     compose_prompt(terms.as_deref(), capture_prompt().as_deref(), max_chars)
 }
 
+/// The vocabulary terms Qwen3-ASR runs pass through `RunOptions::vocabulary`
+/// (formatted space-joined by `transcribe.cpp`): capped at `max_terms` and
+/// `max_chars`.
+pub(crate) fn transcription_terms(max_terms: usize, max_chars: usize) -> Vec<String> {
+    terms_for(&transcription_entries(), max_terms, max_chars)
+}
+
+/// The terms a Bias model rides with its decode (Google Transcribe's
+/// customVocabulary): the same boost gate [`transcription_bias`] reads,
+/// capped at `max_terms` and `max_chars`.
+pub(crate) fn biasing_terms(max_terms: usize, max_chars: usize) -> Vec<String> {
+    if VocabularyBoost::from_index(BOOST.load(Ordering::Relaxed)) == VocabularyBoost::Off {
+        return Vec::new();
+    }
+    transcription_terms(max_terms, max_chars)
+}
+
+fn terms_for(entries: &[VocabularyEntry], max_terms: usize, max_chars: usize) -> Vec<String> {
+    entries[..vocabulary_terms_count(entries, max_terms, max_chars)]
+        .iter()
+        .map(|entry| entry.term.clone())
+        .collect()
+}
+
+fn vocabulary_terms_count(
+    entries: &[VocabularyEntry],
+    max_terms: usize,
+    max_chars: usize,
+) -> usize {
+    let limit = entries.len().min(max_terms);
+    let mut chars = 0;
+    for (index, entry) in entries[..limit].iter().enumerate() {
+        let separator = usize::from(index > 0);
+        chars += separator + entry.term.chars().count();
+        if chars > max_chars {
+            return index;
+        }
+    }
+    limit
+}
+
 fn compose_prompt(terms: Option<&str>, ocr: Option<&str>, max_chars: usize) -> Option<String> {
     let mut prompt = String::new();
     if let Some(terms) = terms {
@@ -1470,7 +1511,8 @@ mod tests {
 
     #[test]
     fn saved_entries_read_without_loading_settings() {
-        let directory = std::env::temp_dir().join(format!("voinc-vocabulary-{}", std::process::id()));
+        let directory =
+            std::env::temp_dir().join(format!("voinc-vocabulary-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("settings.json");
         assert_eq!(read_from(&path).unwrap(), []);

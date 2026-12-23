@@ -1687,8 +1687,10 @@ mod tests {
 
     #[test]
     fn a_tour_quit_part_way_stays_unfinished_until_it_finishes() {
-        let directory =
-            std::env::temp_dir().join(format!("voinc-onboarding-unfinished-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!(
+            "voinc-onboarding-unfinished-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         // Settings the tour saved, with no pending marker (Linux and Windows).
@@ -2441,7 +2443,10 @@ mod tests {
         after.set_post_event_restart_done(false);
         after.set_accessibility_stale(true);
         assert_eq!(after.view().accessibility, ItemStatus::Restart);
-        assert!(after.view().restart, "a new cycle offers Restart Voinc again");
+        assert!(
+            after.view().restart,
+            "a new cycle offers Restart Voinc again"
+        );
     }
 
     #[test]
@@ -2719,7 +2724,10 @@ mod tests {
             "in-flight relaunch suppresses double-click"
         );
         assert_eq!(setup.on(Input::RelaunchFailed), Effect::None);
-        assert!(setup.view().restart, "failed relaunch restores Restart Voinc");
+        assert!(
+            setup.view().restart,
+            "failed relaunch restores Restart Voinc"
+        );
         assert!(!setup.view().reopen);
         assert_eq!(setup.on(Input::Restart), Effect::Relaunch);
 

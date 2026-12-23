@@ -15,7 +15,8 @@ use serde::Deserialize;
 use crate::model::{RgbaFrame, TranscriptData, TranscriptSegment, WordTiming};
 
 pub fn path() -> Result<PathBuf> {
-    if let Some(path) = std::env::var_os("VOINC_HELPER").or_else(|| std::env::var_os("SCRAWL_HELPER"))
+    if let Some(path) =
+        std::env::var_os("VOINC_HELPER").or_else(|| std::env::var_os("SCRAWL_HELPER"))
     {
         return Ok(PathBuf::from(path));
     }

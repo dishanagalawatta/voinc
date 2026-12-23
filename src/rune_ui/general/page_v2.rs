@@ -244,7 +244,11 @@ pub(in crate::rune_ui) fn search_copy(
             )),
         ),
         "while-dictating" => (key, Some(tr("Other audio while dictating")), None),
-        "indicator" => (key, None, Some(tr("The pill that shows Voinc is listening"))),
+        "indicator" => (
+            key,
+            None,
+            Some(tr("The pill that shows Voinc is listening")),
+        ),
         "launch-at-login" => (key, Some(tr("Open Voinc at login")), None),
         "dock-icon" => (
             key,

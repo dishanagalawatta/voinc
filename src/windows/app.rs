@@ -405,7 +405,10 @@ impl WindowsDesktopHost {
                 if let Err(error) = self.updater.act(&action)
                     && !action.is_meeting_hold(&error)
                 {
-                    self.error = Some(tr_fill("Could not restart Voinc: {}", &format!("{error:#}")));
+                    self.error = Some(tr_fill(
+                        "Could not restart Voinc: {}",
+                        &format!("{error:#}"),
+                    ));
                 }
             }
             // Windows saves shortcuts from the window.
@@ -855,7 +858,10 @@ impl WindowsDesktopHost {
             }
             Some(Err(error)) => {
                 if !DesktopAction::RestartIntoUpdate.is_meeting_hold(&error) {
-                    self.error = Some(tr_fill("Could not restart Voinc: {}", &format!("{error:#}")));
+                    self.error = Some(tr_fill(
+                        "Could not restart Voinc: {}",
+                        &format!("{error:#}"),
+                    ));
                 }
                 false
             }
