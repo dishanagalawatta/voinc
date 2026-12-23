@@ -15,7 +15,7 @@ sync. The sync workflow (P2) regenerates the `voinc` branch as:
    no lock hunk) and a best-effort `VOINC_UPDATE_LABS_JSON=1` labs.json
    regeneration
 6. `cargo fmt --all` (there is no fmt patch any more)
-7. `git apply` P9–P11 in numeric order, then `cargo fmt --all` again
+7. `git apply` P9–P13 in numeric order, then `cargo fmt --all` again
 
 Goldens are not a patch either: before merging a sync PR, regenerate them on
 Linux (`VOINC_UPDATE_GOLDENS=1 cargo test --locked --bin voinc rune_ui`),
@@ -50,6 +50,7 @@ tests/golden site/src/labs.json Cargo.lock`).
 | `P11-google-live-cumulative.patch` | Google Transcribe's Live session asks for SMART mode, where Google's finalized `inputTranscription` is the complete updated document for the session so far, not a per-turn fragment. `State::hear` now replaces that document instead of appending to it; joining turns duplicated a longer capture's opening ("A. B. A. B. C." — history entry 39, and entries 26/29/31). Interim text still replaces the current hypothesis, an unfinalized turn's speculation still commits at the turn end (a later finalization replaces it), and an empty finalization is ignored so a spurious empty turn cannot wipe a dictation. Adds fixture-event regression tests in `src/transcription/gemini/live.rs` and updates `docs/google-transcribe.md`. Its hunks are a plain diff against the branch after P6..P10. |
 
 | `P12-racing-connect.patch` | Socket connects race their addresses (`src/net/connect.rs`): ureq's geometric per-address budget let a blackholed IPv6 family (DNS often answers IPv6 first) spend the whole connect timeout before IPv4 was tried, and the Gemini Live socket tried only the first address, so Google Transcribe dictation timed out on such networks while curl (which races) worked. Attempts start 250 ms apart with families interleaved, first success wins; the batch agent, loopback agent, downloads, and the Live socket all race, through a local mirror of ureq's unexported `TcpTransport`. Since upstream 3.9 the agents keep upstream's interleaved address resolver (`src/net/families.rs`) and, on Windows, its proxy sign-in connector, with racing TCP in their place in the chain. Diffed against the branch after P6..P11; the sync workflow applies it in Phase 2 (post-fmt). |
+| `P13-linux-clipboard-secret.patch` | Linux transient pastes carry the secret marker (`x-kde-passwordManagerHint=secret`) wherever Voinc owns the selection itself, so clipboard managers (CopyQ, Klipper) do not record the transcript during the restore window (`src/linux/clipboard.rs`, `src/linux/paste.rs`, `docs/linux.md`). Distilled from direct voinc commit `99043b424`, which no patch carried — regeneration silently dropped it until the v3.9.1 merge restored it. Diffed against the branch after P6..P12; Phase 2. |
 
 Deleted in the v3.8.0 sync: `P7-rebrand-fmt.patch` (the workflow's
 `cargo fmt --all` passes replaced it) and `P8-rebrand-goldens.patch` (goldens
