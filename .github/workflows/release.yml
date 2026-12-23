@@ -115,7 +115,11 @@ jobs:
   # sign-macos.sh; the fork builds no DMG and copies neither.
   build-macos:
     needs: plan
-    runs-on: macos-26
+    # macos-15, not upstream's macos-26: GitHub stopped assigning macos-26
+    # runners to this repo in Dec 2026 (jobs cancelled at 15m with no
+    # runner), while the macos-15 pool assigns immediately. The app
+    # weak-links its newest APIs, so an older SDK still builds it.
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       VOINC_VERSION: ${{ needs.plan.outputs.version }}
