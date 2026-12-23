@@ -1,16 +1,16 @@
 diff --git a/src/net.rs b/src/net.rs
-index a37b422e8..043ef26c8 100644
+index 985c45616..f46b89ef5 100644
 --- a/src/net.rs
 +++ b/src/net.rs
-@@ -11,6 +11,7 @@
- //!   (including a PAC file or WPAD) and macOS' network proxy settings.
+@@ -16,6 +16,7 @@
+ //!   network whose IPv6 route to a host is down still reaches it over IPv4.
  //! - Failures named for a person: "Couldn't reach huggingface.co: …".
  
 +mod connect;
  mod download;
+ mod families;
  mod proxy;
- #[cfg(target_os = "windows")]
-@@ -19,6 +20,9 @@ mod tls12;
+@@ -27,6 +28,9 @@ mod tls12;
  use std::time::Duration;
  
  use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
@@ -20,7 +20,7 @@ index a37b422e8..043ef26c8 100644
  
  pub use download::{Download, download};
  pub use proxy::proxy_for;
-@@ -35,19 +39,38 @@ pub fn agent(url: &str, configure: impl FnOnce(Config) -> Config) -> ureq::Agent
+@@ -43,23 +47,36 @@ pub fn agent(url: &str, configure: impl FnOnce(Config) -> Config) -> ureq::Agent
  #[cfg(target_os = "windows")]
  use tls12::agent as with_tls;
  
@@ -28,20 +28,22 @@ index a37b422e8..043ef26c8 100644
 +/// An agent with platform TLS over racing connections: ureq's own chain
 +/// (CONNECT proxy, TCP, native TLS) with [`RacingTcpConnector`] standing in
 +/// for its `TcpConnector`, whose budget split lets a blackholed address
-+/// family starve the working one (see `connect`).
++/// family starve the working one (see `connect`); addresses arrive
++/// interleaved by family ([`families::Interleaved`]), as upstream does, and
++/// the eager racing still settles which family answers first.
  #[cfg(not(target_os = "windows"))]
  fn with_tls(config: ureq::config::Config) -> ureq::Agent {
--    config.into()
+-    ureq::Agent::with_parts(
+-        config,
+-        ureq::unversioned::transport::DefaultConnector::new(),
+-        families::Interleaved,
+-    )
 +    let connector =
 +        ().chain(WarnOnSocksProxy)
 +            .chain(ConnectProxyConnector::default())
 +            .chain(RacingTcpConnector)
 +            .chain(NativeTlsConnector::default());
-+    ureq::Agent::with_parts(
-+        config,
-+        connector,
-+        ureq::unversioned::resolver::DefaultResolver::default(),
-+    )
++    ureq::Agent::with_parts(config, connector, families::Interleaved)
  }
  
  /// An agent that only connects to this computer: no proxy, and every name,
@@ -631,15 +633,17 @@ index 000000000..c7233d132
 +    }
 +}
 diff --git a/src/net/tls12.rs b/src/net/tls12.rs
-index e892e08b9..dbc7394b9 100644
+index 86fa84234..a0424da5d 100644
 --- a/src/net/tls12.rs
 +++ b/src/net/tls12.rs
-@@ -18,9 +18,11 @@ use native_tls::{HandshakeError, Protocol, TlsConnector, TlsStream};
- use ureq::unversioned::resolver::DefaultResolver;
+@@ -16,10 +16,12 @@ use std::sync::{Arc, Mutex};
+ 
+ use native_tls::{HandshakeError, Protocol, TlsConnector, TlsStream};
  use ureq::unversioned::transport::{
-     Buffers, ConnectProxyConnector, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout,
--    TcpConnector, Transport, TransportAdapter,
-+    Transport, TransportAdapter,
+-    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, TcpConnector,
+-    Transport, TransportAdapter,
++    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, Transport,
++    TransportAdapter,
  };
  
 +use crate::net::RacingTcpConnector;
@@ -647,14 +651,18 @@ index e892e08b9..dbc7394b9 100644
  /// The newest TLS version Voinc's HTTPS asks Schannel for.
  pub const MAX: Protocol = Protocol::Tlsv12;
  
-@@ -29,7 +31,7 @@ pub const MAX: Protocol = Protocol::Tlsv12;
+@@ -27,9 +29,11 @@ pub const MAX: Protocol = Protocol::Tlsv12;
+ /// CONNECT proxy when configured (signing in with Windows when it asks and
+ /// the lab is on), else TCP, then TLS.
  pub fn agent(config: ureq::config::Config) -> ureq::Agent {
++    // Sign-in proxy first (upstream, #4131), then racing TCP in place of
++    // ureq's budget-splitting `TcpConnector` (see `connect`).
      let connector =
-         ().chain(ConnectProxyConnector::default())
+         ().chain(super::proxy_sign_in::SignInProxy::windows())
 -            .chain(TcpConnector::default())
 +            .chain(RacingTcpConnector)
              .chain(Tls12);
-     ureq::Agent::with_parts(config, connector, DefaultResolver::default())
+     ureq::Agent::with_parts(config, connector, super::families::Interleaved)
  }
 diff --git a/src/transcription/gemini/live.rs b/src/transcription/gemini/live.rs
 index 4872f7018..39dfdfcf9 100644

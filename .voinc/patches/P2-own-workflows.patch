@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/sync-upstream.yml b/.github/workflows/sync-upstream.yml
 new file mode 100644
-index 000000000..1a4938676
+index 000000000..46d58d471
 --- /dev/null
 +++ b/.github/workflows/sync-upstream.yml
 @@ -0,0 +1,164 @@
@@ -109,7 +109,7 @@ index 000000000..1a4938676
 +          # Phase 1: P1..P6 (everything except the post-fmt patches).
 +          for p in $(printf '%s\n' .voinc/patches/*.patch | sort -V); do
 +            case "$p" in
-+              *"/P9-"*|*"/P10-"*|*"/P11-"*) continue ;;
++              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*) continue ;;
 +            esac
 +            git apply --whitespace=nowarn "$p"
 +          done
@@ -128,7 +128,7 @@ index 000000000..1a4938676
 +          # Phase 2: P9+ were diffed against the formatted tree.
 +          for p in $(printf '%s\n' .voinc/patches/*.patch | sort -V); do
 +            case "$p" in
-+              *"/P9-"*|*"/P10-"*|*"/P11-"*) ;;
++              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*) ;;
 +              *) continue ;;
 +            esac
 +            git apply --whitespace=nowarn "$p"

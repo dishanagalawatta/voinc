@@ -155,7 +155,7 @@ index ddade0068..b835d163e 100644
              assert!(!shown.ends_with(" f") && !shown.ends_with(" fi"), "{shown}");
              assert_whole_words(title, &shown);
 diff --git a/src/microphone_activity/linux.rs b/src/microphone_activity/linux.rs
-index fa1ed7317..57b607a18 100644
+index eb7e34a80..b2f9a3ce3 100644
 --- a/src/microphone_activity/linux.rs
 +++ b/src/microphone_activity/linux.rs
 @@ -755,16 +755,16 @@ mod tests {
@@ -180,11 +180,30 @@ index fa1ed7317..57b607a18 100644
              ]
          );
          // The numbered meeting monitors are Voinc's, the bare name too.
+diff --git a/src/rune_ui/accessibility_tests.rs b/src/rune_ui/accessibility_tests.rs
+index 4ea32daa9..8d1b584cc 100644
+--- a/src/rune_ui/accessibility_tests.rs
++++ b/src/rune_ui/accessibility_tests.rs
+@@ -178,8 +178,12 @@ fn the_local_build_footer_keeps_its_commit_in_the_description() {
+         let [x, y, w, _] = rt.presented("version").unwrap().0;
+         let [qx, qy, qw, _] = rt.presented("quit").unwrap().0;
+         let [sx, _, sw, _] = rt.presented("sidebar").unwrap().0;
+-        assert_eq!(y, qy, "the English version and Quit fit on one line");
+-        assert!(sx <= x && x + w <= qx && qx + qw <= sx + sw);
++        // Upstream's "Quit Hex" shares the version's line; the fork's
++        // wider "Quit Voinc" wraps under it at this sidebar width (the
++        // footer row flex-wraps), so Quit sits on that line or below it,
++        // and both stay inside the sidebar either way.
++        assert!(qy >= y, "Quit sits on the version's line or below it");
++        assert!(sx <= x && x + w <= sx + sw && sx <= qx && qx + qw <= sx + sw);
+     }
+ }
+ 
 diff --git a/src/rune_ui/capture_capsule/feed.rs b/src/rune_ui/capture_capsule/feed.rs
-index 3335462f9..5f18ae4bb 100644
+index 15fb2aea8..a290781d0 100644
 --- a/src/rune_ui/capture_capsule/feed.rs
 +++ b/src/rune_ui/capture_capsule/feed.rs
-@@ -1132,7 +1132,7 @@ mod tests {
+@@ -1138,7 +1138,7 @@ mod tests {
                      to: Dest::new("SEER", "rule").session("ses_SEER"),
                      suggested: vec![
                          Dest::new("SEER", "rule").session("ses_SEER"),
@@ -194,10 +213,10 @@ index 3335462f9..5f18ae4bb 100644
                      recent: vec![Dest::new("HOME", "yesterday").session("ses_HOME")],
                      site: Some("seer.example.com".into()),
 diff --git a/src/rune_ui/capture_capsule/flow.rs b/src/rune_ui/capture_capsule/flow.rs
-index fcda69d67..0d5e26f8b 100644
+index fc4db82c4..4fed3c52e 100644
 --- a/src/rune_ui/capture_capsule/flow.rs
 +++ b/src/rune_ui/capture_capsule/flow.rs
-@@ -2929,12 +2929,12 @@ mod tests {
+@@ -2955,12 +2955,12 @@ mod tests {
          // capsule counts as the move that lets typing search.
          assert_eq!(flow.hover(true, 0.5), []);
          assert_eq!(flow.keys(), Some(CapsuleKeys::SuggestFold { search: true }));

@@ -99,6 +99,7 @@ while IFS='|' read -r src dst; do
   fi
 done <<'EOF'
 packaging/windows/hex.iss|packaging/windows/voinc.iss
+skills/hex|skills/voinc
 skills/hex-personal-commands|skills/voinc-personal-commands
 .github/release/hex.entitlements|.github/release/voinc.entitlements
 .github/assets/hex-icon.png|.github/assets/voinc-icon.png

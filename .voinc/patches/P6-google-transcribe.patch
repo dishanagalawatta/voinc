@@ -1,8 +1,8 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index e6f493b76..dc81f3a9c 100644
+index 60038725e..debab7c3d 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -101,6 +101,7 @@ rodio = { version = "0.23.0", default-features = false, features = ["playback",
+@@ -100,6 +100,7 @@ rodio = { version = "0.23.0", default-features = false, features = ["playback",
  rubato = "5.0.1"
  rustfft = "6.4.1"
  same-file = "1.0.6"
@@ -10,7 +10,7 @@ index e6f493b76..dc81f3a9c 100644
  serde = { version = "1.0.229", features = ["derive"] }
  serde_json = { version = "1.0.151", features = ["unbounded_depth"] }
  serde_path_to_error = "0.1"
-@@ -121,6 +122,12 @@ zeroize = "1.9.0"
+@@ -120,6 +121,12 @@ zeroize = "1.9.0"
  # `native-tls`, not `native-tls-no-default`: ureq 3.4 checks the former's
  # name and panics on any https request without it.
  ureq = { version = "3.4.2", default-features = false, features = ["native-tls"] }
@@ -23,8 +23,8 @@ index e6f493b76..dc81f3a9c 100644
  
  [target.'cfg(target_os = "macos")'.dependencies]
  capture-core = { path = "crates/capture-core" }
-@@ -137,6 +144,8 @@ objc2-foundation = "0.3.2"
- objc2-service-management = { version = "0.3.2", features = ["SMAppService"] }
+@@ -135,6 +142,8 @@ objc2-core-foundation = "0.3.2"
+ objc2-foundation = "0.3.2"
  ratatui = "0.30.2"
  screencapturekit = { version = "=11.0.0", features = ["macos_15_0"] }
 +# The OS keychain holds the Gemini API key (`transcription::gemini::key_store`).
@@ -32,7 +32,7 @@ index e6f493b76..dc81f3a9c 100644
  
  [target.'cfg(target_os = "linux")'.dependencies]
  # The `xx-hotkey-v1` modifiers `wayland_scanner` generates in
-@@ -161,6 +170,10 @@ x11rb = { version = "0.14.0", features = ["xkb", "xtest", "randr"] }
+@@ -159,6 +168,10 @@ x11rb = { version = "0.14.0", features = ["xkb", "xtest", "randr"] }
  # no library to the link; the `wayland` feature's memmap path is unused.
  xkbcommon = { version = "=0.9.0", default-features = false }
  zbus = { version = "6.1.0", default-features = false, features = ["tokio", "proxy"] }
@@ -43,7 +43,7 @@ index e6f493b76..dc81f3a9c 100644
  
  # The desktop UI, and Annotate (Scrawl's capture engine), compiled into
  # every desktop build (`capture.enabled`).
-@@ -185,6 +198,9 @@ wgpu = { version = "30", default-features = false, features = ["std", "parking_l
+@@ -192,6 +205,9 @@ wgpu = { version = "30", default-features = false, features = ["std", "parking_l
  
  [target.'cfg(target_os = "windows")'.dependencies]
  arboard = { version = "3.6.1", default-features = false, features = ["image-data"] }
@@ -295,24 +295,33 @@ index 000000000..8fe614d52
 +state machine (its reads between writes, tunnel timeouts, and turn
 +assembly) has no unit tests — the engine's stream rules around it do.
 diff --git a/scripts/file-size-exceptions.txt b/scripts/file-size-exceptions.txt
-index 27442e10b..331eb7acd 100644
+index 2edb66753..ae2bcc0cc 100644
 --- a/scripts/file-size-exceptions.txt
 +++ b/scripts/file-size-exceptions.txt
-@@ -4,6 +4,10 @@ crates/capture/src/autocrop.rs 1825
- crates/capture/src/capture.rs 1999
+@@ -1,9 +1,17 @@
+ # <path> <ceiling>: non-test line ceilings for files above 1500. Ceilings only go down.
+ # Refresh with python3 scripts/code-shape.py --update-exceptions.
+-crates/capture/src/autocrop.rs 1785
+-crates/capture/src/capture.rs 1999
++crates/capture/src/autocrop.rs 1782
++crates/capture/src/capture.rs 1962
  crates/router/src/routing/jev.rs 1873
  ios/HEXShared/DotScope.swift 1750
 -src/capture_host.rs 1934
 -src/meeting/query.rs 2265
 +src/app_settings.rs 1513
-+src/capture_host.rs 1828
-+src/desktop/i18n/french.rs 1504
-+src/desktop/i18n/portuguese.rs 1504
-+src/desktop/i18n/russian.rs 1504
++src/capture_host.rs 1884
++src/desktop/i18n/french.rs 1508
++src/desktop/i18n/portuguese.rs 1508
++src/desktop/i18n/russian.rs 1508
++src/linux/app.rs 1503
 +src/meeting/query.rs 2262
++src/rune_ui/general.rs 1510
++src/rune_ui/labs.rs 1533
  src/rune_ui/onboarding_kit/game.rs 2080
++src/transcription/engine.rs 1502
 diff --git a/src/app_settings.rs b/src/app_settings.rs
-index a9ee41a21..55ccc06dd 100644
+index a3a838ffb..defc69b1a 100644
 --- a/src/app_settings.rs
 +++ b/src/app_settings.rs
 @@ -21,6 +21,7 @@ mod chinese;
@@ -332,7 +341,7 @@ index a9ee41a21..55ccc06dd 100644
  pub use hotkeys::*;
  pub use labs::*;
  pub use meeting_folder::default_meeting_output_folder;
-@@ -388,6 +391,8 @@ pub struct AppSettings {
+@@ -420,6 +423,8 @@ pub struct AppSettings {
      pub capture_from_other_build: Option<serde_json::Value>,
      #[serde(default)]
      pub experimental: ExperimentalSettings,
@@ -340,24 +349,16 @@ index a9ee41a21..55ccc06dd 100644
 +    pub google_transcribe: GoogleTranscribeSettings,
      /// The Labs features' own switches (`crate::labs`).
      pub labs: LabsSettings,
-     /// Labs › Screenshots' shortcut and folder (macOS).
-@@ -443,6 +448,7 @@ const VOINC_IDENTITY_MIGRATION: &str = "voinc-identity";
- #[cfg(hex_capture)]
+     /// Labs › Screenshots' and screen recording's shortcuts, folder and
+@@ -479,6 +484,7 @@ const SCREENSHOT_FREEZE_MIGRATION: &str = "screenshot-freeze-default";
+ const VOINC_IDENTITY_MIGRATION: &str = "voinc-identity";
  const MIGRATIONS: &[&str] = &[
      STREAMING_ENGLISH_MIGRATION,
 +    GOOGLE_KEY_MIGRATION,
+     #[cfg(hex_capture)]
      ANNOTATE_DEFAULT_MIGRATION,
      VOINC_IDENTITY_MIGRATION,
-     MEETING_RETENTION_DEFAULT_MIGRATION,
-@@ -453,6 +459,7 @@ const MIGRATIONS: &[&str] = &[
- #[cfg(not(hex_capture))]
- const MIGRATIONS: &[&str] = &[
-     STREAMING_ENGLISH_MIGRATION,
-+    GOOGLE_KEY_MIGRATION,
-     VOINC_IDENTITY_MIGRATION,
-     MEETING_RETENTION_DEFAULT_MIGRATION,
-     MEETING_SUMMARIES_MIGRATION,
-@@ -535,6 +542,7 @@ impl Default for AppSettings {
+@@ -570,6 +576,7 @@ impl Default for AppSettings {
              #[cfg(not(hex_capture))]
              capture_from_other_build: None,
              experimental: ExperimentalSettings::default(),
@@ -365,7 +366,7 @@ index a9ee41a21..55ccc06dd 100644
              labs: LabsSettings::default(),
              screenshots: ScreenshotSettings::default(),
              enable_on_launch: true,
-@@ -585,6 +593,9 @@ impl KeyboardModelChoice {
+@@ -620,6 +627,9 @@ impl KeyboardModelChoice {
          let model = crate::transcription::models::validate(&selection)?;
          match model.runtime {
              crate::transcription::models::ModelRuntime::Gguf(_) => Ok(()),
@@ -375,10 +376,10 @@ index a9ee41a21..55ccc06dd 100644
              crate::transcription::models::ModelRuntime::AppleSpeech => {
                  Err(eyre!("{} can't be switched to by input source", model.name))
              }
-@@ -879,6 +890,10 @@ impl AppSettings {
-         MEETINGS_ENABLED.store(self.meetings.available(), Ordering::Release);
-         crate::meeting::watcher::wake();
+@@ -916,6 +926,10 @@ impl AppSettings {
          crate::labs::apply(&self.labs);
+         #[cfg(target_os = "macos")]
+         crate::translate::configure(self);
 +        google_transcribe::apply_runtime(
 +            &self.google_transcribe.api_key,
 +            self.google_transcribe.batch_only,
@@ -386,7 +387,7 @@ index a9ee41a21..55ccc06dd 100644
          screenshots::apply_screenshots(self);
          #[cfg(hex_capture)]
          {
-@@ -1727,6 +1742,19 @@ mod tests {
+@@ -1810,6 +1824,19 @@ mod tests {
          assert!(AppSettings::default().has_migration(labs::YEARLY_STATS_MERGE_MIGRATION));
      }
  
@@ -451,10 +452,10 @@ index 000000000..80d401f18
 +    }
 +}
 diff --git a/src/app_settings/labs.rs b/src/app_settings/labs.rs
-index 767f90d3a..6bc3c9319 100644
+index 37d6602cf..8b286c7ba 100644
 --- a/src/app_settings/labs.rs
 +++ b/src/app_settings/labs.rs
-@@ -451,6 +451,9 @@ pub struct LabsSettings {
+@@ -534,6 +534,9 @@ pub struct LabsSettings {
      /// The local API's `timestamps=segment|word` returns the speech model's
      /// own segment and word times.
      pub api_timestamps: bool,
@@ -464,7 +465,7 @@ index 767f90d3a..6bc3c9319 100644
      /// "While dictating" applies only while the default output is speakers;
      /// headphones are left alone.
      pub speakers_only: bool,
-@@ -735,6 +738,7 @@ impl Default for LabsSettings {
+@@ -852,6 +855,7 @@ impl Default for LabsSettings {
              unified_capture: false,
              api_processing: false,
              api_timestamps: false,
@@ -473,7 +474,7 @@ index 767f90d3a..6bc3c9319 100644
              app_model_switching: false,
              model_switch_shortcut: false,
 diff --git a/src/app_settings/persistence.rs b/src/app_settings/persistence.rs
-index 780035851..2e0a0b919 100644
+index e91b0e3f9..2cf1f9849 100644
 --- a/src/app_settings/persistence.rs
 +++ b/src/app_settings/persistence.rs
 @@ -16,8 +16,9 @@ use serde_json::Value;
@@ -521,7 +522,7 @@ index 780035851..2e0a0b919 100644
      fn read_saved_from(path: &Path) -> Result<(Self, bool, Option<LoadIssue>)> {
          let data = match fs::read(path) {
              Ok(data) => data,
-@@ -287,6 +315,7 @@ impl AppSettings {
+@@ -288,6 +316,7 @@ impl AppSettings {
              crate::dictation::vocabulary::fold_hints(&mut settings.vocabulary, hints);
          }
          settings.apply_one_time_migrations();
@@ -529,7 +530,7 @@ index 780035851..2e0a0b919 100644
          settings.normalize_transcription_recents();
          settings
              .keyboard_model_switching
-@@ -315,6 +344,16 @@ impl AppSettings {
+@@ -316,6 +345,16 @@ impl AppSettings {
          // keep their existing write-on-load behavior for healthy settings.
          let migrated =
              !repaired && (!hints.is_empty() || serde_json::to_value(&settings)? != loaded);
@@ -546,7 +547,7 @@ index 780035851..2e0a0b919 100644
          // After every repair above, and after the migration check so this
          // repair alone never rewrites the file: a saved shortcut on the
          // dictation chord is cleared on every load, and only leaves the file
-@@ -394,6 +433,12 @@ impl AppSettings {
+@@ -396,6 +435,12 @@ impl AppSettings {
      }
  
      fn write_locked(&self, path: &Path, policy: Policy) -> Result<()> {
@@ -559,7 +560,7 @@ index 780035851..2e0a0b919 100644
          self.validate_recording_duck_volume()?;
          let parent = path
              .parent()
-@@ -468,6 +513,17 @@ impl AppSettings {
+@@ -475,6 +520,17 @@ impl AppSettings {
              }
              keep_unknown(&mut value, &original, &known);
          }
@@ -578,10 +579,10 @@ index 780035851..2e0a0b919 100644
          crate::durable::write(path, &bytes)?;
          Ok(())
 diff --git a/src/app_settings/persistence/tests.rs b/src/app_settings/persistence/tests.rs
-index db1edb3fc..49d04ec9c 100644
+index 9dbdb5ddd..6417e2f5a 100644
 --- a/src/app_settings/persistence/tests.rs
 +++ b/src/app_settings/persistence/tests.rs
-@@ -1287,3 +1287,105 @@ fn a_model_switch_swap_saves_both_selections() {
+@@ -1373,3 +1373,105 @@ fn a_model_switch_swap_saves_both_selections() {
      assert_eq!(reloaded.transcription, saved.transcription);
      assert_eq!(reloaded.model_switch_other, saved.model_switch_other);
  }
@@ -675,23 +676,23 @@ index db1edb3fc..49d04ec9c 100644
 +#[test]
 +fn a_migrated_file_is_not_rewritten_by_later_loads() {
 +    let migrated_ids =
-+        br#"{"migrations":["streaming-english-model","annotate-on-by-default","voinc-identity","meeting-retention-default","meeting-summaries-choice","meeting-labs-settings","yearly-stats-merge","google-key-in-keychain"]}"#;
++        br#"{"migrations":["streaming-english-model","annotate-on-by-default","voinc-identity","meeting-retention-default","meeting-summaries-choice","meeting-labs-settings","yearly-stats-merge","screenshot-timer-default","screenshot-freeze-default","screen-recording-lab","sidebar-search-merge","google-key-in-keychain"]}"#;
 +    let file = SettingsFile::new(migrated_ids);
 +    let (settings, migrated) = AppSettings::read_from(&file.path).unwrap();
 +    assert!(!migrated);
 +    assert_eq!(settings.google_transcribe.api_key, None);
 +
 +    let file = SettingsFile::new(
-+        br#"{"migrations":["streaming-english-model","annotate-on-by-default","voinc-identity","meeting-retention-default","meeting-summaries-choice","meeting-labs-settings","yearly-stats-merge","google-key-in-keychain"],"google_transcribe":{"api_key":null}}"#,
++        br#"{"migrations":["streaming-english-model","annotate-on-by-default","voinc-identity","meeting-retention-default","meeting-summaries-choice","meeting-labs-settings","yearly-stats-merge","screenshot-timer-default","screenshot-freeze-default","screen-recording-lab","sidebar-search-merge","google-key-in-keychain"],"google_transcribe":{"api_key":null}}"#,
 +    );
 +    let (_, migrated) = AppSettings::read_from(&file.path).unwrap();
 +    assert!(!migrated);
 +}
 diff --git a/src/control/settings.rs b/src/control/settings.rs
-index 14ab9925d..1765c3c9c 100644
+index 80f837cf2..c70ccb79d 100644
 --- a/src/control/settings.rs
 +++ b/src/control/settings.rs
-@@ -224,6 +224,12 @@ fn unknown(name: &str) -> ControlError {
+@@ -225,6 +225,12 @@ fn unknown(name: &str) -> ControlError {
      )
  }
  
@@ -704,7 +705,7 @@ index 14ab9925d..1765c3c9c 100644
  fn value_of(key: &Key, json: &Value) -> SettingValue {
      describe(key, json, &access::Environment::current())
  }
-@@ -240,6 +246,11 @@ fn describe(key: &Key, json: &Value, environment: &access::Environment<'_>) -> S
+@@ -241,6 +247,11 @@ fn describe(key: &Key, json: &Value, environment: &access::Environment<'_>) -> S
              _ => Value::Null,
          },
          Kind::NumberChoice(_) => Value::String(raw.to_string()),
@@ -716,7 +717,7 @@ index 14ab9925d..1765c3c9c 100644
          _ => raw,
      };
      SettingValue {
-@@ -886,6 +897,10 @@ mod tests {
+@@ -1100,6 +1111,10 @@ mod tests {
                  recording_indicator_display: Some(r"\\.\DISPLAY2".into()),
                  ..Default::default()
              },
@@ -727,7 +728,7 @@ index 14ab9925d..1765c3c9c 100644
              ..Default::default()
          };
          let json = serde_json::to_value(settings).unwrap();
-@@ -2298,4 +2313,31 @@ mod tests {
+@@ -2903,4 +2918,31 @@ mod tests {
              );
          }
      }
@@ -760,10 +761,10 @@ index 14ab9925d..1765c3c9c 100644
 +    }
  }
 diff --git a/src/control/settings/registry.rs b/src/control/settings/registry.rs
-index e070f3444..871c17fa2 100644
+index 8f3946955..d7069b7f8 100644
 --- a/src/control/settings/registry.rs
 +++ b/src/control/settings/registry.rs
-@@ -952,6 +952,25 @@ pub(super) const KEYS: &[Key] = &[
+@@ -966,6 +966,25 @@ pub(super) const KEYS: &[Key] = &[
          "Labs: apps using Voinc's local API can ask for each segment's or word's start and end times \
           in a transcript, as the speech model heard them (timestamps=segment|word)",
      ),
@@ -790,10 +791,10 @@ index e070f3444..871c17fa2 100644
          "labs.speakers_only",
          Kind::Bool,
 diff --git a/src/desktop/i18n/french.rs b/src/desktop/i18n/french.rs
-index aba7f8e6f..1111a489a 100644
+index 6de781bc3..20206f4d9 100644
 --- a/src/desktop/i18n/french.rs
 +++ b/src/desktop/i18n/french.rs
-@@ -1497,4 +1497,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
+@@ -1501,4 +1501,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
      ("Suggested", "Suggestions"),
      ("Recent", "Récents"),
      ("Search sessions…", "Rechercher des sessions…"),
@@ -807,10 +808,10 @@ index aba7f8e6f..1111a489a 100644
 +    ("Skip live streaming", "Ignorer le streaming en direct"),
  ];
 diff --git a/src/desktop/i18n/hungarian.rs b/src/desktop/i18n/hungarian.rs
-index 7c62b9429..9f35baed5 100644
+index d055f71d6..ffcdaafea 100644
 --- a/src/desktop/i18n/hungarian.rs
 +++ b/src/desktop/i18n/hungarian.rs
-@@ -1486,4 +1486,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
+@@ -1490,4 +1490,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
      ("Suggested", "Javasolt"),
      ("Recent", "Legutóbbi"),
      ("Search sessions…", "Munkamenetek keresése…"),
@@ -839,10 +840,10 @@ index c3310c2f7..c20e3796d 100644
 +    ("Skip live streaming", ["Pomiń strumieniowanie na żywo", "跳过实时流式转录", "ライブストリーミングをスキップ", "Live-Streaming überspringen", "Omitir la transmisión en vivo", "Пропустити потокову транскрипцію"]),
  ];
 diff --git a/src/desktop/i18n/portuguese.rs b/src/desktop/i18n/portuguese.rs
-index e124e3d52..dd72ace21 100644
+index 054650733..23fbe98a4 100644
 --- a/src/desktop/i18n/portuguese.rs
 +++ b/src/desktop/i18n/portuguese.rs
-@@ -1497,4 +1497,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
+@@ -1501,4 +1501,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
      ("Suggested", "Sugestões"),
      ("Recent", "Recentes"),
      ("Search sessions…", "Buscar sessões…"),
@@ -856,10 +857,10 @@ index e124e3d52..dd72ace21 100644
 +    ("Skip live streaming", "Ignorar a transmissão ao vivo"),
  ];
 diff --git a/src/desktop/i18n/russian.rs b/src/desktop/i18n/russian.rs
-index ad033744a..b0c7abc5b 100644
+index 874aea21c..05c9b5b27 100644
 --- a/src/desktop/i18n/russian.rs
 +++ b/src/desktop/i18n/russian.rs
-@@ -1497,4 +1497,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
+@@ -1501,4 +1501,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
      ("Suggested", "Предложенные"),
      ("Recent", "Недавние"),
      ("Search sessions…", "Искать сессии…"),
@@ -873,10 +874,10 @@ index ad033744a..b0c7abc5b 100644
 +    ("Skip live streaming", "Пропустить потоковую транскрипцию"),
  ];
 diff --git a/src/desktop/i18n/strings.rs b/src/desktop/i18n/strings.rs
-index 0094f2d43..fffcf4d60 100644
+index 7131ef1ee..61a87a590 100644
 --- a/src/desktop/i18n/strings.rs
 +++ b/src/desktop/i18n/strings.rs
-@@ -1124,4 +1124,6 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
+@@ -1128,4 +1128,6 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
      ("Suggested", ["Proponowane", "建议", "候補", "Vorschläge", "Sugerencias", "Запропоновані"]),
      ("Recent", ["Ostatnie", "最近", "最近", "Zuletzt", "Recientes", "Нещодавні"]),
      ("Search sessions…", ["Szukaj sesji…", "搜索会话…", "セッションを検索…", "Sitzungen suchen…", "Buscar sesiones…", "Шукати сесії…"]),
@@ -884,10 +885,10 @@ index 0094f2d43..fffcf4d60 100644
 +    ("Google's Gemini, transcribing in the cloud with your API key", ["Gemini od Google, transkrybujące w chmurze z Twoim kluczem API", "Google 的 Gemini，使用你的 API 密钥在云端转录", "Google の Gemini。API キーでクラウド上の文字起こし", "Googles Gemini, transkribiert in der Cloud mit deinem API-Schlüssel", "El Gemini de Google, transcribe en la nube con tu clave de API", "Gemini від Google, транскрибуція в хмарі з вашим ключем API"]),
  ];
 diff --git a/src/desktop/i18n/turkish.rs b/src/desktop/i18n/turkish.rs
-index fa8337633..40bccdfab 100644
+index de9fc7607..875f96b7c 100644
 --- a/src/desktop/i18n/turkish.rs
 +++ b/src/desktop/i18n/turkish.rs
-@@ -1486,4 +1486,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
+@@ -1490,4 +1490,12 @@ const TRANSLATIONS: &[(&str, &str)] = &[
      ("Suggested", "Önerilen"),
      ("Recent", "Son kullanılanlar"),
      ("Search sessions…", "Oturumlarda ara…"),
@@ -901,13 +902,20 @@ index fa8337633..40bccdfab 100644
 +    ("Skip live streaming", "Canlı akışı atla"),
  ];
 diff --git a/src/dictation/vocabulary.rs b/src/dictation/vocabulary.rs
-index 46d6f5bc4..5365c2fa0 100644
+index c844ff763..05dd998b5 100644
 --- a/src/dictation/vocabulary.rs
 +++ b/src/dictation/vocabulary.rs
-@@ -661,6 +661,16 @@ pub(crate) fn transcription_terms(max_terms: usize, max_chars: usize) -> Vec<Str
-     terms_for(&transcription_entries(), max_terms, max_chars)
+@@ -706,6 +706,47 @@ pub(crate) fn transcription_prompt(max_chars: usize) -> Option<String> {
+     compose_prompt(terms.as_deref(), capture_prompt().as_deref(), max_chars)
  }
  
++/// The vocabulary terms Qwen3-ASR runs pass through `RunOptions::vocabulary`
++/// (formatted space-joined by `transcribe.cpp`): capped at `max_terms` and
++/// `max_chars`.
++pub(crate) fn transcription_terms(max_terms: usize, max_chars: usize) -> Vec<String> {
++    terms_for(&transcription_entries(), max_terms, max_chars)
++}
++
 +/// The terms a Bias model rides with its decode (Google Transcribe's
 +/// customVocabulary): the same boost gate [`transcription_bias`] reads,
 +/// capped at `max_terms` and `max_chars`.
@@ -918,10 +926,34 @@ index 46d6f5bc4..5365c2fa0 100644
 +    transcription_terms(max_terms, max_chars)
 +}
 +
- fn terms_for(entries: &[VocabularyEntry], max_terms: usize, max_chars: usize) -> Vec<String> {
-     entries[..vocabulary_terms_count(entries, max_terms, max_chars)]
-         .iter()
-@@ -1463,7 +1473,8 @@ mod tests {
++fn terms_for(entries: &[VocabularyEntry], max_terms: usize, max_chars: usize) -> Vec<String> {
++    entries[..vocabulary_terms_count(entries, max_terms, max_chars)]
++        .iter()
++        .map(|entry| entry.term.clone())
++        .collect()
++}
++
++fn vocabulary_terms_count(
++    entries: &[VocabularyEntry],
++    max_terms: usize,
++    max_chars: usize,
++) -> usize {
++    let limit = entries.len().min(max_terms);
++    let mut chars = 0;
++    for (index, entry) in entries[..limit].iter().enumerate() {
++        let separator = usize::from(index > 0);
++        chars += separator + entry.term.chars().count();
++        if chars > max_chars {
++            return index;
++        }
++    }
++    limit
++}
++
+ fn compose_prompt(terms: Option<&str>, ocr: Option<&str>, max_chars: usize) -> Option<String> {
+     let mut prompt = String::new();
+     if let Some(terms) = terms {
+@@ -1470,7 +1511,8 @@ mod tests {
  
      #[test]
      fn saved_entries_read_without_loading_settings() {
@@ -932,10 +964,10 @@ index 46d6f5bc4..5365c2fa0 100644
          let path = directory.join("settings.json");
          assert_eq!(read_from(&path).unwrap(), []);
 diff --git a/src/labs/card.rs b/src/labs/card.rs
-index 4de258c16..c92f8d5fe 100644
+index 795a8a6cb..d1238b114 100644
 --- a/src/labs/card.rs
 +++ b/src/labs/card.rs
-@@ -83,6 +83,7 @@ impl Feature {
+@@ -86,6 +86,7 @@ impl Feature {
              Self::ModesEditor => "Modes editor",
              Self::SkipShortRewrites => "Paste short dictations fast",
              Self::DropTranscribe => "Transcribe dropped audio",
@@ -943,7 +975,7 @@ index 4de258c16..c92f8d5fe 100644
              Self::KeepCancelledWords => "Keep cancelled words",
              Self::VocabularyFiles => "Vocabulary files",
              Self::VocabularyMenu => "Vocabulary menu",
-@@ -353,6 +354,9 @@ impl Feature {
+@@ -372,6 +373,9 @@ impl Feature {
              Self::DropTranscribe => {
                  "Drop a WAV, MP3, AAC, M4A, MP4, MOV, AIFF, CAF, FLAC, OGG, Opus, WebM, or MKV file on the Voinc window to save its transcript as a text file next to it"
              }
@@ -953,7 +985,7 @@ index 4de258c16..c92f8d5fe 100644
              Self::KeepCancelledWords => {
                  "A cancelled dictation keeps what you said in History, labeled Cancelled"
              }
-@@ -380,7 +384,9 @@ impl Feature {
+@@ -399,7 +403,9 @@ impl Feature {
              Self::AnnotateRepeatSend => {
                  "Sends a capture to the session you picked for the same site, terminal folder, or app in the last five minutes"
              }
@@ -965,10 +997,10 @@ index 4de258c16..c92f8d5fe 100644
                  "Format every dictation as Polished, Casual, Notes, or Verbatim, like the iPhone app, without an AI model"
              }
 diff --git a/src/labs/description.rs b/src/labs/description.rs
-index 216b1cbb6..14c30627d 100644
+index 74921cb94..6c07babdf 100644
 --- a/src/labs/description.rs
 +++ b/src/labs/description.rs
-@@ -183,6 +183,9 @@ impl Feature {
+@@ -186,6 +186,9 @@ impl Feature {
              Self::DropTranscribe => {
                  "Drop a WAV, MP3, AAC, M4A, MP4, MOV, AIFF, CAF, FLAC, OGG, Opus, WebM, or MKV file on the Voinc window to save its transcript as a text file next to it"
              }
@@ -979,10 +1011,10 @@ index 216b1cbb6..14c30627d 100644
                  "Keep what you said in History, labeled Cancelled, when you cancel a dictation instead of discarding it (macOS)"
              }
 diff --git a/src/labs/feature.rs b/src/labs/feature.rs
-index b53ea2bfb..da5b2bbfc 100644
+index 295769fcf..d99173fe2 100644
 --- a/src/labs/feature.rs
 +++ b/src/labs/feature.rs
-@@ -231,6 +231,7 @@ define_features! {
+@@ -264,6 +264,7 @@ define_features! {
      ModesEditor => labs(modes_editor), "modes-editor", Output, Everyone, EVERY, 20261118;
      SkipShortRewrites => labs(skip_short_rewrites), "skip-short-rewrites", Output, Everyone, EVERY, 20261201;
      DropTranscribe => labs(drop_transcribe), "drop-transcribe", Models, Everyone, EVERY, 20261113;
@@ -991,10 +1023,10 @@ index b53ea2bfb..da5b2bbfc 100644
      VocabularyFiles => labs(vocabulary_files), "vocabulary-files", Dictation, Everyone, EVERY, 20261120;
      VocabularyMenu => labs(vocabulary_menu), "vocabulary-menu", Dictation, Everyone, MACOS, 20261123;
 diff --git a/src/labs/gates.rs b/src/labs/gates.rs
-index 5ff7fcd94..acf386a40 100644
+index 791f5721b..25b1bd66c 100644
 --- a/src/labs/gates.rs
 +++ b/src/labs/gates.rs
-@@ -900,6 +900,21 @@ pub fn drop_transcribe() -> bool {
+@@ -993,6 +993,21 @@ pub fn drop_transcribe() -> bool {
      feature_on(Feature::DropTranscribe)
  }
  
@@ -1017,10 +1049,10 @@ index 5ff7fcd94..acf386a40 100644
  /// while Labs › Free memory when idle is on.
  pub fn unload_idle() -> Option<std::time::Duration> {
 diff --git a/src/linux/app.rs b/src/linux/app.rs
-index 8fff03606..5453fd6de 100644
+index 968ae7deb..f11e201b5 100644
 --- a/src/linux/app.rs
 +++ b/src/linux/app.rs
-@@ -1145,13 +1145,17 @@ impl LinuxDesktopHost {
+@@ -1148,13 +1148,17 @@ impl LinuxDesktopHost {
          {
              self.supersede_automatic();
          }
@@ -1040,7 +1072,7 @@ index 8fff03606..5453fd6de 100644
              self.start();
          }
      }
-@@ -1705,6 +1709,57 @@ mod tests {
+@@ -1711,6 +1715,57 @@ mod tests {
          assert!(!host.is_running());
      }
  
@@ -1143,10 +1175,10 @@ index 9e14bd00d..700bc3ff2 100644
                  if worker_canceled.load(Ordering::Relaxed) {
                      return Err(color_eyre::eyre::eyre!("model activation canceled"));
 diff --git a/src/rune_ui/general.rs b/src/rune_ui/general.rs
-index 0075832ff..9fb28608a 100644
+index 10d0fd4e9..2c21d245e 100644
 --- a/src/rune_ui/general.rs
 +++ b/src/rune_ui/general.rs
-@@ -145,56 +145,66 @@ pub(super) fn basics(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Option<El> {
+@@ -170,56 +170,66 @@ fn basics_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
          Some(transcription_models::ModelPreparationStage::Loading) => Some(tr("Loading model")),
          _ => None,
      };
@@ -1262,8 +1294,21 @@ index 0075832ff..9fb28608a 100644
      };
  
      rows.push(
+@@ -720,7 +730,11 @@ fn launch_at_login_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
+         p,
+         "launch-at-login",
+         &POWER,
+-        v2_copy(rows_v2(ui), tr("Open Voinc at login"), tr("Launch at login")),
++        v2_copy(
++            rows_v2(ui),
++            tr("Open Voinc at login"),
++            tr("Launch at login"),
++        ),
+         None,
+         control,
+     );
 diff --git a/src/rune_ui/labs.rs b/src/rune_ui/labs.rs
-index 0a551cb98..6beae9211 100644
+index 7f9e8df90..88214bd08 100644
 --- a/src/rune_ui/labs.rs
 +++ b/src/rune_ui/labs.rs
 @@ -8,6 +8,7 @@
@@ -1274,7 +1319,7 @@ index 0a551cb98..6beae9211 100644
  mod group;
  #[cfg(target_os = "macos")]
  mod hud_height;
-@@ -221,6 +222,16 @@ pub(super) struct Store {
+@@ -155,6 +156,16 @@ pub(super) struct Store {
      pub(super) clipboard_phrase: TextEdit,
      /// Whether `clipboard_phrase` started from the saved phrase.
      pub(super) clipboard_phrase_synced: bool,
@@ -1291,7 +1336,7 @@ index 0a551cb98..6beae9211 100644
      /// Labs › HUD height's slider while it drags: the point gap shown
      /// before release saves it.
      #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-@@ -410,6 +421,29 @@ impl Store {
+@@ -344,6 +355,29 @@ impl Store {
          self.project_stop_phrase(settings);
          self.project_signature(settings);
          self.project_clipboard_phrase(settings);
@@ -1321,7 +1366,7 @@ index 0a551cb98..6beae9211 100644
      }
  
      /// Which lab fields hold typing `settings` don't have yet.
-@@ -554,6 +588,7 @@ fn open(ui: &mut Ui, tx: &mut Tx) {
+@@ -494,6 +528,7 @@ pub(super) fn open(ui: &mut Ui, tx: &mut Tx) {
          .sync_signature(&ui.settings.labs.signature_text);
      ui.lab_store
          .sync_clipboard_phrase(&ui.settings.labs.clipboard_phrase_text);
@@ -1329,7 +1374,7 @@ index 0a551cb98..6beae9211 100644
      tx.settle();
  }
  
-@@ -1179,6 +1214,12 @@ fn flip(ui: &mut Ui, lab: Lab) {
+@@ -1237,6 +1272,12 @@ fn flip(ui: &mut Ui, lab: Lab) {
  /// A lab's own settings, on its card while it's on: how long the model sits
  /// unused before it unloads, or the screenshot shortcut and folder.
  fn extras(ui: &Ui, p: Paint, entry: &Row, layer: &mut Vec<El>) -> Option<El> {
@@ -1428,19 +1473,19 @@ index 000000000..c4b786a6b
 +        .child(switch)
 +}
 diff --git a/src/rune_ui/labs/keys.rs b/src/rune_ui/labs/keys.rs
-index 2928a3aea..a40168ea0 100644
+index 0297204f3..2e2cd5dc4 100644
 --- a/src/rune_ui/labs/keys.rs
 +++ b/src/rune_ui/labs/keys.rs
-@@ -72,6 +72,7 @@ pub(super) fn row_key(lab: super::Lab) -> &'static str {
+@@ -74,6 +74,7 @@ pub(super) fn row_key(lab: super::Lab) -> &'static str {
          Feature::NotchIndicator => "lab-notch-indicator",
          Feature::GnomeMeetingCapsules => "lab-gnome-meeting-capsules",
          Feature::GnomeAnnotate => "lab-gnome-annotate",
 +        Feature::GoogleTranscribe => "lab-google-transcribe",
          Feature::AnnotatePointerScreen => "lab-annotate-pointer-screen",
          Feature::Screenshots => "lab-screenshots",
-         Feature::AnnotateReplay => "lab-annotate-replay",
+         Feature::ScreenRecording => "lab-screen-recording",
 diff --git a/src/rune_ui/picker.rs b/src/rune_ui/picker.rs
-index cd232a5d5..96f6c397e 100644
+index 98378f1f6..15f559bc5 100644
 --- a/src/rune_ui/picker.rs
 +++ b/src/rune_ui/picker.rs
 @@ -26,8 +26,8 @@ use crate::app_settings::AppSettings;
@@ -1516,7 +1561,7 @@ index cd232a5d5..96f6c397e 100644
          .into_iter()
          .map(|(model, _)| model)
          .find(|model| {
-@@ -661,7 +683,10 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
+@@ -677,7 +699,10 @@ pub(super) fn modal(ui: &Ui, p: Paint) -> Vec<El> {
              let entries = facts::entries(
                  ui,
                  &language,
@@ -1527,8 +1572,8 @@ index cd232a5d5..96f6c397e 100644
 +                ),
              );
              header = header
-                 .pl(24.0)
-@@ -826,7 +851,10 @@ fn sort_filter_row(ui: &Ui, p: Paint, language: &str) -> El {
+                 .pl(inset)
+@@ -848,7 +873,10 @@ fn sort_filter_row(ui: &Ui, p: Paint, language: &str) -> El {
  /// downloaded models take on disk and the toggle. It saves nothing.
  fn downloaded_row(ui: &Ui, p: Paint, language: &str) -> El {
      let total = downloaded_total(
@@ -1540,7 +1585,7 @@ index cd232a5d5..96f6c397e 100644
          |model| is_downloaded(ui, model, language),
          owned_by_hex,
      );
-@@ -1001,10 +1029,10 @@ mod tests {
+@@ -1023,10 +1051,10 @@ mod tests {
      fn recommended_keeps_the_catalogs_order_and_the_others_reorder_it() {
          for language in ["en", "ja", AUTO_LANGUAGE] {
              assert_eq!(
@@ -1554,7 +1599,7 @@ index cd232a5d5..96f6c397e 100644
              let sizes: Vec<_> = by_size
                  .iter()
                  .map(|(model, _)| model.download_bytes())
-@@ -1015,7 +1043,7 @@ mod tests {
+@@ -1037,7 +1065,7 @@ mod tests {
                  "unknown sizes last"
              );
              assert!(sizes[..known].windows(2).all(|pair| pair[0] <= pair[1]));
@@ -1563,7 +1608,7 @@ index cd232a5d5..96f6c397e 100644
              assert!(
                  by_name
                      .windows(2)
-@@ -1028,8 +1056,8 @@ mod tests {
+@@ -1050,8 +1078,8 @@ mod tests {
      #[test]
      fn the_language_toggle_keeps_only_models_for_the_saved_language() {
          for language in ["en", "ja", "mt", AUTO_LANGUAGE] {
@@ -1574,7 +1619,7 @@ index cd232a5d5..96f6c397e 100644
              assert!(!supported.is_empty());
              assert_eq!(
                  supported.len(),
-@@ -1042,7 +1070,7 @@ mod tests {
+@@ -1064,7 +1092,7 @@ mod tests {
  
      #[test]
      fn a_hidden_preparing_or_active_model_is_named() {
@@ -1583,7 +1628,7 @@ index cd232a5d5..96f6c397e 100644
          let hidden = TranscriptionModelId::ParakeetUnifiedEnglish;
          let visible = shown[0].0.id;
          assert!(!ids(&shown).contains(&hidden));
-@@ -1198,7 +1226,7 @@ mod tests {
+@@ -1220,7 +1248,7 @@ mod tests {
  
      #[test]
      fn the_downloaded_total_adds_up_hexs_own_files() {
@@ -1592,7 +1637,7 @@ index cd232a5d5..96f6c397e 100644
          let installed = [
              TranscriptionModelId::ParakeetUnifiedEnglish,
              TranscriptionModelId::WhisperLargeV3Turbo,
-@@ -1233,7 +1261,10 @@ mod tests {
+@@ -1255,7 +1283,10 @@ mod tests {
          ui.picker.downloaded_only = true;
          assert!(!downloaded_filter(&ui));
          assert_eq!(ids(&shown_models(&ui, "en")), ids(&all));
@@ -1605,19 +1650,37 @@ index cd232a5d5..96f6c397e 100644
  
      #[test]
 diff --git a/src/rune_ui/picker/compare.rs b/src/rune_ui/picker/compare.rs
-index d7adbbe79..3ac03dd99 100644
+index 58ccfddd8..3e983b5e9 100644
 --- a/src/rune_ui/picker/compare.rs
 +++ b/src/rune_ui/picker/compare.rs
-@@ -210,7 +210,7 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str) -> El {
-             Some((label, _)) => label,
-             None => "",
-         };
--        let head = col()
-+        let mut head = col()
-             .key("head")
-             .h(HEAD)
-             .px(16.0)
-@@ -235,6 +235,17 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str) -> El {
+@@ -225,7 +225,7 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str, panel_w
+                 .font(p.k.ty.body_medium)
+                 .color(p.text());
+             let name = if compact { name.wrap() } else { name };
+-            let head = col()
++            let mut head = col()
+                 .key("head")
+                 .h(head_h)
+                 .px(col_px)
+@@ -245,6 +245,17 @@ pub(super) fn body(ui: &Ui, p: Paint, entries: &[Entry], language: &str, panel_w
+                         .color(p.muted())
+                         .wrap(),
+                 );
++            if let Some(note) =
++                super::key_note(&entry.def, crate::labs::google_transcribe_in(&ui.settings))
++            {
++                head = head.child(
++                    text(note)
++                        .key("key-note")
++                        .font(p.k.ty.caption())
++                        .color(p.warning())
++                        .wrap(),
++                );
++            }
+             // A group named by its model, so its action reads with it.
+             let mut column = col()
+                 .key(format!("model{index}"))
+@@ -388,6 +399,17 @@ fn stacked(
                      .color(p.muted())
                      .wrap(),
              );
@@ -1632,10 +1695,10 @@ index d7adbbe79..3ac03dd99 100644
 +                    .wrap(),
 +            );
 +        }
-         // A group named by its model, so its action reads with it.
-         let mut column = col()
+         let mut card = col()
              .key(format!("model{index}"))
-@@ -334,7 +345,7 @@ mod tests {
+             .role("group")
+@@ -464,7 +486,7 @@ mod tests {
      }
  
      fn entries(language: &str) -> Vec<Entry> {
@@ -1645,7 +1708,7 @@ index d7adbbe79..3ac03dd99 100644
              .map(|(def, recommendation)| Entry {
                  supports: def.supports_language(language),
 diff --git a/src/rune_ui/picker/facts.rs b/src/rune_ui/picker/facts.rs
-index 28e57a3bb..0459965de 100644
+index 1b4a83b2f..91651ceda 100644
 --- a/src/rune_ui/picker/facts.rs
 +++ b/src/rune_ui/picker/facts.rs
 @@ -197,6 +197,8 @@ pub(super) fn reads_vocabulary(ui: &Ui, def: &ModelDefinition) -> bool {
@@ -1666,7 +1729,7 @@ index 28e57a3bb..0459965de 100644
      }
  }
 diff --git a/src/rune_ui/picker/list.rs b/src/rune_ui/picker/list.rs
-index 2e77be131..b83ef2e1e 100644
+index 6e36dfda3..fc93402fc 100644
 --- a/src/rune_ui/picker/list.rs
 +++ b/src/rune_ui/picker/list.rs
 @@ -256,6 +256,9 @@ fn model_row(ui: &Ui, p: Paint, entry: &Entry) -> El {
@@ -1689,10 +1752,10 @@ index 2e77be131..b83ef2e1e 100644
              .map(|(def, recommendation)| Entry {
                  supports: def.supports_language(language),
 diff --git a/src/rune_ui/scenes.rs b/src/rune_ui/scenes.rs
-index 06e5c1862..68f52896e 100644
+index 74a236ade..af9aa8b43 100644
 --- a/src/rune_ui/scenes.rs
 +++ b/src/rune_ui/scenes.rs
-@@ -328,6 +328,30 @@ pub(super) const SCENES: &[Scene] = &[
+@@ -360,6 +360,30 @@ pub(super) const SCENES: &[Scene] = &[
          *ui = portal_fixture();
          picker::all_fixture(ui);
      }),
@@ -1724,10 +1787,10 @@ index 06e5c1862..68f52896e 100644
      ("picker-found", |ui| {
          *ui = portal_fixture();
 diff --git a/src/rune_ui/tests.rs b/src/rune_ui/tests.rs
-index 7888c1430..692af34c0 100644
+index 3ba06ed37..65a85e0d4 100644
 --- a/src/rune_ui/tests.rs
 +++ b/src/rune_ui/tests.rs
-@@ -357,7 +357,11 @@ fn general_shows_every_setting_without_a_fold() {
+@@ -358,7 +358,11 @@ fn general_shows_every_setting_without_a_fold() {
  #[test]
  fn desktops_without_a_portal_list_commands_instead_of_recording_rows() {
      let rt = runtime("commands", true, GOLDEN_SIZE);
@@ -1740,7 +1803,7 @@ index 7888c1430..692af34c0 100644
      assert!(rt.find("dictation-hotkey").is_none());
      assert!(rt.find("paste-last-hotkey").is_none());
  }
-@@ -812,6 +816,35 @@ fn a_draft_keeps_only_its_own_editor() {
+@@ -833,6 +837,35 @@ fn a_draft_keeps_only_its_own_editor() {
      );
  }
  
@@ -1776,7 +1839,7 @@ index 7888c1430..692af34c0 100644
  fn settle(rt: &mut Runtime<Ui>) {
      for _ in 0..60 {
          rt.frame(1.0 / 60.0);
-@@ -4576,6 +4609,9 @@ fn goldens() {
+@@ -4722,6 +4755,9 @@ fn goldens() {
      check_golden("output-trust", false, PANE_SIZE);
      check_golden("picker-custom-models", false, PANE_SIZE);
      check_golden("picker-found", false, PANE_SIZE);
@@ -1787,10 +1850,10 @@ index 7888c1430..692af34c0 100644
      check_golden("windows-labs", false, PANE_SIZE);
      check_golden("linux-labs", false, PANE_SIZE);
 diff --git a/src/transcription.rs b/src/transcription.rs
-index c2e815d17..b1311d265 100644
+index 562f51817..2baaafccb 100644
 --- a/src/transcription.rs
 +++ b/src/transcription.rs
-@@ -14,6 +14,7 @@ pub(crate) mod definitions;
+@@ -15,6 +15,7 @@ pub(crate) mod definitions;
  pub(crate) mod engine;
  pub(crate) mod file_transcript;
  pub(crate) mod found_models;
@@ -1798,7 +1861,7 @@ index c2e815d17..b1311d265 100644
  pub(crate) mod gguf_header;
  #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
  pub(crate) mod gguf_session;
-@@ -38,6 +39,7 @@ pub(crate) mod readiness;
+@@ -39,6 +40,7 @@ pub(crate) mod readiness;
  pub(crate) mod service;
  pub(crate) mod speech_detector;
  pub(crate) mod stream;
@@ -1806,16 +1869,16 @@ index c2e815d17..b1311d265 100644
  pub(crate) mod stream_tuning;
  pub(crate) mod subtitle_credits;
  pub(crate) mod transcript;
-@@ -57,6 +59,8 @@ use crate::transcription::models::{
+@@ -57,6 +59,8 @@ use crate::transcription::models::TranscriptionModelId;
+ use crate::transcription::models::{
      ModelRuntime, TranscriptionModelId, TranscriptionSelection, validate,
  };
- #[cfg(target_os = "macos")]
-+use crate::transcription::stream_feed::StreamFeed;
 +#[cfg(target_os = "macos")]
++use crate::transcription::stream_feed::StreamFeed;
+ pub use crate::transcription::transcript::Heard;
+ #[cfg(target_os = "macos")]
  pub use crate::transcription::transcript::{Transcript, TranscriptSegment};
- 
- /// Silence after a Unified English clip (400 ms at 16 kHz), so the model
-@@ -84,6 +88,7 @@ pub struct SpeechBackend {
+@@ -86,6 +90,7 @@ pub struct SpeechBackend {
  pub enum Transcriber {
      Gguf(Box<Parakeet>),
      AppleSpeech(AppleSpeech),
@@ -1823,7 +1886,7 @@ index c2e815d17..b1311d265 100644
  }
  
  #[cfg(target_os = "macos")]
-@@ -105,6 +110,7 @@ impl Transcriber {
+@@ -107,6 +112,7 @@ impl Transcriber {
                  .map(Box::new)
                  .map(Self::Gguf),
              ModelRuntime::AppleSpeech => AppleSpeech::load(selection).map(Self::AppleSpeech),
@@ -1831,7 +1894,7 @@ index c2e815d17..b1311d265 100644
          }
      }
  
-@@ -112,15 +118,18 @@ impl Transcriber {
+@@ -114,15 +120,18 @@ impl Transcriber {
          match self {
              Self::Gguf(model) => model.matches_selection(selection),
              Self::AppleSpeech(model) => model.matches_selection(selection),
@@ -1851,16 +1914,16 @@ index c2e815d17..b1311d265 100644
          }
      }
  
-@@ -133,6 +142,8 @@ impl Transcriber {
-                 model.transcribe(&samples)
+@@ -142,6 +151,8 @@ impl Transcriber {
+                 model.transcribe_with_language(&samples)
              }
-             Self::AppleSpeech(model) => model.transcribe(&samples).map(|result| result.text),
+             Self::AppleSpeech(model) => model.transcribe(&samples).map(|result| result.text.into()),
 +            // Google hears the clip as it is: no weights to pad for.
-+            Self::Gemini(model) => model.transcribe(&samples),
++            Self::Gemini(model) => model.transcribe(&samples).map(|text| text.into()),
          }
      }
  
-@@ -145,6 +156,7 @@ impl Transcriber {
+@@ -154,6 +165,7 @@ impl Transcriber {
                  model.transcribe_segments(&samples)
              }
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1868,7 +1931,7 @@ index c2e815d17..b1311d265 100644
          }
      }
  
-@@ -161,6 +173,8 @@ impl Transcriber {
+@@ -170,6 +182,8 @@ impl Transcriber {
                  model.transcribe_segments_in(&samples, language)
              }
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1877,7 +1940,7 @@ index c2e815d17..b1311d265 100644
          }
      }
  
-@@ -174,6 +188,7 @@ impl Transcriber {
+@@ -183,6 +197,7 @@ impl Transcriber {
              }
              // Apple Speech segments the whole clip itself.
              Self::AppleSpeech(model) => model.transcribe(&samples),
@@ -1885,7 +1948,7 @@ index c2e815d17..b1311d265 100644
          }
      }
  
-@@ -183,6 +198,8 @@ impl Transcriber {
+@@ -192,6 +207,8 @@ impl Transcriber {
          match self {
              Self::Gguf(model) => model.timestamps(),
              Self::AppleSpeech(_) => crate::transcription::transcript::TimestampLevel::Segment,
@@ -1894,7 +1957,7 @@ index c2e815d17..b1311d265 100644
          }
      }
  }
-@@ -231,6 +248,7 @@ impl WarmTranscriber {
+@@ -240,6 +257,7 @@ impl WarmTranscriber {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.model_id(),
              Some(Transcriber::AppleSpeech(_)) => Some(TranscriptionModelId::AppleSpeech),
@@ -1902,7 +1965,7 @@ index c2e815d17..b1311d265 100644
              None => None,
          }
      }
-@@ -239,6 +257,7 @@ impl WarmTranscriber {
+@@ -248,6 +266,7 @@ impl WarmTranscriber {
      pub(crate) fn gguf_selection(&self) -> Option<&TranscriptionSelection> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.selection(),
@@ -1910,7 +1973,7 @@ index c2e815d17..b1311d265 100644
              _ => None,
          }
      }
-@@ -248,6 +267,7 @@ impl WarmTranscriber {
+@@ -257,6 +276,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_trailing_silence(&self) -> usize {
          match &self.active {
              Some(Transcriber::Gguf(model)) => trailing_silence_samples(model.model_id()),
@@ -1918,7 +1981,7 @@ index c2e815d17..b1311d265 100644
              _ => 0,
          }
      }
-@@ -275,6 +295,7 @@ impl WarmTranscriber {
+@@ -284,6 +304,7 @@ impl WarmTranscriber {
      pub(crate) fn stream_options(&self) -> Option<&transcribe_cpp::StreamOptions> {
          match &self.active {
              Some(Transcriber::Gguf(model)) => model.stream_options(),
@@ -1926,7 +1989,7 @@ index c2e815d17..b1311d265 100644
              _ => None,
          }
      }
-@@ -299,10 +320,11 @@ impl WarmTranscriber {
+@@ -308,10 +329,11 @@ impl WarmTranscriber {
          &mut self,
          stream_options: &transcribe_cpp::StreamOptions,
          cancel: &transcribe_cpp::CancelToken,
@@ -1940,10 +2003,10 @@ index c2e815d17..b1311d265 100644
                  "the active transcriber cannot stream".into(),
              )),
 diff --git a/src/transcription/custom_models.rs b/src/transcription/custom_models.rs
-index bf05dd553..fd393749e 100644
+index c8fd7f7d2..78b8ef759 100644
 --- a/src/transcription/custom_models.rs
 +++ b/src/transcription/custom_models.rs
-@@ -459,7 +459,7 @@ pub fn imported() -> Vec<Imported> {
+@@ -489,7 +489,7 @@ pub fn imported() -> Vec<Imported> {
              definition: ModelRef::Custom(Arc::clone(&entry.definition)),
              architecture: match &entry.definition.runtime {
                  ModelRuntime::Gguf(artifact) => artifact.architecture,
@@ -1952,7 +2015,7 @@ index bf05dd553..fd393749e 100644
              },
              sha256: entry.manifest.sha256.clone(),
              source: entry.manifest.source.clone(),
-@@ -512,6 +512,15 @@ fn fallback_reason_where(
+@@ -542,6 +542,15 @@ fn fallback_reason_where(
          TranscriptionModelId::ParakeetUltra => {
              (!crate::labs::parakeet_ultra()).then_some(FallbackReason::LabsOff)
          }
@@ -1968,7 +2031,7 @@ index bf05dd553..fd393749e 100644
          _ => None,
      }
  }
-@@ -521,7 +530,13 @@ fn fallback_reason_where(
+@@ -551,7 +560,13 @@ fn fallback_reason_where(
  /// saved choice stays as it is until the person fixes it or picks another.
  pub fn runnable(selection: &TranscriptionSelection) -> TranscriptionSelection {
      if fallback_reason(selection).is_some() {
@@ -1984,10 +2047,10 @@ index bf05dd553..fd393749e 100644
          selection.clone()
      }
 diff --git a/src/transcription/definitions.rs b/src/transcription/definitions.rs
-index a26840d48..583e6c98c 100644
+index 97f5641bb..a0fadf62c 100644
 --- a/src/transcription/definitions.rs
 +++ b/src/transcription/definitions.rs
-@@ -85,6 +85,10 @@ pub enum ModelRuntime {
+@@ -100,6 +100,10 @@ pub enum ModelRuntime {
      /// A GGUF file: the catalog's pinned artifact, or an import's own.
      Gguf(Cow<'static, GgufArtifact>),
      AppleSpeech,
@@ -1997,8 +2060,8 @@ index a26840d48..583e6c98c 100644
 +    Gemini,
  }
  
- impl ModelRuntime {
-@@ -145,6 +149,10 @@ impl ModelDefinition {
+ impl From<transcribe_cpp::AllowedLanguages> for AutoLanguages {
+@@ -170,6 +174,10 @@ impl ModelDefinition {
      pub(crate) fn available_where(&self, k_quants: bool, parakeet_ultra: bool) -> bool {
          match (&self.runtime, self.id) {
              (ModelRuntime::AppleSpeech, _) => false,
@@ -2009,7 +2072,7 @@ index a26840d48..583e6c98c 100644
              (ModelRuntime::Gguf(_), TranscriptionModelId::Custom(id)) => {
                  super::custom_models::usable(id)
                      && (!super::custom_models::uses_k_quants(id) || k_quants)
-@@ -154,6 +162,17 @@ impl ModelDefinition {
+@@ -179,6 +187,17 @@ impl ModelDefinition {
          }
      }
  
@@ -2027,7 +2090,7 @@ index a26840d48..583e6c98c 100644
      pub fn supports_language(&self, language: &str) -> bool {
          if language == AUTO_LANGUAGE {
              self.supports_language_detection
-@@ -242,6 +261,7 @@ impl ModelDefinition {
+@@ -298,6 +317,7 @@ impl ModelDefinition {
      pub fn size_label(&self) -> String {
          match &self.runtime {
              ModelRuntime::AppleSpeech => "Managed".into(),
@@ -2035,7 +2098,7 @@ index a26840d48..583e6c98c 100644
              ModelRuntime::Gguf(artifact) if artifact.bytes >= 1_000_000_000 => {
                  format!("{:.1} GB", artifact.bytes as f64 / 1_000_000_000.0)
              }
-@@ -258,6 +278,9 @@ impl ModelDefinition {
+@@ -314,6 +334,9 @@ impl ModelDefinition {
                  super::readiness::vocabulary_use_for_architecture(artifact.architecture)
              }
              ModelRuntime::AppleSpeech => VocabularyUse::None,
@@ -2045,7 +2108,7 @@ index a26840d48..583e6c98c 100644
          }
      }
  
-@@ -271,6 +294,10 @@ impl ModelDefinition {
+@@ -327,6 +350,10 @@ impl ModelDefinition {
              ModelRuntime::Gguf(artifact) => {
                  crate::dictation::vocabulary::terms_read(entries, artifact.architecture)
              }
@@ -2056,7 +2119,7 @@ index a26840d48..583e6c98c 100644
              _ => 0,
          }
      }
-@@ -307,7 +334,7 @@ impl ModelDefinition {
+@@ -374,7 +401,7 @@ impl ModelDefinition {
      pub fn download_bytes(&self) -> Option<u64> {
          match &self.runtime {
              ModelRuntime::Gguf(artifact) => Some(artifact.bytes),
@@ -2065,7 +2128,7 @@ index a26840d48..583e6c98c 100644
          }
      }
  }
-@@ -642,4 +669,16 @@ pub const MODELS: &[ModelDefinition] = &[
+@@ -709,4 +736,16 @@ pub const MODELS: &[ModelDefinition] = &[
          accepts_language_hint: true,
          supports_language_detection: false,
      },
@@ -2083,10 +2146,10 @@ index a26840d48..583e6c98c 100644
 +    },
  ];
 diff --git a/src/transcription/engine.rs b/src/transcription/engine.rs
-index ff43e9b7c..c471910e2 100644
+index 06b96c5da..b12f01b02 100644
 --- a/src/transcription/engine.rs
 +++ b/src/transcription/engine.rs
-@@ -63,9 +63,9 @@ pub(crate) type Offline = Box<dyn FnOnce(&mut Model, Vec<f32>) -> Result<String,
+@@ -66,9 +66,9 @@ pub(crate) type Offline =
  /// `None` instead of the model when dictation claimed the engine first.
  pub(crate) type Background = Box<dyn FnOnce(Option<&mut Model>) + Send>;
  
@@ -2099,7 +2162,7 @@ index ff43e9b7c..c471910e2 100644
  /// Audio fed past the clip's trimmed end (a release handled late) that the
  /// stream may still keep. The audio owner caps live feeding at the release
  /// plus the base tail (`DictationCapture::limit_stream_to`), but audio that
-@@ -193,6 +193,9 @@ pub(crate) enum Command {
+@@ -195,6 +195,9 @@ pub(crate) enum Command {
          selection: crate::transcription::models::TranscriptionSelection,
          reply: SyncSender<std::result::Result<(), String>>,
      },
@@ -2109,7 +2172,7 @@ index ff43e9b7c..c471910e2 100644
      Background {
          /// The dictation generation when the work was submitted.
          generation: u64,
-@@ -1265,6 +1268,9 @@ impl Worker {
+@@ -1268,6 +1271,9 @@ impl Worker {
                      let current = self.requests.load(Ordering::Acquire) == generation;
                      work(if current { self.model() } else { None });
                  }
@@ -2119,7 +2182,7 @@ index ff43e9b7c..c471910e2 100644
                  Command::Shutdown => return,
                  // Stale input for a stream that already ended.
                  Command::Feed { .. } | Command::Cancel { .. } => {}
-@@ -1559,6 +1565,7 @@ impl Worker {
+@@ -1566,6 +1572,7 @@ impl Worker {
  
  #[cfg(test)]
  mod tests {
@@ -2127,7 +2190,7 @@ index ff43e9b7c..c471910e2 100644
      use super::*;
  
      #[test]
-@@ -1589,6 +1596,17 @@ mod tests {
+@@ -1596,6 +1603,17 @@ mod tests {
          assert_eq!(fake.fed.len(), 16);
      }
  
@@ -2146,7 +2209,7 @@ index ff43e9b7c..c471910e2 100644
      fn streams_send_their_audio_in_order_and_cancel_when_dropped() {
          let (engine, commands) = TranscriptionEngine::for_test();
 diff --git a/src/transcription/engine/streaming.rs b/src/transcription/engine/streaming.rs
-index 7f93668bb..2f6975013 100644
+index 3fb939d1a..002813b62 100644
 --- a/src/transcription/engine/streaming.rs
 +++ b/src/transcription/engine/streaming.rs
 @@ -1,4 +1,5 @@
@@ -2155,7 +2218,7 @@ index 7f93668bb..2f6975013 100644
  
  /// Latest sample offset (1 s at 16 kHz) at which an empty-vocabulary stream
  /// may reopen once focused-window screen terms land, before any partial was
-@@ -107,33 +108,6 @@ impl Drop for LiveStream {
+@@ -121,33 +122,6 @@ impl Drop for LiveStream {
      }
  }
  
@@ -2189,7 +2252,7 @@ index 7f93668bb..2f6975013 100644
  impl StreamFeed for transcribe_cpp::Stream<'_> {
      fn feed(&mut self, samples: &[f32]) -> Result<(), String> {
          transcribe_cpp::Stream::feed(self, samples)
-@@ -386,7 +360,7 @@ const STEADY_NOISE_MAX_DB: f32 = -40.0;
+@@ -400,7 +374,7 @@ const STEADY_NOISE_MAX_DB: f32 = -40.0;
  /// capture's own sounds (the pre-roll, the start tone) are ignored at the
  /// head. A raw decode carrying two different language tags means it changed
  /// language mid-clip, so the whole clip decides too.
@@ -2198,7 +2261,7 @@ index 7f93668bb..2f6975013 100644
      stream: &'a mut S,
      speech: crate::transcription::pause_segmenter::SpeechFrames,
      /// Samples not yet a whole 20 ms frame.
-@@ -418,7 +392,7 @@ pub(super) struct PauseCap<'a, S> {
+@@ -432,7 +406,7 @@ pub(super) struct PauseCap<'a, S> {
      opening_slack: usize,
  }
  
@@ -2207,7 +2270,7 @@ index 7f93668bb..2f6975013 100644
      pub(super) fn new(stream: &'a mut S, trailing_silence: usize) -> Self {
          Self {
              stream,
-@@ -523,7 +497,7 @@ impl<'a, S: StreamFeed> PauseCap<'a, S> {
+@@ -537,7 +511,7 @@ impl<'a, S: StreamFeed> PauseCap<'a, S> {
      }
  }
  
@@ -2216,7 +2279,7 @@ index 7f93668bb..2f6975013 100644
      fn raise_ignored_head(&mut self, head: usize) {
          self.head_ignored = self.head_ignored.max(head);
      }
-@@ -734,7 +708,7 @@ pub(super) struct FeedStats {
+@@ -748,7 +722,7 @@ pub(super) struct FeedStats {
  /// command interrupts the stream.
  pub(super) fn drive_stream(
      id: u64,
@@ -2225,7 +2288,7 @@ index 7f93668bb..2f6975013 100644
      commands: &Receiver<Command>,
      stalled: &AtomicBool,
      partials: Option<&Partials>,
-@@ -827,7 +801,7 @@ pub(super) fn drive_stream(
+@@ -840,7 +814,7 @@ pub(super) fn drive_stream(
  /// begin or finish, model work, shutdown) closes it and is returned.
  pub(super) fn drive_yielding(
      id: u64,
@@ -2234,7 +2297,7 @@ index 7f93668bb..2f6975013 100644
      commands: &Receiver<Command>,
      yielding: Yielding,
      deferred: &mut VecDeque<Command>,
-@@ -871,7 +845,7 @@ pub(super) fn drive_yielding(
+@@ -884,7 +858,7 @@ pub(super) fn drive_yielding(
  }
  
  pub(super) fn finish_stream(
@@ -2243,7 +2306,7 @@ index 7f93668bb..2f6975013 100644
      clip: &[f32],
      fed: usize,
  ) -> Result<String, String> {
-@@ -895,6 +869,16 @@ pub(super) fn finish_stream(
+@@ -908,6 +882,16 @@ pub(super) fn finish_stream(
      Ok(text)
  }
  
@@ -2261,7 +2324,7 @@ index 7f93668bb..2f6975013 100644
  mod tests {
      use super::*;
 diff --git a/src/transcription/found_models.rs b/src/transcription/found_models.rs
-index 1e07826c6..6d7ef909f 100644
+index c082a67f8..0831f0fb1 100644
 --- a/src/transcription/found_models.rs
 +++ b/src/transcription/found_models.rs
 @@ -369,7 +369,7 @@ fn catalog_found(
@@ -2273,7 +2336,7 @@ index 1e07826c6..6d7ef909f 100644
      };
      Found {
          path: path.to_path_buf(),
-@@ -862,7 +862,7 @@ mod tests {
+@@ -867,7 +867,7 @@ mod tests {
              .filter(|model| !model.id.is_custom())
              .filter_map(|model| match &model.runtime {
                  ModelRuntime::Gguf(artifact) => Some((model, artifact)),
@@ -2282,7 +2345,7 @@ index 1e07826c6..6d7ef909f 100644
              })
              .min_by_key(|(_, artifact)| artifact.bytes)
              .unwrap();
-@@ -981,7 +981,7 @@ mod tests {
+@@ -986,7 +986,7 @@ mod tests {
              .filter(|model| !model.id.is_custom())
              .filter_map(|model| match &model.runtime {
                  ModelRuntime::Gguf(artifact) => Some((model, artifact)),
@@ -2293,7 +2356,7 @@ index 1e07826c6..6d7ef909f 100644
              .unwrap();
 diff --git a/src/transcription/gemini.rs b/src/transcription/gemini.rs
 new file mode 100644
-index 000000000..5ae1789f0
+index 000000000..37083db34
 --- /dev/null
 +++ b/src/transcription/gemini.rs
 @@ -0,0 +1,441 @@
@@ -4402,7 +4465,7 @@ index 000000000..9c9564d7e
 +    }
 +}
 diff --git a/src/transcription/gguf_session.rs b/src/transcription/gguf_session.rs
-index 154761b8c..b04849af1 100644
+index 96b9e6f66..9233e7f75 100644
 --- a/src/transcription/gguf_session.rs
 +++ b/src/transcription/gguf_session.rs
 @@ -11,6 +11,8 @@ use std::time::{Duration, Instant};
@@ -4414,7 +4477,7 @@ index 154761b8c..b04849af1 100644
  use crate::transcription::models::{
      AUTO_LANGUAGE, ModelDefinition, ModelRuntime, TranscriptionSelection,
  };
-@@ -477,8 +479,13 @@ impl OfflineGgufSession {
+@@ -517,8 +519,13 @@ impl OfflineGgufSession {
              stream_options,
              &transcribe_cpp::CancelToken::new(),
              |stream| {
@@ -4430,7 +4493,7 @@ index 154761b8c..b04849af1 100644
              },
          )?
      }
-@@ -491,7 +498,7 @@ impl OfflineGgufSession {
+@@ -531,7 +538,7 @@ impl OfflineGgufSession {
          options: &transcribe_cpp::RunOptions,
          stream_options: &transcribe_cpp::StreamOptions,
          cancel: &transcribe_cpp::CancelToken,
@@ -4440,7 +4503,7 @@ index 154761b8c..b04849af1 100644
          let mut session = match self.session.take() {
              Some(session) => session,
 diff --git a/src/transcription/local_transcriber.rs b/src/transcription/local_transcriber.rs
-index 5a8d610e6..5ea83aacf 100644
+index 6f44bb5ea..55062b5c4 100644
 --- a/src/transcription/local_transcriber.rs
 +++ b/src/transcription/local_transcriber.rs
 @@ -12,12 +12,30 @@ use crate::transcription::gpu_health;
@@ -4474,7 +4537,7 @@ index 5a8d610e6..5ea83aacf 100644
      session: OfflineGgufSession,
      selection: TranscriptionSelection,
      options: RunOptions,
-@@ -392,16 +410,12 @@ fn read_wav(reader: impl std::io::Read + std::io::Seek) -> Result<Vec<f32>> {
+@@ -404,16 +422,12 @@ fn read_wav(reader: impl std::io::Read + std::io::Seek) -> Result<Vec<f32>> {
      Ok(samples)
  }
  
@@ -4492,7 +4555,7 @@ index 5a8d610e6..5ea83aacf 100644
      pub(crate) fn load_cancellable(
          selection: &TranscriptionSelection,
          canceled: &AtomicBool,
-@@ -667,7 +681,7 @@ impl LocalTranscriber {
+@@ -680,7 +694,7 @@ impl LocalTranscriber {
          &mut self,
          stream_options: &transcribe_cpp::StreamOptions,
          cancel: &transcribe_cpp::CancelToken,
@@ -4501,7 +4564,7 @@ index 5a8d610e6..5ea83aacf 100644
      ) -> transcribe_cpp::Result<R> {
          self.session
              .with_stream(&self.options, stream_options, cancel, drive)
-@@ -707,19 +721,19 @@ impl LocalTranscriber {
+@@ -727,19 +741,19 @@ impl LocalTranscriber {
  
      /// Transcribes a complete 16 kHz clip, padded as a dictation's clip is:
      /// the minimum duration, then Unified English's trailing silence.
@@ -4525,7 +4588,7 @@ index 5a8d610e6..5ea83aacf 100644
          let options = RunOptions {
              timestamps: self.finest_timestamps,
              ..self.options.clone()
-@@ -771,7 +785,7 @@ impl LocalTranscriber {
+@@ -791,7 +805,7 @@ impl LocalTranscriber {
  
      /// One meeting chunk with segment and word timings, padded as dictation
      /// pads a clip.
@@ -4534,16 +4597,7 @@ index 5a8d610e6..5ea83aacf 100644
          &mut self,
          mut samples: Vec<f32>,
      ) -> Result<crate::transcription::transcript::Transcript> {
-@@ -991,7 +1005,7 @@ impl LocalTranscriber {
-         Ok(timed)
-     }
- 
--    pub fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
-+    pub(crate) fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
-         let run = |this: &mut Self| {
-             this.session
-                 .transcribe_chunked(samples, &this.options, this.max_audio_samples)
-@@ -1138,7 +1152,7 @@ impl ModelSwap {
+@@ -1167,7 +1181,7 @@ impl ModelSwap {
              SwapState::Ready {
                  selection,
                  transcriber,
@@ -4552,7 +4606,7 @@ index 5a8d610e6..5ea83aacf 100644
              SwapState::NeedsReload { selection, device } => (selection, *device),
              SwapState::Reloading {
                  wanted,
-@@ -1170,11 +1184,11 @@ impl ModelSwap {
+@@ -1199,11 +1213,11 @@ impl ModelSwap {
      /// because the running model fills the GPU: then it is dropped, and the
      /// engine reloads the selection once its own model is gone.
      fn place(&mut self, selection: TranscriptionSelection, transcriber: LocalTranscriber) {
@@ -4566,7 +4620,7 @@ index 5a8d610e6..5ea83aacf 100644
              drop(transcriber);
              self.state = SwapState::NeedsReload { selection, device };
          } else {
-@@ -1373,7 +1387,7 @@ impl ModelSwap {
+@@ -1402,7 +1416,7 @@ impl ModelSwap {
              unreachable!();
          };
          self.loaded = selection;
@@ -4577,10 +4631,10 @@ index 5a8d610e6..5ea83aacf 100644
  
 diff --git a/src/transcription/local_transcriber/wrapper.rs b/src/transcription/local_transcriber/wrapper.rs
 new file mode 100644
-index 000000000..770876ad7
+index 000000000..c6f46f572
 --- /dev/null
 +++ b/src/transcription/local_transcriber/wrapper.rs
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,269 @@
 +//! The loaded-transcriber wrapper: a GGUF model ([`super::Gguf`]) or
 +//! Google Transcribe's cloud runtime, behind the one [`super::LocalTranscriber`]
 +//! surface the engine, download paths, and hosts call.
@@ -4834,17 +4888,27 @@ index 000000000..770876ad7
 +    }
 +
 +    pub fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
++        self.transcribe_with_language(samples)
++            .map(|heard| heard.text)
++    }
++
++    /// [`Self::transcribe`] with the language the model reported hearing;
++    /// Google Transcribe reports none, like Apple Speech.
++    pub fn transcribe_with_language(
++        &mut self,
++        samples: &[f32],
++    ) -> Result<crate::transcription::Heard> {
 +        match &mut self.runtime {
-+            Runtime::Gguf(gguf) => gguf.transcribe(samples),
-+            Runtime::Gemini(model) => model.transcribe(samples),
++            Runtime::Gguf(gguf) => gguf.transcribe_with_language(samples),
++            Runtime::Gemini(model) => model.transcribe(samples).map(|text| text.into()),
 +        }
 +    }
 +}
 diff --git a/src/transcription/models.rs b/src/transcription/models.rs
-index f45b4944b..e6ef65412 100644
+index cbc7a81d4..697aadee6 100644
 --- a/src/transcription/models.rs
 +++ b/src/transcription/models.rs
-@@ -51,6 +51,7 @@ pub enum TranscriptionModelId {
+@@ -52,6 +52,7 @@ pub enum TranscriptionModelId {
      KbWhisperMedium,
      GraniteSpeech5,
      AppleSpeech,
@@ -4852,7 +4916,7 @@ index f45b4944b..e6ef65412 100644
      Custom(CustomModelId),
  }
  
-@@ -92,6 +93,7 @@ impl TranscriptionModelId {
+@@ -93,6 +94,7 @@ impl TranscriptionModelId {
              Self::KbWhisperMedium => "kb_whisper_medium",
              Self::GraniteSpeech5 => "granite_speech_5",
              Self::AppleSpeech => "apple_speech",
@@ -4860,7 +4924,7 @@ index f45b4944b..e6ef65412 100644
              Self::Custom(id) => id.as_str(),
          }
      }
-@@ -100,11 +102,14 @@ impl TranscriptionModelId {
+@@ -101,11 +103,14 @@ impl TranscriptionModelId {
          matches!(self, Self::Custom(_))
      }
  
@@ -4879,7 +4943,7 @@ index f45b4944b..e6ef65412 100644
      }
  }
  
-@@ -135,6 +140,7 @@ impl FromStr for TranscriptionModelId {
+@@ -136,6 +141,7 @@ impl FromStr for TranscriptionModelId {
              "kb_whisper_medium" => Ok(Self::KbWhisperMedium),
              "granite_speech_5" => Ok(Self::GraniteSpeech5),
              "apple_speech" => Ok(Self::AppleSpeech),
@@ -4887,7 +4951,7 @@ index f45b4944b..e6ef65412 100644
              _ => CustomModelId::parse(value)
                  .map(Self::Custom)
                  .ok_or_else(|| eyre!("unknown transcription model: {value}")),
-@@ -332,11 +338,14 @@ pub(crate) fn choices_for_runtime(language: &str) -> Vec<ModelChoice> {
+@@ -333,11 +339,14 @@ pub(crate) fn choices_for_runtime(language: &str) -> Vec<ModelChoice> {
  /// Every available model in the picker's order for `language`: its
  /// recommendations first, each with its badge, then the other models that
  /// support it, then those that would change the language.
@@ -4904,7 +4968,7 @@ index f45b4944b..e6ef65412 100644
          .filter(|model| recommended.iter().all(|choice| choice.model.id != model.id));
      let (supporting, switching): (Vec<_>, Vec<_>) =
          others.partition(|model| model.supports_language(language));
-@@ -507,6 +516,8 @@ pub fn is_installed(model: &ModelDefinition, language: &str) -> bool {
+@@ -508,6 +517,8 @@ pub fn is_installed(model: &ModelDefinition, language: &str) -> bool {
          ModelRuntime::AppleSpeech => crate::apple_speech::AppleSpeech::is_ready(language),
          #[cfg(not(target_os = "macos"))]
          ModelRuntime::AppleSpeech => false,
@@ -4913,7 +4977,7 @@ index f45b4944b..e6ef65412 100644
      }
  }
  
-@@ -514,6 +525,10 @@ pub fn is_verified(model: &ModelDefinition) -> bool {
+@@ -515,6 +526,10 @@ pub fn is_verified(model: &ModelDefinition) -> bool {
      if let TranscriptionModelId::Custom(id) = model.id {
          return super::custom_models::status(id) == super::custom_models::Status::Ready;
      }
@@ -4924,7 +4988,7 @@ index f45b4944b..e6ef65412 100644
      let Ok(path) = model_path(model) else {
          return false;
      };
-@@ -737,6 +752,12 @@ pub fn download_with_stage_progress(
+@@ -738,6 +753,12 @@ pub fn download_with_stage_progress(
      stage: &AtomicU8,
  ) -> Result<PathBuf> {
      let ModelRuntime::Gguf(artifact) = &model.runtime else {
@@ -4937,7 +5001,7 @@ index f45b4944b..e6ef65412 100644
          bail!("{} is installed and managed by macOS", model.name);
      };
      // An import has nothing to download: Voinc checks its own copy. A catalog
-@@ -1163,6 +1184,80 @@ mod tests {
+@@ -1164,6 +1185,80 @@ mod tests {
          );
      }
  
@@ -5018,7 +5082,7 @@ index f45b4944b..e6ef65412 100644
      #[test]
      fn hebrew_recommends_the_ivrit_fine_tune_with_its_hint() {
          use Recommendation::{Recommended, Vocabulary};
-@@ -1398,7 +1493,7 @@ mod tests {
+@@ -1399,7 +1494,7 @@ mod tests {
              .iter()
              .filter_map(|model| match &model.runtime {
                  ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
@@ -5027,7 +5091,7 @@ index f45b4944b..e6ef65412 100644
              })
              .chain([&SPEECH_DETECTOR_ARTIFACT]);
          for artifact in artifacts {
-@@ -1437,7 +1532,7 @@ mod tests {
+@@ -1438,7 +1533,7 @@ mod tests {
              .iter()
              .filter_map(|model| match &model.runtime {
                  ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
@@ -5036,7 +5100,7 @@ index f45b4944b..e6ef65412 100644
              })
              .chain([&SPEECH_DETECTOR_ARTIFACT]);
          for artifact in artifacts {
-@@ -1462,10 +1557,12 @@ mod tests {
+@@ -1463,10 +1558,12 @@ mod tests {
          // clips.
          let streaming = MODELS
              .iter()
@@ -5051,7 +5115,7 @@ index f45b4944b..e6ef65412 100644
              })
              .collect::<Vec<_>>();
          assert_eq!(
-@@ -1725,7 +1822,7 @@ mod tests {
+@@ -1726,7 +1823,7 @@ mod tests {
      #[test]
      fn the_picker_lists_every_model_with_the_language_s_recommendations_first() {
          let ids = |language| {
@@ -5060,7 +5124,7 @@ index f45b4944b..e6ef65412 100644
                  .into_iter()
                  .map(|(model, recommendation)| (model.id, recommendation))
                  .collect::<Vec<_>>()
-@@ -1967,6 +2064,7 @@ mod tests {
+@@ -1968,6 +2065,7 @@ mod tests {
                  UnderdogBark3Clean,
                  ParakeetUltra,
                  Nemotron35Asr,
