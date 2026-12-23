@@ -178,8 +178,12 @@ fn the_local_build_footer_keeps_its_commit_in_the_description() {
         let [x, y, w, _] = rt.presented("version").unwrap().0;
         let [qx, qy, qw, _] = rt.presented("quit").unwrap().0;
         let [sx, _, sw, _] = rt.presented("sidebar").unwrap().0;
-        assert_eq!(y, qy, "the English version and Quit fit on one line");
-        assert!(sx <= x && x + w <= qx && qx + qw <= sx + sw);
+        // Upstream's "Quit Hex" shares the version's line; the fork's
+        // wider "Quit Voinc" wraps under it at this sidebar width (the
+        // footer row flex-wraps), so Quit sits on that line or below it,
+        // and both stay inside the sidebar either way.
+        assert!(qy >= y, "Quit sits on the version's line or below it");
+        assert!(sx <= x && x + w <= sx + sw && sx <= qx && qx + qw <= sx + sw);
     }
 }
 

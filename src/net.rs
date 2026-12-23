@@ -9,11 +9,19 @@
 //! - The proxy the computer uses (`proxy`): `HTTPS_PROXY`, `HTTP_PROXY`,
 //!   `ALL_PROXY`, and `NO_PROXY` on every OS, then Windows' proxy settings
 //!   (including a PAC file or WPAD) and macOS' network proxy settings.
+//! - On Windows, with Labs › Sign in to proxies with Windows on, a proxy
+//!   that asks for a Windows sign-in gets the signed-in user's
+//!   (`proxy_sign_in`, #4131).
+//! - Every address of a host in alternating families (`families`), so a
+//!   network whose IPv6 route to a host is down still reaches it over IPv4.
 //! - Failures named for a person: "Couldn't reach huggingface.co: …".
 
 mod connect;
 mod download;
+mod families;
 mod proxy;
+#[cfg(any(target_os = "windows", test))]
+mod proxy_sign_in;
 #[cfg(target_os = "windows")]
 mod tls12;
 
@@ -42,7 +50,9 @@ use tls12::agent as with_tls;
 /// An agent with platform TLS over racing connections: ureq's own chain
 /// (CONNECT proxy, TCP, native TLS) with [`RacingTcpConnector`] standing in
 /// for its `TcpConnector`, whose budget split lets a blackholed address
-/// family starve the working one (see `connect`).
+/// family starve the working one (see `connect`); addresses arrive
+/// interleaved by family ([`families::Interleaved`]), as upstream does, and
+/// the eager racing still settles which family answers first.
 #[cfg(not(target_os = "windows"))]
 fn with_tls(config: ureq::config::Config) -> ureq::Agent {
     let connector =
@@ -50,11 +60,7 @@ fn with_tls(config: ureq::config::Config) -> ureq::Agent {
             .chain(ConnectProxyConnector::default())
             .chain(RacingTcpConnector)
             .chain(NativeTlsConnector::default());
-    ureq::Agent::with_parts(
-        config,
-        connector,
-        ureq::unversioned::resolver::DefaultResolver::default(),
-    )
+    ureq::Agent::with_parts(config, connector, families::Interleaved)
 }
 
 /// An agent that only connects to this computer: no proxy, and every name,

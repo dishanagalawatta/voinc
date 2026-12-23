@@ -681,7 +681,7 @@ fn validate_driver_bundle(bundle_dir: &std::path::Path) -> Result<String, String
 enum DriverLocation {
     /// A copy inside an `Voinc.app` bundle.
     Bundle,
-    /// `scripts/build-voinc-microphone-driver.sh`'s output in the user's cache,
+    /// `scripts/build-hex-microphone-driver.sh`'s output in the user's cache,
     /// which any process running as this user may replace.
     Cache,
 }
@@ -1986,12 +1986,12 @@ mod tests {
             std::env::temp_dir().join(format!("voinc-mic-driver-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&out_dir);
         let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("scripts/build-voinc-microphone-driver.sh");
+            .join("scripts/build-hex-microphone-driver.sh");
         let status = Command::new("/bin/sh")
             .arg(&script)
             .arg(&out_dir)
             .status()
-            .expect("run build-voinc-microphone-driver.sh");
+            .expect("run build-hex-microphone-driver.sh");
         assert!(status.success(), "driver build script must succeed");
 
         let dylib_path = out_dir.join("HexMicrophone.driver/Contents/MacOS/HexMicrophoneDriver");

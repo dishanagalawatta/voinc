@@ -80,26 +80,13 @@ with no key fails before anything is sent, named for a person; a refused
 key, a rate limit, and Google's HTML error pages are named for a person too.
 Requests and WebSockets go out like every other Voinc request: the platform's
 TLS and roots, and the proxy the computer uses — a SOCKS proxy refuses the
-live session (the batch request still goes out). Every connection Voinc opens
-— the batch request, the live socket, downloads and updates alike — races
-the addresses a name resolves to (`net::connect_any`: attempts start 250 ms
-apart, families interleaved, first success wins). Some networks silently drop
-one address family's SYNs, usually IPv6, which DNS often answers first;
-trying addresses in order let the dead family spend the whole connect
-timeout — "Couldn't reach generativelanguage.googleapis.com: the connection
-timed out", whole dictations discarded — before the working family was ever
-tried (observed on a real desktop, 2026-12-18; the same dictation completes
-through the live stream in under a second once addresses race).
+live session (the batch request still goes out).
 
 ## Batch and Live
 
-Batch is one REST call per clip over the Interactions API
-(model `gemini-3.5-transcribe`): the clip as inline
+Batch is one REST call per clip over the Interactions API: the clip as inline
 base64 mono WAV, `store: false` so nothing is kept in Google's interactions
-history on Voinc's behalf. The live session runs Gemini Transcribe Live 1
-(`gemini-transcribe-live-1`), Google's December 2026 successor to
-`gemini-3.5-transcribe-live` on the same Live API schema — a drop-in model
-string change, no setup change. A dictation's processed text is wanted as plain
+history on Voinc's behalf. A dictation's processed text is wanted as plain
 text (`SMART`); a meeting chunk or a timed file asks for verbatim text with
 word timestamps, and the answer's `word_info` annotations carry each word and
 its start and end in decimal seconds, read as milliseconds. The deadline is

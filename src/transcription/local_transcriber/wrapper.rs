@@ -251,9 +251,19 @@ impl LocalTranscriber {
     }
 
     pub fn transcribe(&mut self, samples: &[f32]) -> Result<String> {
+        self.transcribe_with_language(samples)
+            .map(|heard| heard.text)
+    }
+
+    /// [`Self::transcribe`] with the language the model reported hearing;
+    /// Google Transcribe reports none, like Apple Speech.
+    pub fn transcribe_with_language(
+        &mut self,
+        samples: &[f32],
+    ) -> Result<crate::transcription::Heard> {
         match &mut self.runtime {
-            Runtime::Gguf(gguf) => gguf.transcribe(samples),
-            Runtime::Gemini(model) => model.transcribe(samples),
+            Runtime::Gguf(gguf) => gguf.transcribe_with_language(samples),
+            Runtime::Gemini(model) => model.transcribe(samples).map(|text| text.into()),
         }
     }
 }

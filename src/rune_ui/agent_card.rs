@@ -2,34 +2,35 @@
 //! to copy into a coding agent, each over the voinc commands behind it, and on
 //! the label's line one press that links voinc onto PATH (macOS) and writes
 //! the voinc skill for every agent found here. Once that is done the line
-//! shows a quiet status that opens the Agent setup sheet: the Command-line
-//! tool, each agent's skill, and `voinc mcp` for apps without a shell.
+//! shows a quiet status that opens the Agent setup sheet ([`sheet`]): the
+//! Command-line tool, each agent's skill, and `voinc mcp` for apps without a
+//! shell.
 //!
 //! The folders are read when the window loads, when it comes forward, when
 //! the sheet opens, and after an install, never while drawing. A scene reads
 //! none: its state is a fixture.
 
+mod sheet;
+mod tutorial;
+
+pub(super) use self::tutorial::{first_row_key, rows_v2, tutorial_done};
+
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use rune::{El, Tx, col, row, text};
 
-use super::controls::{
-    ButtonKind, DESCRIPTION, METRICS, ModalWidth, Paint, SECTION_LABEL_LINE, button, card,
-    folder_label, modal_panel, modal_scroll_body, modal_sheet, note, raised, setting_row,
-    status_dot,
-};
+pub(super) use self::sheet::modal;
+use super::controls::{ButtonKind, METRICS, Paint, card, icon_row, note, status_dot};
 use super::icons::{BOOK, LIST, SPARKLES};
 use super::lists::{ROW_CONTROL_H, row_button};
 use super::{Modal, Ui};
 use crate::agent_install::{self, Agent, AgentStatus, SkillState, cli};
 use crate::desktop::i18n::{tr, tr_fill};
 
-/// A prompt row's inset in its card, so its hover fill sits inside the
-/// card's corners.
+/// Only the highlight is inset. Its padding makes up the rest of the
+/// standard row inset, so the icons and text line up across cards.
 const PROMPT_INSET: f32 = 4.0;
-/// A prompt row's own padding: with [`PROMPT_INSET`], its icon and its copy
-/// glyph sit on the card's text rail.
-const PROMPT_PX: f32 = METRICS.row_px - PROMPT_INSET;
 /// How long a row says Copied.
 const COPIED_FOR: Duration = Duration::from_secs(2);
 /// The command the sheet's MCP row copies.
@@ -81,7 +82,7 @@ impl Prompt {
                 tr("Copies agent instructions with anoma.ly/hex/skill.md"),
                 false,
             ),
-            Self::Vocabulary => ("voinc history · voinc vocabulary add", true),
+            Self::Vocabulary => ("voinc history --since 7d · voinc vocabulary add", true),
             Self::Meeting => ("voinc meetings show latest", true),
         }
     }
@@ -119,23 +120,30 @@ pub(super) struct AgentCard {
     /// The link's surroundings, where Voinc links voinc itself (macOS). None in
     /// a scene, and where the installer puts voinc on PATH (Linux, Windows).
     env: Option<cli::Environment>,
+    /// The home folder a row's path reads from as `~`: this computer's, or
+    /// a scene's own.
+    home: Option<PathBuf>,
     statuses: Vec<AgentStatus>,
     /// The voinc link. None reads as already on PATH.
     cli: Option<cli::Status>,
     copied: Option<Copied>,
-    /// The poll clock when `copied` was first seen.
-    copied_at: Option<f64>,
+    /// Confirmation timer for `copied`.
+    copy_timer: rune_kit::CopyButtonState,
+    /// Labs › New settings window: the prompt the finished setup shows.
+    pick: Option<Prompt>,
     error: Option<String>,
     cli_error: Option<String>,
 }
 
 /// A scene's card: before anything is installed, with everything installed,
-/// or one row in each state for the sheet.
+/// one row in each state for the sheet, or every skill installed beside
+/// another program's voinc in a folder PATH doesn't name.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Fixture {
     New,
     Ready,
     Mixed,
+    Foreign,
 }
 
 impl AgentCard {
@@ -143,6 +151,7 @@ impl AgentCard {
     pub(super) fn refresh(&mut self, links_cli: bool) {
         self.paths = agent_install::Paths::current();
         self.env = links_cli.then(cli::Environment::current);
+        self.home = crate::app_paths::home_dir();
         self.read();
     }
 
@@ -176,6 +185,38 @@ impl AgentCard {
 
     fn cli_state(&self) -> Option<cli::State> {
         self.cli.as_ref().map(|status| status.state)
+    }
+
+    /// How many things an install would do: the link, and each skill.
+    fn pending(&self) -> usize {
+        let link = self.cli_state() == Some(cli::State::NotInstalled);
+        self.unwritten().count() + usize::from(link)
+    }
+
+    /// What the sheet's one press for everything is called, while two or
+    /// more things are left: a single one has its own row's button.
+    fn install_all_label(&self) -> Option<&'static str> {
+        if self.pending() < 2 {
+            return None;
+        }
+        let installs = self.cli_state() == Some(cli::State::NotInstalled)
+            || self
+                .unwritten()
+                .any(|status| status.skill == SkillState::Missing);
+        Some(if installs {
+            tr("Install all")
+        } else {
+            tr("Update all")
+        })
+    }
+
+    /// A path as a row shows it: under the home folder it reads from `~`.
+    fn path_label(&self, path: &Path) -> String {
+        let home = self.home.as_deref();
+        match home.and_then(|home| path.strip_prefix(home).ok()) {
+            Some(relative) => format!("~/{}", relative.display()),
+            None => path.display().to_string(),
+        }
     }
 
     /// What the label line's button would do, named, while there is
@@ -245,27 +286,32 @@ impl AgentCard {
         }
     }
 
-    fn copy(&mut self, copied: Copied) {
+    fn copy(&mut self, copied: Copied, tx: &mut Tx) {
         self.copied = Some(copied);
-        self.copied_at = None;
+        self.copy_timer.trigger_tx(COPIED_FOR.as_secs_f64(), tx);
     }
 
-    /// The seconds Copied has left, while something says it. The first ask
-    /// after a copy starts its clock.
-    fn copied_left(&mut self, clock: f64) -> Option<f64> {
-        self.copied?;
-        let since = *self.copied_at.get_or_insert(clock);
-        Some(COPIED_FOR.as_secs_f64() - (clock - since))
+    /// Clears `copied` once its confirmation timer has elapsed.
+    fn finish_copied_at(&mut self, clock: f64) -> bool {
+        if self.copy_timer.poll(clock) {
+            self.copied = None;
+            true
+        } else {
+            false
+        }
     }
 
     /// A scene's card. Its folders are named, never read.
     pub(super) fn fixture(fixture: Fixture) -> Self {
         use SkillState::{Current, Missing, Outdated};
-        let home = std::path::PathBuf::from("/Users/you");
-        let (linked, skills) = match fixture {
-            Fixture::New => (false, [Missing, Missing, Missing]),
-            Fixture::Ready => (true, [Current, Current, Current]),
-            Fixture::Mixed => (true, [Current, Outdated, Missing]),
+        use cli::State::{Installed, NotInstalled, OwnedByAnother};
+        let home = PathBuf::from("/Users/you");
+        // OpenCode, Claude Code, and Codex; Pi is never found.
+        let (link, skills) = match fixture {
+            Fixture::New => (NotInstalled, [Missing, Missing, Missing]),
+            Fixture::Ready => (Installed, [Current, Current, Current]),
+            Fixture::Mixed => (Installed, [Current, Outdated, Missing]),
+            Fixture::Foreign => (OwnedByAnother, [Current, Current, Current]),
         };
         let agent = |agent, found, skill, path: &str| AgentStatus {
             agent,
@@ -274,37 +320,35 @@ impl AgentCard {
             path: home.join(path),
             linked: false,
         };
+        let opencode = ".config/opencode/skills/voinc/SKILL.md";
+        let foreign = fixture == Fixture::Foreign;
         Self {
             statuses: vec![
+                agent(Agent::OpenCode, true, skills[0], opencode),
                 agent(
                     Agent::ClaudeCode,
                     true,
-                    skills[0],
+                    skills[1],
                     ".claude/skills/voinc/SKILL.md",
                 ),
                 agent(
                     Agent::Codex,
                     true,
-                    skills[1],
-                    ".agents/skills/voinc/SKILL.md",
-                ),
-                agent(
-                    Agent::OpenCode,
-                    true,
                     skills[2],
-                    ".config/opencode/skills/voinc/SKILL.md",
+                    ".agents/skills/voinc/SKILL.md",
                 ),
                 agent(Agent::Pi, false, Missing, ".pi/agent/skills/voinc/SKILL.md"),
             ],
             cli: Some(cli::Status {
-                state: if linked {
-                    cli::State::Installed
+                state: link,
+                path: if foreign {
+                    home.join(".local/bin/voinc")
                 } else {
-                    cli::State::NotInstalled
+                    PathBuf::from("/opt/homebrew/bin/voinc")
                 },
-                path: std::path::PathBuf::from("/opt/homebrew/bin/voinc"),
-                off_path: false,
+                off_path: foreign,
             }),
+            home: Some(home),
             ..Self::default()
         }
     }
@@ -338,39 +382,22 @@ fn close(ui: &mut Ui) {
 
 /// Ends a row's Copied once it has shown for [`COPIED_FOR`]. True when it
 /// ended. A scene holds its Copied: nothing there runs on real time.
-pub(super) fn poll(ui: &mut Ui, clock: f64, tx: &mut Tx) -> bool {
+pub(super) fn poll(ui: &mut Ui, clock: f64, _tx: &mut Tx) -> bool {
     if ui.is_fixture() {
         return false;
     }
-    match ui.agent_card.copied_left(clock) {
-        None => false,
-        Some(left) if left <= 0.0 => {
-            ui.agent_card.copied = None;
-            ui.agent_card.copied_at = None;
-            true
-        }
-        Some(left) => {
-            tx.wake_after(Duration::from_secs_f64(left));
-            false
-        }
-    }
+    ui.agent_card.finish_copied_at(clock)
 }
 
 /// The section: its label with the install or the status on its line, then
 /// the card of prompts.
 pub(super) fn section(ui: &Ui, p: Paint) -> El {
     let state = &ui.agent_card;
-    let prompts = col()
-        .key("agent-prompts")
-        .px(PROMPT_INSET)
-        .py(PROMPT_INSET)
-        .gap(2.0)
-        .children(
-            Prompt::ALL
-                .into_iter()
-                .map(|prompt| prompt_row(ui, p, prompt)),
-        );
-    let mut body = raised(p, "card").child(prompts);
+    let prompts = Prompt::ALL
+        .into_iter()
+        .map(|prompt| prompt_row(ui, p, prompt))
+        .collect();
+    let mut body = card(p, "card", prompts);
     if let Some(error) = &state.cli_error {
         body = body.child(note(
             "agent-cli-error",
@@ -385,34 +412,27 @@ pub(super) fn section(ui: &Ui, p: Paint) -> El {
             p.danger(),
         ));
     }
-    col()
-        .key("agent-card")
-        .gap(METRICS.label_gap)
-        .child(
-            row()
-                .key("header-row")
-                .h(SECTION_LABEL_LINE)
-                .gap(8.0)
-                .center_y()
-                .child(p.section_label(tr("Control with an agent")).grow(1.0))
-                .child(header(state, p)),
-        )
+    super::controls::section_stack("agent-card", tune!(p, label_gap, METRICS.label_gap))
+        .child(p.section_header(tr("Control with an agent"), header(state, p)))
         .child(body)
 }
 
 /// The label line's end: Manage… and the one-press install while there is
 /// something to install, else the status, which opens the sheet too.
+/// Manage…: a quiet press that opens the setup sheet.
+fn manage_action(p: Paint) -> El {
+    label_action(p, "agent-manage").pr(8.0).child(
+        text(tr("Manage…"))
+            .key("label")
+            .font(p.row_title())
+            .color(p.muted())
+            .group_color(p.text())
+            .a11y_hidden(),
+    )
+}
+
 fn header(state: &AgentCard, p: Paint) -> El {
-    let manage = || {
-        label_action(p, "agent-manage").pr(8.0).child(
-            text(tr("Manage…"))
-                .key("label")
-                .font(p.label())
-                .color(p.muted())
-                .group_color(p.text())
-                .a11y_hidden(),
-        )
-    };
+    let manage = || manage_action(p);
     if let Some(step) = state.next_step() {
         return row()
             .key("agent-actions")
@@ -460,9 +480,7 @@ fn status_button(p: Paint, label: &str) -> El {
     label_action(p, "agent-status")
         .a11y_value(label)
         .pr(4.0)
-        // Its chevron stands over the rows' chevrons: a row's value button
-        // ends 9 pt past the row's padding.
-        .mr(METRICS.row_px - 9.0)
+        .mr(-METRICS.value_bleed)
         .gap(8.0)
         .child(status_dot(p.success()))
         .child(
@@ -490,24 +508,28 @@ fn status_button(p: Paint, label: &str) -> El {
 /// that turns into Copied. The whole row is the button.
 fn prompt_row(ui: &Ui, p: Paint, prompt: Prompt) -> El {
     let c = &p.k.c;
-    let lead = prompt == Prompt::ALL[0];
+    let m = METRICS;
     let (detail, command) = prompt.detail();
     let title = text(prompt.title())
         .key("title")
-        .font(if lead { p.strong() } else { p.row_title() })
+        .font(p.row_title())
         .color(p.text())
-        .truncate()
+        .wrap()
         .a11y_hidden();
     let detail = text(detail)
         .key("detail")
-        .font(if command { p.k.ty.mono } else { DESCRIPTION })
+        .font(if command {
+            p.k.ty.mono
+        } else {
+            p.k.ty.text_xsmall
+        })
         .color(p.muted())
         .truncate()
         .a11y_hidden();
     let end = if ui.agent_card.copied == Some(Copied::Prompt(prompt)) {
         copied_hint(p)
     } else {
-        rune::icon(super::list_detail::COPY_ICON, METRICS.icon)
+        rune::icon(super::list_detail::COPY_ICON, m.icon)
             .key("copy")
             .color(c.icon_muted)
             .group_color(p.text())
@@ -520,41 +542,36 @@ fn prompt_row(ui: &Ui, p: Paint, prompt: Prompt) -> El {
         .description(tr("Copies a prompt for your agent"))
         .focusable(true)
         .focus_ring(2.0, 0.0, c.border_focus)
-        .h(METRICS.item_h)
-        .px(PROMPT_PX)
-        .gap(12.0)
+        .mx(PROMPT_INSET)
+        .my(PROMPT_INSET)
+        .min_h(m.row_h_described - 2.0 * PROMPT_INSET)
+        .px(m.row_px - PROMPT_INSET)
+        .py(4.0)
+        .gap(m.icon_lead - m.icon)
         .center_y()
         .radius(p.k.radius.sm)
         .hover(c.hover)
         .press(c.pressed)
         .hover_group()
-        .on_press_tx(move |ui: &mut Ui, tx: &mut Tx| {
+        .on_press(move |ui: &mut Ui, tx: &mut Tx| {
             tx.copy(prompt.text().to_owned());
-            ui.agent_card.copy(Copied::Prompt(prompt));
+            ui.agent_card.copy(Copied::Prompt(prompt), tx);
         })
         .child(
-            row()
-                .key("lead")
+            rune::icon(prompt.glyph(), m.icon)
+                .key("icon")
+                .color(c.icon_muted)
+                .a11y_hidden(),
+        )
+        .child(
+            col()
+                .key("copy-lines")
+                .pb(m.copy_tail)
                 .grow(1.0)
                 .shrink()
-                .gap(METRICS.icon_lead - METRICS.icon)
-                .items_start()
-                .child(
-                    rune::icon(prompt.glyph(), METRICS.icon)
-                        .key("icon")
-                        .mt(4.0)
-                        .color(c.icon_base)
-                        .a11y_hidden(),
-                )
-                .child(
-                    col()
-                        .key("copy-lines")
-                        .grow(1.0)
-                        .shrink()
-                        .gap(2.0)
-                        .child(title)
-                        .child(detail),
-                ),
+                .gap(2.0)
+                .child(title)
+                .child(detail),
         )
         .child(end)
 }
@@ -580,168 +597,6 @@ fn copied_hint(p: Paint) -> El {
                 .color(p.success())
                 .a11y_hidden(),
         )
-}
-
-/// A ready row's mark, where an unready row has its button.
-fn ready_mark(p: Paint) -> El {
-    rune::icon(&rune_theme_opencode::icons::CHECK_SMALL, METRICS.icon)
-        .key("ready")
-        .color(p.success())
-        .a11y_hidden()
-}
-
-/// The sheet: the Command-line tool where Voinc links it, each agent's skill,
-/// and the MCP command for apps without a shell.
-pub(super) fn modal(ui: &Ui, p: Paint) -> [El; 2] {
-    let state = &ui.agent_card;
-    let mut body = Vec::new();
-    if ui.platform.caps.cli_link
-        && let Some(status) = &state.cli
-    {
-        body.push(card(p, "agent-cli-card", cli_rows(state, p, status)));
-    }
-    let mut skills: Vec<El> = Agent::ALL
-        .into_iter()
-        .map(|agent| agent_row(state, p, agent))
-        .collect();
-    if let Some(error) = &state.error {
-        skills.push(note(
-            "agent-skill-error",
-            &tr_fill("Couldn't install the skill: {}", error),
-            p.danger(),
-        ));
-    }
-    body.push(
-        col()
-            .key("agent-skills")
-            .gap(METRICS.label_gap)
-            .child(p.section_label(tr("Voinc skill")).mx(METRICS.row_px))
-            .child(card(p, "card", skills)),
-    );
-    body.push(card(p, "agent-mcp-card", vec![mcp_row(state, p)]));
-    let panel = modal_panel(
-        p,
-        "agent-setup",
-        tr("Agent setup"),
-        ModalWidth::Medium,
-        vec![modal_scroll_body(p, "agent-setup-body", body)],
-        vec![
-            button(
-                p,
-                "close-agent-setup",
-                tr("Done"),
-                ButtonKind::Secondary,
-                |ui: &mut Ui, _| close(ui),
-            )
-            .default_button(),
-        ],
-    );
-    modal_sheet(p, "agent-setup", panel, close)
-}
-
-/// The Command-line tool row: where the link is, or Install, or that
-/// another program's voinc stands there, then what went wrong, if anything.
-fn cli_rows(state: &AgentCard, p: Paint, status: &cli::Status) -> Vec<El> {
-    let (label, control) = match status.state {
-        cli::State::Installed => (
-            tr_fill("Installed at {}", &folder_label(&status.path)),
-            ready_mark(p),
-        ),
-        cli::State::OwnedByAnother => (tr("Owned by another program").to_owned(), row()),
-        cli::State::NotInstalled => (
-            tr("Not installed").to_owned(),
-            row_button(
-                p,
-                "agent-cli-install",
-                tr("Install"),
-                ButtonKind::Secondary,
-                |ui: &mut Ui, _| ui.agent_card.link_cli(),
-            ),
-        ),
-    };
-    let mut rows = vec![setting_row(
-        p,
-        "agent-cli",
-        tr("Command-line tool"),
-        Some(label.as_str()),
-        control,
-    )];
-    if status.off_path
-        && let Some(folder) = status.path.parent()
-    {
-        rows.push(note(
-            "agent-cli-path",
-            &tr_fill("{} isn't on your PATH", &folder_label(folder)),
-            p.muted(),
-        ));
-    }
-    if let Some(error) = &state.cli_error {
-        rows.push(note(
-            "agent-cli-error",
-            &tr_fill("Couldn't link the command-line tool: {}", error),
-            p.danger(),
-        ));
-    }
-    rows
-}
-
-/// One agent's row: whether it is here and reads this Voinc's skill, with
-/// Install or Update where Voinc can write it. An agent that isn't installed
-/// and a skill someone manages through a symlink have no button.
-fn agent_row(state: &AgentCard, p: Paint, agent: Agent) -> El {
-    let key = format!("agent-skill-{}", agent.key());
-    let install = |label: &str| {
-        row_button(
-            p,
-            &format!("{key}-install"),
-            label,
-            ButtonKind::Secondary,
-            move |ui: &mut Ui, _| ui.agent_card.install_agent(agent),
-        )
-    };
-    let (label, control) = match state.status(agent).filter(|status| status.found) {
-        None => (tr("Not found"), row()),
-        Some(status) if status.linked => (tr("Managed elsewhere"), row()),
-        Some(status) => match status.skill {
-            SkillState::Missing => (tr("Not installed"), install(tr("Install"))),
-            SkillState::Outdated => (tr("Update available"), install(tr("Update"))),
-            SkillState::Current => (tr("Installed"), ready_mark(p)),
-        },
-    };
-    setting_row(p, &key, agent.name(), Some(label), control)
-}
-
-/// `voinc mcp` for the apps that can't run hex: the command and its Copy.
-fn mcp_row(state: &AgentCard, p: Paint) -> El {
-    let copied = state.copied == Some(Copied::Mcp);
-    let command = row()
-        .key("command")
-        .gap(8.0)
-        .center_y()
-        .child(
-            text(MCP_COMMAND)
-                .key("line")
-                .font(p.k.ty.mono)
-                .color(p.muted())
-                .a11y_hidden(),
-        )
-        .child(row_button(
-            p,
-            "agent-mcp-copy",
-            if copied { tr("Copied") } else { tr("Copy") },
-            ButtonKind::Secondary,
-            |ui: &mut Ui, tx| {
-                tx.copy(MCP_COMMAND.to_owned());
-                ui.agent_card.copy(Copied::Mcp);
-            },
-        ));
-    setting_row(
-        p,
-        "agent-mcp",
-        tr("MCP for Claude Desktop & Cursor"),
-        Some(tr("Read-only meetings for apps without a shell")),
-        command,
-    )
 }
 
 #[cfg(test)]
