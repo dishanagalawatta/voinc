@@ -1174,6 +1174,19 @@ index 9e14bd00d..700bc3ff2 100644
                  }
                  if worker_canceled.load(Ordering::Relaxed) {
                      return Err(color_eyre::eyre::eyre!("model activation canceled"));
+diff --git a/src/parakeet.rs b/src/parakeet.rs
+index f8528366f..dd50c503d 100644
+--- a/src/parakeet.rs
++++ b/src/parakeet.rs
+@@ -1269,7 +1269,7 @@ impl Parakeet {
+         &mut self,
+         stream_options: &transcribe_cpp::StreamOptions,
+         cancel: &transcribe_cpp::CancelToken,
+-        drive: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
++        drive: impl FnOnce(&mut dyn crate::transcription::stream_feed::StreamFeed) -> R,
+     ) -> transcribe_cpp::Result<R> {
+         let options = self.stream_run_options();
+         self.session
 diff --git a/src/rune_ui/general.rs b/src/rune_ui/general.rs
 index 10d0fd4e9..2c21d245e 100644
 --- a/src/rune_ui/general.rs

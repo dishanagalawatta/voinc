@@ -214,6 +214,10 @@ if [ "${#FILES[@]}" -gt 0 ]; then
     if ($ARGV =~ m{/windows/input/foreground\.rs$}) {
       s{(fn blocks_hooks\(foreground: Elevation, )hex: }{${1}voinc: }g;
     }
+    if ($ARGV =~ m{/screenshots/system_shortcut/replacement\.rs$}) {
+      s{\b(self|backup)\.voinc(\.change\b)}{$1.hex$2}g;
+      s{^(\s*)voinc,$}{$1hex: voinc,}gm;
+    }
     s{rune::color::voinc\(}{rune::color::hex(}g;
     # --- restore protected tokens ---
     s{\x01([ABGKPDTPXYHMU])(\d+)\x01}{ $m{$1.$2} }ge;
