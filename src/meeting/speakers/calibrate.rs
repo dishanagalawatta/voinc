@@ -1,7 +1,7 @@
 //! How the call app's speaking mark behaves on this call, measured on the
-//! one person Hex can check: the user.
+//! one person Voinc can check: the user.
 //!
-//! Hex hears the user's microphone and sees the user's own tile. Comparing
+//! Voinc hears the user's microphone and sees the user's own tile. Comparing
 //! the two gives how long the mark takes to come on after someone starts
 //! talking and how long it lingers after they stop, and it shows whether
 //! the reader is reading the call at all. If the user's tile lights while
@@ -12,7 +12,7 @@
 use super::evidence::Interval;
 use super::floor::POLL_MS;
 
-/// The mark's delays. Until a call has shown enough, Hex assumes the slow
+/// The mark's delays. Until a call has shown enough, Voinc assumes the slow
 /// end of what call apps were described as doing: half a second to come on
 /// as the reader sees it, a second and a half to go off.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -64,7 +64,7 @@ const ENOUGH_MATCHES: usize = 3;
 /// How many measurements a delay needs before it replaces the assumed one.
 const ENOUGH_SAMPLES: usize = 3;
 /// A mark held for less than this is a flicker, not a turn: a breath, a
-/// laugh or a burst of noise the call app heard and Hex did not transcribe.
+/// laugh or a burst of noise the call app heard and Voinc did not transcribe.
 /// Up to three looks. It still shows whether the tile ever lights for the
 /// user, but it is not weighed in judging how well it follows them.
 const SHORTEST_TURN_MS: u64 = 3 * POLL_MS;

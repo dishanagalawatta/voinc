@@ -250,17 +250,17 @@ mod tests {
 
     #[test]
     fn existing_window_and_app_exclusions_augment_window_list_without_app_filtering() {
-        let apps = [app(100, FINDER_BUNDLE_ID), app(300, "ai.opencode.hex")];
+        let apps = [app(100, FINDER_BUNDLE_ID), app(300, "ai.opencode.voinc")];
         let windows = [
             finder_icon(1),
             finder_window(2, 0),
             finder_window(3, kCGModalPanelWindowLevel),
-            window(4, owner(300, "ai.opencode.hex"), 0),
-            window(5, owner(300, "ai.opencode.hex"), 25),
+            window(4, owner(300, "ai.opencode.voinc"), 0),
+            window(5, owner(300, "ai.opencode.voinc"), 25),
             window(6, owner(400, "com.example.other"), 0),
         ];
 
-        // Window-only exclusions add the desktop icon and keep Hex's settings window.
+        // Window-only exclusions add the desktop icon and keep Voinc's settings window.
         let plan = plan_desktop_icon_filter(&apps, &windows, &exclusions(&[5], &[])).unwrap();
         assert_eq!(plan.windows, vec![1, 5]);
 
@@ -279,11 +279,11 @@ mod tests {
 
     #[test]
     fn whole_app_exclusions_are_still_validated() {
-        let apps = [app(100, FINDER_BUNDLE_ID), app(300, "ai.opencode.hex")];
+        let apps = [app(100, FINDER_BUNDLE_ID), app(300, "ai.opencode.voinc")];
         let windows = [
             finder_icon(1),
             finder_window(2, 0),
-            window(3, owner(300, "ai.opencode.hex"), 0),
+            window(3, owner(300, "ai.opencode.voinc"), 0),
             window(4, owner(400, "com.example.other"), 0),
         ];
         let error =

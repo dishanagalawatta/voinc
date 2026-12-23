@@ -623,7 +623,7 @@ pub(crate) fn ensure_clipboard_watcher() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-clipboard".into())
+        .name("voinc-screenshot-clipboard".into())
         .spawn(|| {
             loop {
                 std::thread::sleep(Duration::from_millis(500));
@@ -685,7 +685,7 @@ pub(crate) fn reconcile_startup() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-reconcile".into())
+        .name("voinc-screenshot-reconcile".into())
         .spawn(move || {
             let Some(store) = temp_store() else {
                 return;
@@ -740,7 +740,7 @@ mod tests {
 
     fn store(name: &str) -> (TempStore, PathBuf) {
         let root = std::env::temp_dir().join(format!(
-            "hex-artifact-{name}-{}-{}",
+            "voinc-artifact-{name}-{}-{}",
             std::process::id(),
             NEXT_TEST.fetch_add(1, Ordering::Relaxed)
         ));
@@ -759,7 +759,7 @@ mod tests {
             .write(
                 &id,
                 ArtifactKind::Still,
-                "Hex Screenshot.png",
+                "Voinc Screenshot.png",
                 b"pixels",
                 true,
             )
@@ -792,7 +792,7 @@ mod tests {
         let id = ArtifactId::generate(ArtifactKind::Recording);
         let path = {
             let slot = store.reserve(&id).unwrap();
-            let path = slot.path("Hex Recording.mp4").unwrap();
+            let path = slot.path("Voinc Recording.mp4").unwrap();
             fs::write(&path, b"partial").unwrap();
             assert!(path.exists());
             path
@@ -808,7 +808,7 @@ mod tests {
         let (store, _) = store("clipboard");
         let id = ArtifactId::generate(ArtifactKind::Still);
         let (file, lease) = store
-            .write(&id, ArtifactKind::Still, "Hex Screenshot.png", b"png", true)
+            .write(&id, ArtifactKind::Still, "Voinc Screenshot.png", b"png", true)
             .unwrap();
         store.hold_clipboard(lease.clone(), 11);
         let snapshot = ClipboardSnapshot {
@@ -984,7 +984,7 @@ mod tests {
     #[test]
     fn startup_scan_never_creates_the_root_and_ignores_unrelated_entries() {
         let base = std::env::temp_dir().join(format!(
-            "hex-artifact-scan-{}-{}",
+            "voinc-artifact-scan-{}-{}",
             std::process::id(),
             NEXT_TEST.fetch_add(1, Ordering::Relaxed)
         ));

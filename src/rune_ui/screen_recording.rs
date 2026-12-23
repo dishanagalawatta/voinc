@@ -10,9 +10,9 @@ use crate::rune_ui::controls::{self, ButtonKind, Paint};
 use crate::rune_ui::lists::{PermissionControl, permission_control};
 use crate::rune_ui::platform::PlatformRequest;
 
-/// Turning a Screen Recording-backed lab on asks macOS to register Hex for
+/// Turning a Screen Recording-backed lab on asks macOS to register Voinc for
 /// Screen Recording at most once per process. It does not open the guide by
-/// itself: the state row below offers Allow, Fix it, or Restart Hex, and the
+/// itself: the state row below offers Allow, Fix it, or Restart Voinc, and the
 /// watched read that draws it sees a grant made in System Settings within
 /// seconds.
 pub(super) fn request() {
@@ -23,7 +23,7 @@ pub(super) fn request() {
     // the UI thread. `quiet::request_screen_recording` binds it to once per
     // process; a thread that fails to start asks nothing.
     if std::thread::Builder::new()
-        .name("hex-screen-request".into())
+        .name("voinc-screen-request".into())
         .spawn(crate::screenshots::quiet::request_screen_recording)
         .is_err()
     {
@@ -36,14 +36,14 @@ pub(super) fn request() {
 /// The Screen Recording state for a lab switch, through the same watched read,
 /// permission control, and native guide as the rest of Settings. Off offers
 /// Allow (Fix it for a stale TCC entry), a grant that needs a restart offers
-/// Restart Hex, and Allowed draws nothing. The switch stays on either way; a
+/// Restart Voinc, and Allowed draws nothing. The switch stays on either way; a
 /// capture without the grant is skipped instead of attaching something else.
 pub(super) fn row(ui: &Ui, p: Paint, key: &str) -> Option<El> {
     let kind = PermissionKind::ScreenRecording;
     let (description, control, action) = match crate::capture_host::screen_access_watched() {
         ScreenAccess::Allowed => return None,
         ScreenAccess::NeedsRestart => (
-            tr("Turns on when Hex restarts"),
+            tr("Turns on when Voinc restarts"),
             PermissionControl::Restart,
             PermissionAction::Restart,
         ),
@@ -51,9 +51,9 @@ pub(super) fn row(ui: &Ui, p: Paint, key: &str) -> Option<El> {
             let stale = ui.platform.stale(kind);
             (
                 if stale {
-                    tr("An older Hex entry can keep this off")
+                    tr("An older Voinc entry can keep this off")
                 } else {
-                    tr("Hex can't see your screen yet")
+                    tr("Voinc can't see your screen yet")
                 },
                 ui.platform.control_for(kind, false),
                 if stale {

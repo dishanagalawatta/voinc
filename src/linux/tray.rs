@@ -1,9 +1,9 @@
 //! The Linux tray icon, a Rune tray (StatusNotifierItem). A click shows the
 //! window; the menu is the one `tray_menu` builds for Linux and Windows. A
 //! desktop without a tray host (GNOME without an extension, i3bar) shows
-//! nothing, and Hex runs on as before.
+//! nothing, and Voinc runs on as before.
 //!
-//! Beside the IconPixmap, the item names Hex's symbolic icon when hicolor has
+//! Beside the IconPixmap, the item names Voinc's symbolic icon when hicolor has
 //! it, so a host that follows the panel's text color (Plasma 6, GNOME's
 //! AppIndicator extension, Waybar) draws a mark that stays visible on any
 //! panel. Hosts that don't know the name keep using the pixmap.
@@ -66,7 +66,7 @@ pub(crate) fn start(
     };
     // Before the tray exists: Plasma reads the name when the item registers.
     let symbolic = crate::linux::icons::install_tray_symbolic(light)
-        .inspect_err(|error| tracing::warn!(%error, "could not install Hex's symbolic tray icon"))
+        .inspect_err(|error| tracing::warn!(%error, "could not install Voinc's symbolic tray icon"))
         .unwrap_or_default();
     if symbolic.wrote
         && let (Some(runtime), Some(bus)) = (runtime.as_ref(), bus.as_ref())
@@ -74,7 +74,7 @@ pub(crate) fn start(
         reload_icons(runtime, bus);
     }
     let icon = rune::TrayIcon::rgba(tray_icon::SIZE, tray_icon::SIZE, tray_icon::pixels(light));
-    let mut spec = rune::TraySpec::new("hex", "Hex", icon)
+    let mut spec = rune::TraySpec::new("voinc", "Voinc", icon)
         .tooltip(view.tooltip())
         .menu(view.menu());
     if symbolic.present {
@@ -91,7 +91,7 @@ pub(crate) fn start(
         rune::TrayEvent::Activate { token } => show(token),
         rune::TrayEvent::Menu(id) => match TrayCommand::from_id(&id) {
             Some(TrayCommand::Show) => show(None),
-            // As the window's Quit Hex: drains accepted work, then exits.
+            // As the window's Quit Voinc: drains accepted work, then exits.
             Some(TrayCommand::Quit) => shutdown.store(true, Ordering::Release),
             Some(command) => perform(&host, &published, command),
             None => {}
@@ -99,7 +99,7 @@ pub(crate) fn start(
         _ => {}
     });
     let tray = tray
-        .inspect_err(|error| tracing::warn!(%error, "Hex has no tray icon"))
+        .inspect_err(|error| tracing::warn!(%error, "Voinc has no tray icon"))
         .ok()
         .map(Arc::new)?;
     if let (Some(runtime), Some(bus)) = (runtime, bus) {
@@ -111,7 +111,7 @@ pub(crate) fn start(
 /// Follows `org.freedesktop.portal.Settings` `SettingChanged` for
 /// `org.freedesktop.appearance` / `color-scheme` on the tray's session bus
 /// so switching between light and dark desktop themes re-tints the tray icon
-/// live without restarting Hex.
+/// live without restarting Voinc.
 fn spawn_appearance_watcher(
     runtime: Runtime,
     bus: Connection,
@@ -196,14 +196,14 @@ async fn apply_appearance(bus: &Connection, tray: &Weak<rune::Tray>, light: bool
         return false;
     };
     let symbolic = crate::linux::icons::install_tray_symbolic(light)
-        .inspect_err(|error| tracing::warn!(%error, "could not update Hex's symbolic tray icon"))
+        .inspect_err(|error| tracing::warn!(%error, "could not update Voinc's symbolic tray icon"))
         .unwrap_or_default();
     if symbolic.wrote {
         log_reload_result(tokio::time::timeout(RELOAD_TIMEOUT, emit_icon_changed(bus)).await);
     }
     let icon = rune::TrayIcon::rgba(tray_icon::SIZE, tray_icon::SIZE, tray_icon::pixels(light));
     if let Err(error) = tray.set_icon(icon) {
-        tracing::warn!(%error, "could not update Hex's tray icon");
+        tracing::warn!(%error, "could not update Voinc's tray icon");
     }
     true
 }
@@ -245,7 +245,7 @@ async fn scheme(bus: &Connection) -> Option<bool> {
 
 /// Tells a running Plasma to reload its icons. KIconLoader lists the hicolor
 /// folders that exist when the session starts, so it never looks in the
-/// scalable folder Hex just created; without the broadcast its IconName draws
+/// scalable folder Voinc just created; without the broadcast its IconName draws
 /// nothing until the next login. Emits on the connection's own runtime;
 /// best-effort, so a failure must not unset the name.
 fn reload_icons(runtime: &Runtime, bus: &Connection) {

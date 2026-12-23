@@ -5,22 +5,22 @@ fn main() {
     check_windows_split();
     x86_baseline();
     let version = build_version();
-    println!("cargo:rustc-env=HEX_BUILD_VERSION={version}");
+    println!("cargo:rustc-env=VOINC_BUILD_VERSION={version}");
     build_commit(&version);
     // Even --all-features must leave the inspector out of distributed builds.
     println!("cargo::rustc-check-cfg=cfg(hex_live_knobs)");
-    println!("cargo:rerun-if-env-changed=HEX_BUILD_CHANNEL");
+    println!("cargo:rerun-if-env-changed=VOINC_BUILD_CHANNEL");
     if cfg!(feature = "live-knobs")
         && std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_some()
-        && std::env::var_os("HEX_BUILD_CHANNEL").is_none()
+        && std::env::var_os("VOINC_BUILD_CHANNEL").is_none()
     {
         println!("cargo::rustc-cfg=hex_live_knobs");
     }
     // `hex_dev_onboarding`: the first run's replay strip, in debug and
-    // `HEX_TEST_BUILD=1` builds only.
+    // `VOINC_TEST_BUILD=1` builds only.
     println!("cargo::rustc-check-cfg=cfg(hex_dev_onboarding)");
     if std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_some()
-        || std::env::var("HEX_TEST_BUILD").as_deref() == Ok("1")
+        || std::env::var("VOINC_TEST_BUILD").as_deref() == Ok("1")
     {
         println!("cargo::rustc-cfg=hex_dev_onboarding");
     }
@@ -45,7 +45,7 @@ fn main() {
             // transcribe-cpp's Vulkan backend links the vulkan-1 import
             // library by name without its search path. The DLL itself ships
             // with the GPU driver, so it is delay-loaded: a missing or
-            // Vulkan 1.0 loader must not stop Hex at launch (#1240;
+            // Vulkan 1.0 loader must not stop Voinc at launch (#1240;
             // `windows::vulkan` keeps ggml off it then).
             println!("cargo:rerun-if-env-changed=VULKAN_SDK");
             if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64") {
@@ -101,7 +101,7 @@ fn main() {
     );
     println!("cargo:rustc-link-lib=framework=CoreAudio");
     // FoundationModels exists only on macOS 26 and later. Weak-link it, and
-    // drop the object's strong autolink entry, so Hex still launches on older
+    // drop the object's strong autolink entry, so Voinc still launches on older
     // systems and reports Apple Intelligence as unavailable.
     compile_swift_bridge(
         "apple_intelligence",
@@ -113,7 +113,7 @@ fn main() {
     // Annotate's screenshots use ScreenCaptureKit's macOS 26 classes
     // (`SCScreenshotConfiguration`) behind a runtime availability check, but
     // the bridge's references to them link strongly, so dyld refused to load
-    // Hex on macOS 15 (#4144). Weak-link the whole framework: its macOS 26
+    // Voinc on macOS 15 (#4144). Weak-link the whole framework: its macOS 26
     // classes resolve to null on older systems and capture falls back to
     // the macOS 15 path.
     println!("cargo:rustc-link-arg=-Wl,-weak_framework,ScreenCaptureKit");
@@ -122,7 +122,7 @@ fn main() {
     println!("cargo:rustc-link-lib=framework=Translation");
     println!("cargo:rustc-link-lib=framework=NaturalLanguage");
     println!("cargo:rustc-link-lib=framework=AVFAudio");
-    // Labs › Clean up what I say runs Hex's cleanup tagger through Core ML,
+    // Labs › Clean up what I say runs Voinc's cleanup tagger through Core ML,
     // on the CPU.
     compile_swift_bridge("cleanup_tagger", "HEXCleanupTaggerBridge", &[], None);
     println!("cargo:rustc-link-lib=framework=CoreML");
@@ -170,8 +170,8 @@ fn check_windows_split() {
     );
 }
 
-/// `HEX_X86_BASELINE=ivybridge` builds ggml for Ivy Bridge (2012: SSE4.2, AVX,
-/// F16C) and `HEX_X86_BASELINE=westmere` for Westmere/Nehalem (2008-2010:
+/// `VOINC_X86_BASELINE=ivybridge` builds ggml for Ivy Bridge (2012: SSE4.2, AVX,
+/// F16C) and `VOINC_X86_BASELINE=westmere` for Westmere/Nehalem (2008-2010:
 /// SSE4.2 only) instead of the releases' x86-64-v3, for source builds below the
 /// release floor (docs/linux.md, docs/windows.md). Unset, empty, and `v3` keep
 /// the release baseline exactly as CI builds it; any other target ignores the
@@ -183,9 +183,9 @@ fn check_windows_split() {
 fn x86_baseline() {
     println!("cargo::rustc-check-cfg=cfg(hex_x86_ivybridge)");
     println!("cargo::rustc-check-cfg=cfg(hex_x86_westmere)");
-    println!("cargo:rerun-if-env-changed=HEX_X86_BASELINE");
+    println!("cargo:rerun-if-env-changed=VOINC_X86_BASELINE");
     println!("cargo:rerun-if-env-changed=TRANSCRIBE_CMAKE_ARGS");
-    let baseline = std::env::var("HEX_X86_BASELINE").ok();
+    let baseline = std::env::var("VOINC_X86_BASELINE").ok();
     // Exactly each build's baseline: the OFF flags keep newer instructions out,
     // and the ON flags stop a stale CMake cache from keeping an old setting.
     let flags: &[&str] = match baseline.as_deref() {
@@ -209,7 +209,7 @@ fn x86_baseline() {
             "-DGGML_FMA=OFF",
         ],
         Some(other) => panic!(
-            "HEX_X86_BASELINE={other} is not a baseline; use `v3` (the release baseline), `ivybridge`, `westmere`, or leave it unset"
+            "VOINC_X86_BASELINE={other} is not a baseline; use `v3` (the release baseline), `ivybridge`, `westmere`, or leave it unset"
         ),
     };
     let name = baseline.as_deref().unwrap_or_default();
@@ -226,8 +226,8 @@ fn x86_baseline() {
     for flag in flags {
         assert!(
             arguments.contains(flag),
-            "HEX_X86_BASELINE={name} needs `{flag}` in TRANSCRIBE_CMAKE_ARGS, or ggml keeps \
-             its previous CPU baseline: Hex would crash on the processor this build is for, or \
+            "VOINC_X86_BASELINE={name} needs `{flag}` in TRANSCRIBE_CMAKE_ARGS, or ggml keeps \
+             its previous CPU baseline: Voinc would crash on the processor this build is for, or \
              crawl on it.\n\
              Set TRANSCRIBE_CMAKE_ARGS=\"{recommended}\""
         );
@@ -238,17 +238,17 @@ fn x86_baseline() {
     }
 }
 
-/// The version Hex reports (`HEX_BUILD_VERSION`): the crate version, which
+/// The version Voinc reports (`VOINC_BUILD_VERSION`): the crate version, which
 /// the Release workflow stamps (scripts/set-crate-version.sh), else, for any
 /// other build of the unstamped `0.0.0`, `0.0.0-dev-local-<commit>` with
 /// `-dirty` for uncommitted changes (`0.0.0-dev-local` without git, as in Nix).
 /// It counts as a dev build, so it follows the dev channel's current release.
 fn build_version() -> String {
-    println!("cargo:rerun-if-env-changed=HEX_VERSION");
+    println!("cargo:rerun-if-env-changed=VOINC_VERSION");
     let version = std::env::var("CARGO_PKG_VERSION").unwrap();
-    // CI builds name their version in HEX_VERSION and check `hex --version`
+    // CI builds name their version in VOINC_VERSION and check `voinc --version`
     // against it, test builds included (they name the crate version).
-    if let Some(named) = std::env::var("HEX_VERSION")
+    if let Some(named) = std::env::var("VOINC_VERSION")
         .ok()
         .filter(|named| !named.is_empty())
     {
@@ -291,13 +291,13 @@ fn build_version() -> String {
 }
 
 /// Test builds keep their short badge label; local builds can identify the
-/// exact checkout without starting the app (`hex --version`).
+/// exact checkout without starting the app (`voinc --version`).
 fn build_commit(version: &str) {
-    println!("cargo:rerun-if-env-changed=HEX_BUILD_CHANNEL");
-    println!("cargo:rerun-if-env-changed=HEX_TEST_BUILD");
-    println!("cargo:rerun-if-env-changed=HEX_LOCAL_BUILD");
-    let local = std::env::var("HEX_LOCAL_BUILD").as_deref() == Ok("1");
-    if !local && std::env::var("HEX_TEST_BUILD").as_deref() != Ok("1") {
+    println!("cargo:rerun-if-env-changed=VOINC_BUILD_CHANNEL");
+    println!("cargo:rerun-if-env-changed=VOINC_TEST_BUILD");
+    println!("cargo:rerun-if-env-changed=VOINC_LOCAL_BUILD");
+    let local = std::env::var("VOINC_LOCAL_BUILD").as_deref() == Ok("1");
+    if !local && std::env::var("VOINC_TEST_BUILD").as_deref() != Ok("1") {
         return;
     }
     let git = |args: &[&str]| {
@@ -311,8 +311,8 @@ fn build_commit(version: &str) {
     };
     let commit = if local {
         // A remote build may have the source but not its Git checkout.
-        println!("cargo:rerun-if-env-changed=HEX_COMMIT");
-        let commit = std::env::var("HEX_COMMIT")
+        println!("cargo:rerun-if-env-changed=VOINC_COMMIT");
+        let commit = std::env::var("VOINC_COMMIT")
             .ok()
             .filter(|s| matches!(s.len(), 40 | 64) && s.bytes().all(|b| b.is_ascii_hexdigit()))
             .or_else(|| git(&["rev-parse", "HEAD"]));
@@ -321,14 +321,14 @@ fn build_commit(version: &str) {
             .map(|sha| format!(" · {sha}"))
             .unwrap_or_default();
         println!(
-            "cargo:rustc-env=HEX_LOCAL_LONG_VERSION={version} · Local build · updates off{detail}"
+            "cargo:rustc-env=VOINC_LOCAL_LONG_VERSION={version} · Local build · updates off{detail}"
         );
         commit
     } else {
         git(&["rev-parse", "--short=7", "HEAD"])
     };
     if let Some(commit) = commit {
-        println!("cargo:rustc-env=HEX_COMMIT={commit}");
+        println!("cargo:rustc-env=VOINC_COMMIT={commit}");
     }
     let reference = git(&["symbolic-ref", "-q", "HEAD"]);
     for name in ["HEAD", "packed-refs"]
@@ -343,13 +343,13 @@ fn build_commit(version: &str) {
     }
 }
 
-/// Gives the executable its icon and the "Hex" name Explorer and Task
+/// Gives the executable its icon and the "Voinc" name Explorer and Task
 /// Manager show, whatever the file is called.
 #[cfg(windows)]
 fn embed_windows_resources() {
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let output_dir = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-    let icon = manifest_dir.join("resources/windows/hex.ico");
+    let icon = manifest_dir.join("resources/windows/voinc.ico");
     println!("cargo:rerun-if-changed={}", icon.display());
     let version = std::env::var("CARGO_PKG_VERSION").unwrap();
     let numeric = version
@@ -373,12 +373,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "Hex"
-      VALUE "ProductName", "Hex"
+      VALUE "FileDescription", "Voinc"
+      VALUE "ProductName", "Voinc"
       VALUE "FileVersion", "{version}"
       VALUE "ProductVersion", "{version}"
-      VALUE "OriginalFilename", "hex.exe"
-      VALUE "InternalName", "hex"
+      VALUE "OriginalFilename", "voinc.exe"
+      VALUE "InternalName", "voinc"
     END
   END
   BLOCK "VarFileInfo"
@@ -389,12 +389,12 @@ END
 "#,
         icon = icon.display().to_string().replace('\\', "/"),
     );
-    let manifest = output_dir.join("hex.exe.manifest");
+    let manifest = output_dir.join("voinc.exe.manifest");
     std::fs::write(
         &manifest,
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Anomaly.Hex" version="1.0.0.0" processorArchitecture="*"/>
+  <assemblyIdentity type="win32" name="Anomaly.Voinc" version="1.0.0.0" processorArchitecture="*"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>
@@ -422,7 +422,7 @@ END
         "{script}1 24 \"{manifest}\"\n",
         manifest = manifest.display().to_string().replace('\\', "/"),
     );
-    let resource = output_dir.join("hex.rc");
+    let resource = output_dir.join("voinc.rc");
     std::fs::write(&resource, script).expect("write the Windows resource script");
     embed_resource::compile(&resource, embed_resource::NONE)
         .manifest_optional()

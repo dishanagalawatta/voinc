@@ -11,7 +11,7 @@ use super::archive::{self, Limits};
 /// One pinned model archive.
 #[derive(Clone, Debug)]
 pub(super) struct Artifact {
-    /// The `anomalyco/hex` release that carries the archive.
+    /// The `dishanagalawatta/voinc` release that carries the archive.
     pub(super) tag: &'static str,
     pub(super) asset: &'static str,
     pub(super) bytes: u64,
@@ -54,7 +54,7 @@ const LIMITS: Limits = Limits {
 impl Artifact {
     pub(super) fn url(&self) -> String {
         format!(
-            "https://github.com/anomalyco/hex/releases/download/{}/{}",
+            "https://github.com/dishanagalawatta/voinc/releases/download/{}/{}",
             self.tag, self.asset
         )
     }
@@ -89,8 +89,8 @@ fn remove_dir(path: &Path) -> Result<()> {
     }
 }
 
-/// Downloads the archive into `partial` over Hex's own HTTPS, resuming what
-/// an earlier try left there and cancelling cleanly if Hex is quitting.
+/// Downloads the archive into `partial` over Voinc's own HTTPS, resuming what
+/// an earlier try left there and cancelling cleanly if Voinc is quitting.
 #[cfg(not(test))]
 pub(super) fn fetch(artifact: &Artifact, partial: &Path) -> Result<()> {
     use crate::desktop::process_exit::quitting;
@@ -99,7 +99,7 @@ pub(super) fn fetch(artifact: &Artifact, partial: &Path) -> Result<()> {
     crate::net::download(
         &crate::net::Download {
             url: &artifact.url(),
-            user_agent: &format!("hex/{}", crate::VERSION),
+            user_agent: &format!("voinc/{}", crate::VERSION),
             size: Some(artifact.bytes),
             canceled: Some(&canceled),
         },
@@ -182,7 +182,7 @@ pub(super) fn start_install() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-cleanup-model".into())
+        .name("voinc-cleanup-model".into())
         .spawn(|| {
             let started = Instant::now();
             #[cfg(target_os = "macos")]
@@ -294,11 +294,11 @@ mod tests {
         assert!(pin_matches(&folder, &artifact));
         assert_eq!(
             TAGGER_V3_MACOS.url(),
-            "https://github.com/anomalyco/hex/releases/download/model-cleanup-tagger-3/HexCleanupTagger-3-macos.zip"
+            "https://github.com/dishanagalawatta/voinc/releases/download/model-cleanup-tagger-3/HexCleanupTagger-3-macos.zip"
         );
         assert_eq!(
             TAGGER_V3_ONNX.url(),
-            "https://github.com/anomalyco/hex/releases/download/model-cleanup-tagger-3/HexCleanupTagger-3-onnx.zip"
+            "https://github.com/dishanagalawatta/voinc/releases/download/model-cleanup-tagger-3/HexCleanupTagger-3-onnx.zip"
         );
     }
 }

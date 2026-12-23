@@ -57,7 +57,7 @@ pub(in crate::rune_ui) fn portal_fixture() -> Ui {
 /// desktop with the shortcuts portal.
 pub(in crate::rune_ui) fn fixture(shortcuts: DesktopShortcuts) -> Ui {
     // English, unless a render names another language to check its copy in.
-    let language = std::env::var("HEX_RENDER_LANGUAGE").unwrap_or_else(|_| "en".into());
+    let language = std::env::var("VOINC_RENDER_LANGUAGE").unwrap_or_else(|_| "en".into());
     crate::desktop::i18n::apply(Some(&language));
     let settings = AppSettings {
         dictation_hotkey: HotkeyBinding {

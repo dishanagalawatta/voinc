@@ -48,7 +48,7 @@ pub(super) fn set_pointer_over_hud(over: bool) {
 }
 
 static LOCK_ICON: Icon = Icon {
-    name: "hex-hud-lock",
+    name: "voinc-hud-lock",
     view: 16.0,
     body: concat!(
         r#"<rect x="3.5" y="7.2" width="9" height="6.3" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>"#,
@@ -57,7 +57,7 @@ static LOCK_ICON: Icon = Icon {
 };
 
 static SUBMIT_ICON: Icon = Icon {
-    name: "hex-hud-submit",
+    name: "voinc-hud-submit",
     view: 16.0,
     body: r#"<path d="M3.6 8.4l3 3 5.8-6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>"#,
 };
@@ -68,7 +68,7 @@ static SUBMIT_ICON: Icon = Icon {
 /// transcribing, hidden, or when Labs › Liquid Glass HUD is off). While
 /// recording with the lab on, `OverlayInput::Regions` stays armed with zero
 /// `.hit()` regions while unhovered (100% click-through), avoiding Rune's
-/// dedicated 120 Hz region-polling timer and eliminating Hex's duplicate
+/// dedicated 120 Hz region-polling timer and eliminating Voinc's duplicate
 /// `NSEvent::mouseLocation()` hover polling while Rune's shared mouse-move
 /// monitors (and visible event-loop turns) drive `El::on_hover_change`.
 pub(super) struct HoverState {
@@ -461,7 +461,7 @@ impl Hud {
     }
 
     /// Submit: finishes a hands-free recording and transcribes it, as
-    /// `hex dictation stop` does; never cancels. A click right after Lock (a
+    /// `voinc dictation stop` does; never cancels. A click right after Lock (a
     /// double click) is ignored. HUD Lab's demo plays processing then done.
     pub(super) fn submit_active(&mut self) {
         if !crate::labs::liquid_glass_hud() {

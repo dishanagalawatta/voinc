@@ -27,9 +27,9 @@ pub(crate) enum Request {
     },
     /// The menu bar's model list: only installed models, never a download.
     SelectInstalledModel(TranscriptionModelId),
-    /// `hex model use`: this exact selection, installed only, never a download.
+    /// `voinc model use`: this exact selection, installed only, never a download.
     UseInstalledSelection(TranscriptionSelection),
-    /// Labs › Model switch shortcut, or `hex model switch`: swap the dictation
+    /// Labs › Model switch shortcut, or `voinc model switch`: swap the dictation
     /// model with the saved other one, installed only, through preparation.
     SwapModel,
     /// Snapshot from the main-thread TIS observer, not a shortcut event.

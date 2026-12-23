@@ -100,7 +100,7 @@ pub(crate) fn extract(text: &str, known: &[String]) -> Vec<String> {
 }
 
 /// The accessible document/filename and text of the focused window of the
-/// application in front, when Labs › Words on screen is on. Never Hex's own
+/// application in front, when Labs › Words on screen is on. Never Voinc's own
 /// window. Only the number of terms and the read time are logged.
 #[cfg(target_os = "macos")]
 pub(crate) fn from_focused_window() -> Option<Vec<String>> {

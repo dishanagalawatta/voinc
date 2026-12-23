@@ -79,7 +79,7 @@ impl Mode {
     pub(crate) fn chips(phone: bool) -> impl Iterator<Item = Mode> {
         [Mode::Area, Mode::Window, Mode::Screen]
             .into_iter()
-            // Wayland gives Hex no pointer to aim an area with yet.
+            // Wayland gives Voinc no pointer to aim an area with yet.
             .filter(|mode| cfg!(not(target_os = "linux")) || *mode != Mode::Area)
             .chain(phone.then_some(Mode::Iphone))
     }
@@ -197,7 +197,7 @@ pub(crate) enum Delivered {
     },
 }
 
-/// How a send the capsule asked to take back ended (Hex's router undo).
+/// How a send the capsule asked to take back ended (Voinc's router undo).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Undone {
     /// Taken back before the session saw it, or reverted.
@@ -223,7 +223,7 @@ pub(crate) enum Grant {
     Off,
     /// Allow was pressed: System Settings and its guide are open.
     Asked,
-    /// Granted, but Hex must restart to use it.
+    /// Granted, but Voinc must restart to use it.
     Restart,
     /// Granted: the next capture records.
     Ready,
@@ -233,7 +233,7 @@ pub(crate) enum Grant {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Input {
     /// A capture (or the Screenshots picker) was refused for a permission
-    /// Hex lacks: the helper opens in its place, and its grant returns to
+    /// Voinc lacks: the helper opens in its place, and its grant returns to
     /// what asked.
     NeedsPermission(CaptureNeed, AskedBy),
     /// How that permission stands now, while the helper shows.
@@ -291,7 +291,7 @@ pub(crate) enum Input {
     /// The ✕, or anything that should just close it.
     Dismiss,
     /// The recording it shows left the snapshot with no outcome: a chip's
-    /// discard (the picker is already up) or `hex capture discard`.
+    /// discard (the picker is already up) or `voinc capture discard`.
     Gone,
     /// A mouse button went down while the list was open: off the capsule,
     /// the list closes, so typing goes back to the app in front.
@@ -303,7 +303,7 @@ pub(crate) enum Input {
     /// A retry put the written capture on the clipboard.
     Copied,
     /// The router sent the capture, from the capsule or not
-    /// (`hex capture send`).
+    /// (`voinc capture send`).
     Settled,
     /// The router started posting the capture: a rule's send has gone,
     /// and Undo can no longer stop it.
@@ -330,7 +330,7 @@ pub(crate) enum Action {
     /// The permission helper's Allow: macOS's prompt, or System Settings
     /// with the guide beside it.
     Allow(CaptureNeed),
-    /// The permission helper's Restart Hex.
+    /// The permission helper's Restart Voinc.
     Restart,
     /// Switch the recording's mode.
     Switch(Mode),
@@ -358,7 +358,7 @@ pub(crate) enum Action {
         key: String,
         target: String,
     },
-    /// Open Hex's Settings window directly to `Modal::RoutingRules`.
+    /// Open Voinc's Settings window directly to `Modal::RoutingRules`.
     OpenRules,
     /// Copy the capture to the clipboard again after a failed copy.
     Copy(std::path::PathBuf),
@@ -381,7 +381,7 @@ fn permission_done_for(need: CaptureNeed, grant: Grant, asked_by: AskedBy) -> Do
                 done.ask_keys = true;
             }
             Grant::Restart => {
-                done.why = Some(tr("restart Hex to start recording").into());
+                done.why = Some(tr("restart Voinc to start recording").into());
             }
             Grant::Off | Grant::Asked => {}
         }
@@ -540,7 +540,7 @@ pub(crate) struct Done {
     /// The capture shortcut opens the search from here: its keycaps sit
     /// on the chip ("Search ⌥⇧S").
     pub(crate) ask_keys: bool,
-    /// Draw `ask` as a filled pill button (Allow, Restart Hex, Try again)
+    /// Draw `ask` as a filled pill button (Allow, Restart Voinc, Try again)
     /// rather than plain text.
     pub(crate) ask_button: bool,
     /// Open: what's typed into the field, and the list under it.
@@ -828,7 +828,7 @@ impl Sent {
 /// What the pointer moving on the capsule changed.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct Moved {
-    /// The keys the capsule takes from Hex's tap.
+    /// The keys the capsule takes from Voinc's tap.
     pub(crate) keys: bool,
     /// A countdown started or stopped holding: the ring stands still.
     pub(crate) held: bool,
@@ -1430,7 +1430,7 @@ mod tests {
         Route::Guess {
             suggested: vec![
                 Dest::new("SEER", "same page"),
-                Dest::new("HEX", "last sent"),
+                Dest::new("VOINC", "last sent"),
             ],
             recent: vec![Dest::new("HOME", "yesterday")],
             site: Some("example.com".into()),
@@ -1567,7 +1567,7 @@ mod tests {
         assert_eq!(flow.keys(), None);
     }
 
-    /// The search's field is a `TextEdit` fed by Hex's tap: typing inserts
+    /// The search's field is a `TextEdit` fed by Voinc's tap: typing inserts
     /// at the caret, Backspace takes one character (not one byte) back,
     /// and the caret follows the text.
     #[test]
@@ -1610,7 +1610,7 @@ mod tests {
         );
         flow.input(Input::Edit(EditKey::Backspace(TextStep::Line)), 9.28);
         flow.input(Input::Type("e".into()), 9.29);
-        // Move caret without changing text while multiple sessions match ("SEER", "HEX", "HOME").
+        // Move caret without changing text while multiple sessions match ("SEER", "VOINC", "HOME").
         flow.input(Input::Move(1), 9.30);
         assert_eq!(selected(&flow), 1);
         flow.input(
@@ -1818,7 +1818,7 @@ mod tests {
             "taken back, the list opens"
         );
         // Escape never takes a send back or closes it, in the window or
-        // after it: it was never Hex's.
+        // after it: it was never Voinc's.
         for at in [1.0, 5.5] {
             let mut late = Flow::new();
             late.input(Input::Routed(rule()), 0.0);
@@ -2151,7 +2151,7 @@ mod tests {
             to: to.clone(),
             suggested: vec![to],
             recent: vec![
-                Dest::new("HEX", "last sent").session("ses_hex"),
+                Dest::new("VOINC", "last sent").session("ses_hex"),
                 Dest::new("HOME", "recent").session("ses_home"),
             ],
             site: Some("example.com".into()),
@@ -2185,7 +2185,7 @@ mod tests {
                 "{how}"
             );
             // At once, the same suggestions, the wrong one last.
-            assert_eq!(rows(&flow, 1.0), ["HEX", "HOME", "SEER"], "{how}");
+            assert_eq!(rows(&flow, 1.0), ["VOINC", "HOME", "SEER"], "{how}");
             // 1-3 pick; Escape folds the reopened list.
             assert_eq!(
                 flow.keys(),
@@ -2194,7 +2194,7 @@ mod tests {
             );
             // The router's answer changes nothing, and nothing times out.
             flow.input(Input::Undone(Undone::TakenBack), 1.3);
-            assert_eq!(rows(&flow, 1.3), ["HEX", "HOME", "SEER"], "{how}");
+            assert_eq!(rows(&flow, 1.3), ["VOINC", "HOME", "SEER"], "{how}");
             assert!(flow.next_due(1.3).is_none(), "{how}");
             assert!(!flow.tick(1_000.0), "{how}");
             // Pick 2: sent to #2.
@@ -2239,7 +2239,7 @@ mod tests {
         );
         flow.input(Input::Undone(Undone::TakenBack), 1.2);
         // The same sessions, the wrongly picked one last; nothing sent.
-        assert_eq!(rows(&flow, 1.2), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 1.2), ["VOINC", "HOME", "SEER"]);
         let (_, list) = done(&flow, 1.2).open.unwrap();
         assert_eq!(list.rows[2].why, "taken back");
         assert_eq!(list.selected, 0);
@@ -2285,7 +2285,7 @@ mod tests {
         assert_eq!(flow.next_due(2.0), Some(2.0 + hold));
         assert!(!flow.tick(2.0 + hold - 0.1));
         flow.input(Input::OpenList, 2.5);
-        assert_eq!(rows(&flow, 2.5)[0], "HEX");
+        assert_eq!(rows(&flow, 2.5)[0], "VOINC");
         assert!(flow.input(Input::Escape, 3.0).is_empty());
         let kept = done(&flow, 3.0);
         assert_eq!((kept.text.as_str(), kept.why.as_deref()), ("Kept", None));
@@ -2354,7 +2354,7 @@ mod tests {
         let shown = done(&flow, 1.2);
         assert_eq!(shown.text, "Already sent to SEER");
         assert_eq!(shown.why, None);
-        assert_eq!(rows(&flow, 1.2), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 1.2), ["VOINC", "HOME", "SEER"]);
         let (_, list) = shown.open.unwrap();
         assert_eq!(list.rows[2].why, "already sent");
         assert!(!flow.tick(1_000.0), "it waits for a pick");
@@ -2404,7 +2404,7 @@ mod tests {
             [Action::Undo { to: "SEER".into() }]
         );
         flow.input(Input::Undone(Undone::TakenBack), 2.2);
-        assert_eq!(rows(&flow, 2.2), ["HEX", "HOME", "SEER"], "last of all");
+        assert_eq!(rows(&flow, 2.2), ["VOINC", "HOME", "SEER"], "last of all");
         let (_, list) = done(&flow, 2.2).open.unwrap();
         assert_eq!(list.always, Some(("example.com".into(), false)));
     }
@@ -2420,7 +2420,7 @@ mod tests {
             recent: vec![
                 Dest::new("SEER", "2 min ago").session("ses_twin"),
                 to.clone(),
-                Dest::new("HEX", "last sent").session("ses_hex"),
+                Dest::new("VOINC", "last sent").session("ses_hex"),
             ],
             site: None,
             by: AutoSendBy::Rule,
@@ -2446,7 +2446,7 @@ mod tests {
         assert_eq!(recent.last().unwrap().why, "taken back");
     }
 
-    /// A queued send that went on a retry can't be taken back by Hex: it
+    /// A queued send that went on a retry can't be taken back by Voinc: it
     /// says so plainly, with no Undo and no Escape.
     #[test]
     fn a_retried_send_has_no_undo() {
@@ -2553,9 +2553,9 @@ mod tests {
         let picked = |flow: &mut Flow| {
             flow.input(Input::Routed(rule_of_three()), 0.0);
             flow.input(Input::Undo, 1.0);
-            assert_eq!(rows(flow, 1.0), ["HEX", "HOME", "SEER"]);
+            assert_eq!(rows(flow, 1.0), ["VOINC", "HOME", "SEER"]);
             flow.input(Input::SendRow(0), 1.1);
-            assert_eq!(done(flow, 1.1).text, "Sent to HEX");
+            assert_eq!(done(flow, 1.1).text, "Sent to VOINC");
         };
         let mut flow = Flow::new();
         picked(&mut flow);
@@ -2569,7 +2569,7 @@ mod tests {
         flow.input(Input::Undone(Undone::TakenBack), 1.3);
         flow.input(Input::Settled, 1.4);
         let shown = done(&flow, 1.4);
-        assert_eq!(shown.text, "Sent to HEX");
+        assert_eq!(shown.text, "Sent to VOINC");
         assert_eq!(shown.open, None);
         assert!(shown.undo, "the pick can still be taken back");
         assert_eq!(flow.take_cues(), [Cue::TakenBack, Cue::Sent]);
@@ -2580,7 +2580,7 @@ mod tests {
         picked(&mut flow);
         flow.input(Input::Settled, 1.4);
         assert!(!matches!(flow.undo, Undo::InFlight { .. }));
-        assert_eq!(done(&flow, 1.4).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.4).text, "Sent to VOINC");
     }
 
     /// A router that never answers an `Action::Undo` must not wedge delivery
@@ -2604,16 +2604,16 @@ mod tests {
             }),
             2.0,
         );
-        assert_eq!(rows(&flow, 2.0), ["HEX", "HOME", "SEER"]);
+        assert_eq!(rows(&flow, 2.0), ["VOINC", "HOME", "SEER"]);
         // Once the silent router misses the deadline, the guard clears and
         // delivery news is accepted again.
         assert!(flow.tick(deadline));
         assert_eq!(flow.next_due(deadline), None);
         flow.input(
-            Input::Delivered(Delivered::Sent { to: "HEX".into() }),
+            Input::Delivered(Delivered::Sent { to: "VOINC".into() }),
             deadline + 0.1,
         );
-        assert_eq!(done(&flow, deadline + 0.1).text, "Sent to HEX");
+        assert_eq!(done(&flow, deadline + 0.1).text, "Sent to VOINC");
 
         // Same when a pick superseded the unanswered Undo: once the deadline
         // elapses without `Input::Undone`, the superseded guard expires too.
@@ -2656,9 +2656,9 @@ mod tests {
             flow.input(Input::Routed(rule_of_three()), 0.0);
             flow.input(Input::Undo, 0.5);
             flow.input(ended.clone(), 0.6);
-            assert_eq!(rows(&flow, 0.6), ["HEX", "HOME", "SEER"], "{ended:?}");
+            assert_eq!(rows(&flow, 0.6), ["VOINC", "HOME", "SEER"], "{ended:?}");
             flow.input(Input::Undone(Undone::TakenBack), 0.8);
-            assert_eq!(rows(&flow, 0.8), ["HEX", "HOME", "SEER"], "{ended:?}");
+            assert_eq!(rows(&flow, 0.8), ["VOINC", "HOME", "SEER"], "{ended:?}");
             assert_eq!(flow.take_cues(), [Cue::TakenBack], "once: {ended:?}");
         }
     }
@@ -2672,11 +2672,11 @@ mod tests {
         assert_eq!(
             flow.click(Id::Row(1), 1.0),
             [Action::Send {
-                to: "HEX".into(),
+                to: "VOINC".into(),
                 always: None
             }]
         );
-        assert_eq!(done(&flow, 1.0).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.0).text, "Sent to VOINC");
         assert!(done(&flow, 1.0).undo);
 
         let mut flow = Flow::new();
@@ -2716,8 +2716,8 @@ mod tests {
         use super::super::surface::Id;
         let twins = || Route::Guess {
             suggested: vec![
-                Dest::new("HEX", "same page").session("ses_a"),
-                Dest::new("HEX", "last sent").session("ses_b"),
+                Dest::new("VOINC", "same page").session("ses_a"),
+                Dest::new("VOINC", "last sent").session("ses_b"),
             ],
             recent: Vec::new(),
             site: None,
@@ -2732,7 +2732,7 @@ mod tests {
                 always: None
             }]
         );
-        assert_eq!(done(&flow, 1.0).text, "Sent to HEX");
+        assert_eq!(done(&flow, 1.0).text, "Sent to VOINC");
 
         let mut flow = Flow::new();
         flow.input(Input::Routed(twins()), 0.0);
@@ -2750,7 +2750,7 @@ mod tests {
     #[test]
     fn suggestions_stop_at_three() {
         let mut flow = Flow::new();
-        let suggested = ["SEER", "HEX", "HOME", "A VERY LONG SESSION TITLE", "FIFTH"]
+        let suggested = ["SEER", "VOINC", "HOME", "A VERY LONG SESSION TITLE", "FIFTH"]
             .map(|name| Dest::new(name, ""))
             .to_vec();
         flow.input(
@@ -2883,7 +2883,7 @@ mod tests {
         flow.click(super::super::surface::Id::More, 0.5);
         let (_, list) = done(&flow, 0.5).open.unwrap();
         let names: Vec<_> = list.rows().map(|dest| dest.name.as_str()).collect();
-        assert_eq!(names, ["SEER", "HEX", "HOME"], "suggested, then recent");
+        assert_eq!(names, ["SEER", "VOINC", "HOME"], "suggested, then recent");
         assert_eq!(list.selected, 0, "the best is marked");
         assert_eq!(list.always, Some(("example.com".into(), false)));
         flow.tick(4.0);
@@ -2891,7 +2891,7 @@ mod tests {
         assert_eq!(
             flow.input(Input::SendRow(1), 5.0),
             [Action::Send {
-                to: "HEX".into(),
+                to: "VOINC".into(),
                 always: None
             }],
             "without Shift, a pick saves no rule"
@@ -2953,12 +2953,12 @@ mod tests {
             flow.input(Input::Type(typed.into()), 1.0);
         }
         let (query, list) = done(&flow, 1.0).open.unwrap();
-        assert_eq!(query.text, "hex");
+        assert_eq!(query.text, "voinc");
         assert_eq!(query.range(), (3, 3), "the caret follows what was typed");
         assert_eq!(list.title, "All sessions");
         assert_eq!(
             list.rows().map(|d| d.name.as_str()).collect::<Vec<_>>(),
-            ["HEX"]
+            ["VOINC"]
         );
         assert_eq!(
             flow.keys(),
@@ -3039,8 +3039,8 @@ mod tests {
                     "annotate-type-to-search",
                     "ses_1",
                 ),
-                ("Fix the capture tap", "hex", "ses_2"),
-                ("Hex release notes", "docs", "ses_3"),
+                ("Fix the capture tap", "voinc", "ses_2"),
+                ("Voinc release notes", "docs", "ses_3"),
             ])
         };
         let names = |query| -> Vec<String> {
@@ -3055,27 +3055,27 @@ mod tests {
             "any order, any case"
         );
         assert_eq!(
-            search(route(), "hex"),
+            search(route(), "voinc"),
             [
-                ("Hex release notes".into(), "1 h ago".into()),
-                ("Fix the capture tap".into(), "hex · 1 h ago".into()),
+                ("Voinc release notes".into(), "1 h ago".into()),
+                ("Fix the capture tap".into(), "voinc · 1 h ago".into()),
             ],
             "titles first, and a folder match names its folder"
         );
         assert_eq!(
-            names("capture hex"),
+            names("capture voinc"),
             ["Fix the capture tap"],
             "title and folder"
         );
-        assert_eq!(names("ses_3"), ["Hex release notes"], "the id");
-        assert!(names("hex search").is_empty(), "every word, in one session");
+        assert_eq!(names("ses_3"), ["Voinc release notes"], "the id");
+        assert!(names("voinc search").is_empty(), "every word, in one session");
     }
 
     #[test]
     fn a_row_names_its_folder_only_beside_a_row_with_the_same_title() {
         let route = sessions(&[
             ("HOME", "home", "ses_1"),
-            ("Hex", "hex", "ses_2"),
+            ("Voinc", "voinc", "ses_2"),
             ("home", "dotfiles", "ses_3"),
         ]);
         let mut flow = Flow::new();
@@ -3163,7 +3163,7 @@ mod tests {
         flow.input(Input::Undo, 0.05);
         flow.input(Input::Shift(true), 0.1);
         flow.point(0, true);
-        assert_eq!(names(&flow), ["HEX"]);
+        assert_eq!(names(&flow), ["VOINC"]);
         // Onto the next row: the pointer reaches it before it leaves the
         // last one.
         flow.point(1, true);
@@ -3189,17 +3189,17 @@ mod tests {
         flow.input(Input::Shift(true), 0.2);
         assert_eq!(
             names(&flow),
-            ["HEX"],
+            ["VOINC"],
             "the search starts on the pointed row"
         );
         flow.point(2, true);
         assert_eq!(names(&flow), ["HOME"]);
         flow.input(Input::Move(-1), 0.3);
-        assert_eq!(names(&flow), ["HEX"], "the arrows take over");
+        assert_eq!(names(&flow), ["VOINC"], "the arrows take over");
         assert_eq!(
             flow.input(Input::Send { always: true }, 0.4),
             [Action::Send {
-                to: "HEX".into(),
+                to: "VOINC".into(),
                 always: Some("example.com".into())
             }]
         );
@@ -3758,14 +3758,14 @@ mod tests {
         let mut flow = Flow::new();
         flow.input(
             Input::RuleMatch(Some(RuleMatch::App {
-                bundle_id: "anomaly.hex".into(),
-                name: "Hex".into(),
+                bundle_id: "io.voinc.voinc".into(),
+                name: "Voinc".into(),
             })),
             0.0,
         );
         flow.input(
             Input::Routed(Route::Guess {
-                suggested: vec![Dest::new("HEX", "recent").session("ses_hex")],
+                suggested: vec![Dest::new("VOINC", "recent").session("ses_hex")],
                 recent: Vec::new(),
                 site: None,
             }),
@@ -3889,12 +3889,12 @@ mod tests {
         let mut flow = Flow::new();
         flow.input(
             Input::RuleMatch(Some(RuleMatch::App {
-                bundle_id: "anomaly.hex".into(),
-                name: "Hex".into(),
+                bundle_id: "io.voinc.voinc".into(),
+                name: "Voinc".into(),
             })),
             0.0,
         );
-        let to = Dest::new("HEX", "Jev").session("ses_hex");
+        let to = Dest::new("VOINC", "Jev").session("ses_hex");
         flow.input(
             Input::Routed(Route::Rule {
                 to: to.clone(),
@@ -3997,7 +3997,7 @@ mod tests {
         assert_eq!(
             flow.click(Id::Row(1), 0.6),
             [Action::Send {
-                to: "HEX".into(),
+                to: "VOINC".into(),
                 always: None,
             }]
         );
@@ -4068,7 +4068,7 @@ mod tests {
         flow.input(Input::NeedsPermission(screen, AskedBy::Capture), 1.0);
         let shown = done(&flow, 1.0);
         assert_eq!(shown.lead, Lead::Warning);
-        assert_eq!(shown.text, "Hex needs Screen Recording");
+        assert_eq!(shown.text, "Voinc needs Screen Recording");
         assert_eq!(shown.why, None);
         assert_eq!(shown.ask.as_deref(), Some("Allow"));
         assert!(shown.ask_button);
@@ -4082,7 +4082,7 @@ mod tests {
         let waiting = done(&flow, 4.0);
         assert_eq!(
             waiting.why.as_deref(),
-            Some("turn Hex on in System Settings")
+            Some("turn Voinc on in System Settings")
         );
         // It waits a good while, and never folds under the pointer.
         flow.tick(60.0);
@@ -4093,9 +4093,9 @@ mod tests {
         assert_eq!(restart.text, "Screen Recording allowed");
         assert_eq!(
             restart.why.as_deref(),
-            Some("restart Hex to start annotating")
+            Some("restart Voinc to start annotating")
         );
-        assert_eq!(restart.ask.as_deref(), Some("Restart Hex"));
+        assert_eq!(restart.ask.as_deref(), Some("Restart Voinc"));
         assert!(restart.ask_button);
         assert_eq!(flow.click(Id::Ask, 62.0), vec![Action::Restart]);
 
@@ -4115,7 +4115,7 @@ mod tests {
             Input::NeedsPermission(CaptureNeed::Microphone, AskedBy::Capture),
             70.0,
         );
-        assert_eq!(done(&flow, 70.0).text, "Hex needs Microphone");
+        assert_eq!(done(&flow, 70.0).text, "Voinc needs Microphone");
         assert!(flow.tick(70.0 + PERMISSION_HOLD_S));
         assert_eq!(flow.pres(70.0 + PERMISSION_HOLD_S), Pres::Hidden);
         flow.input(Input::NeedsPermission(screen, AskedBy::Capture), 300.0);
@@ -4139,12 +4139,12 @@ mod tests {
             Input::NeedsPermission(screen, AskedBy::Screenshots { record: true }),
             1.0,
         );
-        assert_eq!(done(&flow, 1.0).text, "Hex needs Screen Recording");
+        assert_eq!(done(&flow, 1.0).text, "Voinc needs Screen Recording");
         flow.input(Input::Permission(screen, Grant::Restart), 2.0);
         let restart = done(&flow, 2.0);
         assert_eq!(
             restart.why.as_deref(),
-            Some("restart Hex to start recording")
+            Some("restart Voinc to start recording")
         );
         flow.input(Input::Permission(screen, Grant::Ready), 3.0);
         let ready = done(&flow, 3.0);
@@ -4177,7 +4177,7 @@ mod tests {
                 Input::NeedsPermission(screen, AskedBy::Screenshots { record }),
                 1.0,
             );
-            assert_eq!(done(&flow, 1.0).text, "Hex needs Screen Recording");
+            assert_eq!(done(&flow, 1.0).text, "Voinc needs Screen Recording");
             flow.input(Input::Permission(screen, Grant::Ready), 2.0);
             assert_eq!(flow.click(Id::Ask, 3.0), vec![action]);
             assert_eq!(flow.pres(3.0), Pres::Hidden, "the helper folds");

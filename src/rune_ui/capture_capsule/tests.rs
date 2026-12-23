@@ -1,6 +1,6 @@
-//! The capsule's states at rest (goldens, and `HEX_CAPSULE_SNAPS` stills)
+//! The capsule's states at rest (goldens, and `VOINC_CAPSULE_SNAPS` stills)
 //! and its changes played frame by frame (motion checks, and with
-//! `HEX_CAPSULE_MOTION` the frames and motion-lint traces).
+//! `VOINC_CAPSULE_MOTION` the frames and motion-lint traces).
 
 use std::sync::Arc;
 #[cfg(target_os = "macos")]
@@ -23,7 +23,7 @@ fn guess() -> Route {
     Route::Guess {
         suggested: vec![
             Dest::new("SEER", "same page"),
-            Dest::new("HEX", "last sent"),
+            Dest::new("VOINC", "last sent"),
         ],
         recent: vec![
             Dest::new("HOME", "yesterday"),
@@ -54,7 +54,7 @@ fn guess_five() -> Route {
     Route::Guess {
         suggested: [
             ("SEER", "you were just in it"),
-            ("HEX", "same page"),
+            ("VOINC", "same page"),
             ("HOME", "mentioned"),
             ("OPENCODE IOS", "2m ago"),
             ("RUNE", "an hour ago"),
@@ -70,7 +70,7 @@ fn no_answer() -> Route {
     Route::NoAnswer {
         recent: vec![
             Dest::new("HOME", "yesterday"),
-            Dest::new("HEX", "2 days ago"),
+            Dest::new("VOINC", "2 days ago"),
         ],
     }
 }
@@ -206,8 +206,8 @@ fn stills() -> Vec<(&'static str, Pres)> {
             let to = Dest::new("ACME", "suggested");
             let mut beats = vec![In(Input::RuleMatch(Some(
                 crate::capture_host::RuleMatch::App {
-                    bundle_id: "anomaly.hex".into(),
-                    name: "Hex".into(),
+                    bundle_id: "io.voinc.voinc".into(),
+                    name: "Voinc".into(),
                 },
             )))];
             beats.extend(routed(Route::Rule {
@@ -234,7 +234,7 @@ fn stills() -> Vec<(&'static str, Pres)> {
             flow.pres(0.2 + undo_s() + 1.0)
         }),
         ("guess", after(&routed(guess()))),
-        // Shift down with the pointer on HEX: that row is where it goes.
+        // Shift down with the pointer on VOINC: that row is where it goes.
         ("shift", {
             let mut beats = routed(rule());
             beats.push(In(Input::Undo));
@@ -255,7 +255,7 @@ fn stills() -> Vec<(&'static str, Pres)> {
             after(&routed(Route::Guess {
                 suggested: [
                     "OPENCODE IOS RELEASE",
-                    "SCRAWL IN HEX BUILDER",
+                    "SCRAWL IN VOINC BUILDER",
                     "CAPTURE CAPSULE",
                     "HOME",
                 ]
@@ -1034,13 +1034,13 @@ fn the_capsule_draws_keycaps_only_on_search_and_hints() {
     }
 }
 
-/// `HEX_CAPSULE_RENDERS=<folder>` draws a recording that shows its
+/// `VOINC_CAPSULE_RENDERS=<folder>` draws a recording that shows its
 /// microphone's level, quiet and speaking, light and dark. No golden checks
 /// it; the plain recording's golden covers the capsule without one.
 #[test]
 #[ignore = "writes stills only when asked"]
 fn renders_the_recording_level() {
-    let Some(folder) = std::env::var_os("HEX_CAPSULE_RENDERS") else {
+    let Some(folder) = std::env::var_os("VOINC_CAPSULE_RENDERS") else {
         return;
     };
     let folder = std::path::PathBuf::from(folder);
@@ -1076,7 +1076,7 @@ fn renders_the_recording_level() {
 /// Labs › Unified capture: an Annotate recording's pen as the pill that
 /// names its mode ([`super::badge`]), resting and drawing, against
 /// `tests/golden/capture-capsule-recording-annotate*.png`.
-/// `HEX_UPDATE_GOLDENS=1` rewrites them. Without a GPU adapter it skips.
+/// `VOINC_UPDATE_GOLDENS=1` rewrites them. Without a GPU adapter it skips.
 #[test]
 #[cfg(target_os = "macos")]
 fn the_annotate_pill_goldens() {
@@ -1209,7 +1209,7 @@ const GOLDENS: &[&str] = &[
 const GOLDENS: &[&str] = &["guess", "saved"];
 
 /// States against `tests/golden/capture-capsule-*.png`;
-/// `HEX_UPDATE_GOLDENS=1` rewrites them. Without a GPU adapter they skip.
+/// `VOINC_UPDATE_GOLDENS=1` rewrites them. Without a GPU adapter they skip.
 #[test]
 fn capture_capsule_goldens() {
     super::surface::FIXTURE_SHORTCUT.set(true);
@@ -1237,26 +1237,26 @@ fn capture_capsule_goldens() {
     assert!(misses.is_empty(), "{}", misses.join("\n"));
 }
 
-/// `HEX_CAPSULE_UNDO_S` shortens Undo's window for a short clip.
+/// `VOINC_CAPSULE_UNDO_S` shortens Undo's window for a short clip.
 fn undo_from_env() {
-    let Ok(secs) = std::env::var("HEX_CAPSULE_UNDO_S") else {
+    let Ok(secs) = std::env::var("VOINC_CAPSULE_UNDO_S") else {
         return;
     };
     let mut tuning = super::tuning::DEFAULT;
-    tuning.undo_s = secs.parse().expect("HEX_CAPSULE_UNDO_S is seconds");
+    tuning.undo_s = secs.parse().expect("VOINC_CAPSULE_UNDO_S is seconds");
     super::tuning::set(tuning);
 }
 
-/// `HEX_CAPSULE_SNAPS=<folder>` writes every state, light and dark;
-/// `HEX_CAPSULE_LANGUAGE=de` (any interface language code) in that language.
+/// `VOINC_CAPSULE_SNAPS=<folder>` writes every state, light and dark;
+/// `VOINC_CAPSULE_LANGUAGE=de` (any interface language code) in that language.
 #[test]
 fn capture_capsule_snapshots() {
     super::surface::FIXTURE_SHORTCUT.set(true);
-    let Some(folder) = std::env::var_os("HEX_CAPSULE_SNAPS") else {
+    let Some(folder) = std::env::var_os("VOINC_CAPSULE_SNAPS") else {
         return;
     };
     undo_from_env();
-    if let Ok(language) = std::env::var("HEX_CAPSULE_LANGUAGE") {
+    if let Ok(language) = std::env::var("VOINC_CAPSULE_LANGUAGE") {
         crate::desktop::i18n::apply(Some(&language));
     }
     let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {

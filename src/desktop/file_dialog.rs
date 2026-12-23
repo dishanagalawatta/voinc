@@ -10,7 +10,7 @@ use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, sync_channel};
 fn show(dialog: Dialog, reply: Reply) {
     // A failed spawn drops the reply, which answers "nothing chosen".
     let _ = std::thread::Builder::new()
-        .name("hex-file-dialog".into())
+        .name("voinc-file-dialog".into())
         .spawn(move || {
             let dialogs = rune::FileDialogs::native();
             let mut options = rune::FileDialogOptions {
@@ -78,7 +78,7 @@ pub(crate) fn open(dialog: Dialog, wake: impl Fn() + Send + 'static) -> Pending 
 
 /// [`open`] for a save dialog asked from an overlay, such as Labs ›
 /// Screenshots' editor. On macOS this stays a free-standing `NSSavePanel`
-/// above every overlay (`ABOVE_OVERLAYS`) with Hex activated so the editor
+/// above every overlay (`ABOVE_OVERLAYS`) with Voinc activated so the editor
 /// stays visible behind the sheet (Rune's standalone overlay save dialog
 /// renders at standard panel level unless the overlay suspends itself).
 /// Off the main thread, for other targets, and elsewhere it is [`open`].

@@ -79,7 +79,7 @@ pub(crate) fn import(request: &ImportRequest) -> Result<MeetingManifest> {
         sync_file(&marker)?;
         sync_directory(&directory)?;
         if crate::desktop::process_exit::quitting() {
-            return Err(eyre!("Hex is quitting; the audio was not imported"));
+            return Err(eyre!("Voinc is quitting; the audio was not imported"));
         }
         let decoded = directory.join("system.importing.wav");
         decode(source, &decoded)?;
@@ -127,7 +127,7 @@ pub(crate) fn import(request: &ImportRequest) -> Result<MeetingManifest> {
             notes_error: None,
             calendar: None,
             // A title given with the import is the person's, as one typed in
-            // Hex is: notes never replace it.
+            // Voinc is: notes never replace it.
             title_source: request.chosen_title().map(|_| super::TitleSource::User),
             chapters: Vec::new(),
             tags: Vec::new(),
@@ -173,7 +173,7 @@ pub(crate) fn import(request: &ImportRequest) -> Result<MeetingManifest> {
         write_manifest(&directory, &manifest)?;
         tracing::info!(
             meeting = id,
-            "Hex quit before an imported transcript ran; it finishes at the next launch"
+            "Voinc quit before an imported transcript ran; it finishes at the next launch"
         );
         return Ok(manifest);
     }
@@ -198,8 +198,8 @@ fn wav_samples(path: &Path) -> Result<u64> {
 }
 
 /// Decodes through the native bridge and, when it stops partway (Core Audio
-/// can refuse a block mid-file in an AAC `.m4a` that `hex transcribe` reads
-/// whole), decodes the same file again through the pieces reader `hex
+/// can refuse a block mid-file in an AAC `.m4a` that `voinc transcribe` reads
+/// whole), decodes the same file again through the pieces reader `voinc
 /// transcribe` uses. A file neither reads keeps the native error.
 fn decode(input: &Path, output: &Path) -> Result<()> {
     let native = match decode_natively(input, output) {
@@ -225,7 +225,7 @@ fn decode(input: &Path, output: &Path) -> Result<()> {
 }
 
 /// Writes `input` as a 16 kHz mono float WAV at `output` one piece at a
-/// time, as `hex transcribe` reads it, so a long file never loads whole.
+/// time, as `voinc transcribe` reads it, so a long file never loads whole.
 fn decode_in_pieces(input: &Path, output: &Path) -> Result<()> {
     use crate::transcription::pieces::Pieces;
 
@@ -241,7 +241,7 @@ fn decode_in_pieces(input: &Path, output: &Path) -> Result<()> {
     let mut wrote = false;
     while let Some(piece) = pieces.next().map_err(|error| eyre!("{error:?}"))? {
         if crate::desktop::process_exit::quitting() {
-            return Err(eyre!("Hex is quitting; the audio was not imported"));
+            return Err(eyre!("Voinc is quitting; the audio was not imported"));
         }
         for sample in &piece {
             writer.write_sample(*sample)?;
@@ -261,7 +261,7 @@ fn decode_natively(input: &Path, output: &Path) -> Result<()> {
     let mut error = ptr::null_mut();
     // SAFETY: both paths are NUL-terminated strings that outlive the call;
     // the bridge writes only the output file and, on failure, an owned
-    // message into `error`. The cancellation callback reads Hex's quit flag
+    // message into `error`. The cancellation callback reads Voinc's quit flag
     // and captures nothing.
     let status = unsafe {
         hex_meeting_import_decode(input.as_ptr(), output.as_ptr(), hex_is_quitting, &mut error)
@@ -272,7 +272,7 @@ fn decode_natively(input: &Path, output: &Path) -> Result<()> {
     Err(take_error(error))
 }
 
-/// The bridge's cancellation check: Hex's own quit flag.
+/// The bridge's cancellation check: Voinc's own quit flag.
 extern "C" fn hex_is_quitting() -> c_int {
     if crate::desktop::process_exit::quitting() {
         1
@@ -283,7 +283,7 @@ extern "C" fn hex_is_quitting() -> c_int {
 
 fn take_error(error: *mut c_char) -> color_eyre::Report {
     if error.is_null() {
-        return eyre!("Hex could not read this audio file");
+        return eyre!("Voinc could not read this audio file");
     }
     // SAFETY: the bridge answers a NUL-terminated string it allocated.
     let message = unsafe { CStr::from_ptr(error) }
@@ -359,7 +359,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     fn test_directory(name: &str) -> std::path::PathBuf {
         let directory =
-            std::env::temp_dir().join(format!("hex-meeting-import-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-meeting-import-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         directory

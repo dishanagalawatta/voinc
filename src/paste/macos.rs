@@ -81,7 +81,7 @@ pub(super) struct PreparedClipboard {
     capture_ms: u128,
 }
 
-/// How Hex inserts a dictation into an app that can't take a paste.
+/// How Voinc inserts a dictation into an app that can't take a paste.
 enum Typing {
     /// Type the text as fast as its events post: Chromium 155 and 156 can drop
     /// a ⌘V that races their own pasteboard change notification.
@@ -114,19 +114,19 @@ type CfDataRef = *const c_void;
 
 const CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
 const BAD_PASTEBOARD_FLAVOR: i32 = -25133;
-// Microsoft's Windows App (formerly Microsoft Remote Desktop) reads Hex's
-// synthetic ⌘V as a bare "v" (#1048), so Hex types its dictation instead,
+// Microsoft's Windows App (formerly Microsoft Remote Desktop) reads Voinc's
+// synthetic ⌘V as a bare "v" (#1048), so Voinc types its dictation instead,
 // one paced key at a time.
 const REMOTE_DESKTOP_CLIENTS: &[&str] = &["com.microsoft.rdc.macos", "com.microsoft.windowsapp"];
 // Omnissa Horizon deployments often disable clipboard redirection, so a paste
-// inserts nothing (#3601). With Labs › Type into Omnissa Horizon on, Hex types
+// inserts nothing (#3601). With Labs › Type into Omnissa Horizon on, Voinc types
 // into its client the same paced way.
 const HORIZON_CLIENT: &str = "com.omnissa.horizon.client.mac";
 const SYSTEM_TRANSLATED_FLAVOR: u32 = 1 << 8;
 /// `kPasteboardFlavorPromised`: the owner provides the data only when asked.
 const PROMISED_FLAVOR: u32 = 1 << 9;
 /// File promises: asking for one makes the source app write the file, and a
-/// restored copy can't be fulfilled, since Hex then owns the clipboard.
+/// restored copy can't be fulfilled, since Voinc then owns the clipboard.
 const FILE_PROMISE_FLAVORS: &[&str] = &[
     "com.apple.pasteboard.promised-file-url",
     "com.apple.pasteboard.promised-file-content-type",
@@ -214,7 +214,7 @@ impl Paster {
             .clipboard_restore
             .lock()
             .unwrap_or_else(|error| error.into_inner());
-        // The clipboard still holds Hex's last paste, whose pending restore
+        // The clipboard still holds Voinc's last paste, whose pending restore
         // already keeps the user's own clipboard.
         if restore.holds(&change_count) {
             return;
@@ -412,7 +412,7 @@ impl Paster {
             let previous_change_count = self.clipboard.changeCount();
             let prepared = self.prepared_clipboard.take();
             let previous = if restore.holds(&previous_change_count) {
-                // A back-to-back paste: the clipboard holds Hex's last
+                // A back-to-back paste: the clipboard holds Voinc's last
                 // transcript, and its pending restore keeps the original.
                 tracing::debug!("kept the pending restore's clipboard without a snapshot");
                 None
@@ -437,7 +437,7 @@ impl Paster {
                 return Err(eyre!("paste target changed"));
             }
             if self.clipboard.changeCount() != previous_change_count {
-                return Err(eyre!("clipboard changed while Hex was preserving it"));
+                return Err(eyre!("clipboard changed while Voinc was preserving it"));
             }
             // Standalone text starts its own sentence, once the clipboard is
             // safely preserved; a failure before this leaves the continuation
@@ -466,7 +466,7 @@ impl Paster {
             let lazy = match written {
                 Ok(lazy) => lazy,
                 Err(error) => {
-                    // Without a snapshot the clipboard held Hex's own transcript:
+                    // Without a snapshot the clipboard held Voinc's own transcript:
                     // the pending restore's original comes back now instead.
                     let previous = previous.or_else(|| restore.take_pending(|_| true));
                     if let Some(previous) = &previous
@@ -545,8 +545,8 @@ impl Paster {
                             match (after, &lazy) {
                                 (AfterPaste::KeepDictation, Some((_, text))) => {
                                     // Written out, not left lazy: the text then
-                                    // outlives Hex, and the next paste snapshots
-                                    // it without asking Hex's main thread.
+                                    // outlives Voinc, and the next paste snapshots
+                                    // it without asking Voinc's main thread.
                                     tracing::warn!(
                                         "nothing read the paste; left the dictation on the clipboard"
                                     );
@@ -768,7 +768,7 @@ fn should_preserve_flavor(flags: u32, has_authoritative_flavor: bool) -> bool {
 
 /// A file promise the source app hasn't fulfilled yet. Reading it would make
 /// that app write the file (a hang on a large Finder or design-tool copy),
-/// and the copy Hex restored could never be fulfilled, so it is skipped.
+/// and the copy Voinc restored could never be fulfilled, so it is skipped.
 /// Every other promised format is read and restored as data.
 fn is_unfulfilled_file_promise(flags: u32, data_type: &str) -> bool {
     flags & PROMISED_FLAVOR != 0
@@ -1370,10 +1370,10 @@ mod tests {
         let clipboard = NSPasteboard::pasteboardWithUniqueName();
         let expected = [
             vec![
-                ("com.hex.fixture.text", b"text".to_vec()),
-                ("com.hex.fixture.rich", b"rich text".to_vec()),
+                ("com.voinc.fixture.text", b"text".to_vec()),
+                ("com.voinc.fixture.rich", b"rich text".to_vec()),
             ],
-            vec![("com.hex.fixture.image", vec![1, 2, 3, 4])],
+            vec![("com.voinc.fixture.image", vec![1, 2, 3, 4])],
         ];
         let items = expected
             .iter()
@@ -1404,7 +1404,7 @@ mod tests {
         let item = NSPasteboardItem::new();
         assert!(item.setData_forType(
             &NSData::with_bytes(b"first"),
-            &NSString::from_str("com.hex.fixture.first")
+            &NSString::from_str("com.voinc.fixture.first")
         ));
         clipboard.clearContents();
         write_items(&clipboard, &[item]).unwrap();
@@ -1422,7 +1422,7 @@ mod tests {
         let item = NSPasteboardItem::new();
         assert!(item.setData_forType(
             &NSData::with_bytes(b"second"),
-            &NSString::from_str("com.hex.fixture.second")
+            &NSString::from_str("com.voinc.fixture.second")
         ));
         clipboard.clearContents();
         write_items(&clipboard, &[item]).unwrap();

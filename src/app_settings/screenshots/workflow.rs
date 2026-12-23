@@ -32,7 +32,7 @@ impl ScreenshotToolbar {
         }
     }
 
-    /// The `hex settings` value, and the serde name saved in
+    /// The `voinc settings` value, and the serde name saved in
     /// `settings.json`.
     pub const fn id(self) -> &'static str {
         match self {
@@ -74,7 +74,7 @@ impl ScreenshotCorner {
         }
     }
 
-    /// The `hex settings` value, and the serde name saved in
+    /// The `voinc settings` value, and the serde name saved in
     /// `settings.json`.
     pub const fn id(self) -> &'static str {
         match self {
@@ -109,7 +109,7 @@ impl ScreenshotDestination {
         }
     }
 
-    /// The `hex settings` value, and the serde name saved in
+    /// The `voinc settings` value, and the serde name saved in
     /// `settings.json`.
     pub const fn id(self) -> &'static str {
         match self {

@@ -11,7 +11,7 @@ pub(crate) struct Thumbnail {
 impl Thumbnail {
     /// Adds the overlay, hidden, made the first time it shows.
     pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) -> Self {
-        let spec = OverlaySpec::new("Hex screenshot", NOMINAL, card::view)
+        let spec = OverlaySpec::new("Voinc screenshot", NOMINAL, card::view)
             .interactive(true)
             .options(rune::OverlayOptions {
                 display: rune::DisplayTarget::UnderPointer,

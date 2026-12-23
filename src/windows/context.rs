@@ -50,7 +50,7 @@ const URL_READ_DEADLINE: Duration = Duration::from_millis(300);
 ///
 /// Windows.Graphics.Capture reads a window's composed frames without a picker
 /// or a permission prompt; Scrawl's Windows media module owns the one-shot
-/// session (first frame, readback, teardown). Hex does not substitute
+/// session (first frame, readback, teardown). Voinc does not substitute
 /// PrintWindow (blank or stale for protected and GPU-drawn windows) or a whole
 /// display's frame, and this never asks Windows for the foreground window
 /// again, so a capture started at one press cannot drift to another window.
@@ -638,7 +638,7 @@ mod tests {
             Some("x.com")
         );
         assert_eq!(
-            canonical_host("github.com/hex/pull/1").as_deref(),
+            canonical_host("github.com/voinc/pull/1").as_deref(),
             Some("github.com")
         );
         assert_eq!(
@@ -655,7 +655,7 @@ mod tests {
     #[test]
     fn urls_reduce_to_their_normalized_host() {
         assert_eq!(
-            host_of("https://GitHub.com./hex/pull/1").as_deref(),
+            host_of("https://GitHub.com./voinc/pull/1").as_deref(),
             Some("github.com")
         );
         assert_eq!(host_of("about:blank"), None);

@@ -187,7 +187,7 @@ impl CaptureState {
         }
     }
 
-    /// Whether the cancel shortcut is Hex's now: in Toggle mode or with
+    /// Whether the cancel shortcut is Voinc's now: in Toggle mode or with
     /// Labs › Cancel in any mode, and only while a capture records, so the
     /// key stays with every app otherwise.
     pub(super) fn wants_cancel(&self) -> bool {

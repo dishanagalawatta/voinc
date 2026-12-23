@@ -1,7 +1,7 @@
 import CoreML
 import Foundation
 
-// Labs › Clean up what I say: Hex's cleanup tagger, a small BERT token
+// Labs › Clean up what I say: Voinc's cleanup tagger, a small BERT token
 // classifier, behind a C bridge. Labs › Clean up what I say v2 runs a
 // four-head ModernBERT tagger through the same compile and load. Rust owns the tokenizer, the chunks, the
 // guard, and the model's lifetime (`dictation/cleanup/tagger.rs`); this file

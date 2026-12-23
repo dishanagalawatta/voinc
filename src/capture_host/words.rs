@@ -54,7 +54,7 @@ struct HeardPiece {
 pub(super) struct ChosenTranscriber;
 
 impl ChosenTranscriber {
-    fn hex(&self) -> HexTranscriber {
+    fn voinc(&self) -> HexTranscriber {
         HexTranscriber {
             engine: DICTATION_ENGINE
                 .lock()
@@ -67,14 +67,14 @@ impl ChosenTranscriber {
 impl Transcriber for ChosenTranscriber {
     fn transcribe(&self, audio: &RecordedAudio) -> anyhow::Result<Option<TranscriptData>> {
         match crate::app_settings::capture_settings().transcriber {
-            crate::app_settings::CaptureTranscriber::Parakeet => self.hex().transcribe(audio),
+            crate::app_settings::CaptureTranscriber::Parakeet => self.voinc().transcribe(audio),
             #[cfg(target_os = "macos")]
             crate::app_settings::CaptureTranscriber::Apple => {
                 AppleTranscriber::default().transcribe(audio)
             }
-            // Apple's SpeechAnalyzer is macOS's; elsewhere it is Hex's model.
+            // Apple's SpeechAnalyzer is macOS's; elsewhere it is Voinc's model.
             #[cfg(not(target_os = "macos"))]
-            crate::app_settings::CaptureTranscriber::Apple => self.hex().transcribe(audio),
+            crate::app_settings::CaptureTranscriber::Apple => self.voinc().transcribe(audio),
         }
     }
 
@@ -85,7 +85,7 @@ impl Transcriber for ChosenTranscriber {
     ) -> anyhow::Result<Option<TranscriptData>> {
         match crate::app_settings::capture_settings().transcriber {
             crate::app_settings::CaptureTranscriber::Parakeet => {
-                self.hex().transcribe_wav(wav_path, duration_ms)
+                self.voinc().transcribe_wav(wav_path, duration_ms)
             }
             #[cfg(target_os = "macos")]
             crate::app_settings::CaptureTranscriber::Apple => {
@@ -93,7 +93,7 @@ impl Transcriber for ChosenTranscriber {
             }
             #[cfg(not(target_os = "macos"))]
             crate::app_settings::CaptureTranscriber::Apple => {
-                self.hex().transcribe_wav(wav_path, duration_ms)
+                self.voinc().transcribe_wav(wav_path, duration_ms)
             }
         }
     }
@@ -187,7 +187,7 @@ fn transcript(
     // A model that gives no word times (GigaAM v3 asks for none) still said
     // the text: `transcribe_pieces` spreads each untimed piece over its own
     // audio, and a clip held in memory is spread over the whole of it, as
-    // `hex` does out of process. Both are estimates, never the model's times.
+    // `voinc` does out of process. Both are estimates, never the model's times.
     let (words, estimated) = if !words.is_empty() {
         let lag = (!spread).then(|| word_lag(model_id)).flatten();
         (corrected_words(words, lag), spread)
@@ -198,7 +198,7 @@ fn transcript(
         (whole, true)
     };
     TranscriptData {
-        source: "hex".into(),
+        source: "voinc".into(),
         model: Some(model_id.as_str().into()),
         text,
         words,
@@ -390,7 +390,7 @@ fn transcribe_words(
 #[cfg(not(target_os = "macos"))]
 fn wait_for_dictation_idle() -> Result<()> {
     if !crate::transcription::engine::wait_for_dictation_transcription(WORD_DICTATION_WAIT) {
-        return Err(eyre!("Hex is quitting"));
+        return Err(eyre!("Voinc is quitting"));
     }
     Ok(())
 }
@@ -447,7 +447,7 @@ mod tests {
 
     fn wav(name: &str, samples: &[f32]) -> std::path::PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "hex-capture-words-{name}-{}.wav",
+            "voinc-capture-words-{name}-{}.wav",
             std::process::id()
         ));
         let mut writer = hound::WavWriter::create(

@@ -67,7 +67,7 @@ pub(crate) fn deliver_still(
         let thumb = preview_needed
             .then(|| {
                 std::thread::Builder::new()
-                    .name("hex-screenshot-thumb".into())
+                    .name("voinc-screenshot-thumb".into())
                     .spawn_scoped(scope, move || thumbnails(image))
                     .ok()
             })

@@ -1,6 +1,6 @@
 //! Who said each stretch of remote speech, worked out from the evidence.
 //!
-//! Everyone else on a call arrives on one track, so Hex knows to the word
+//! Everyone else on a call arrives on one track, so Voinc knows to the word
 //! when remote speech happened and not who spoke. The call app knows who
 //! held the floor and not which words were theirs. [`resolve`] lines the
 //! two up, and names a stretch only when one person plainly held the floor
@@ -38,7 +38,7 @@ pub(super) const STEADY_MARGIN_MS: u64 = 750;
 /// before trailing words under `State::Tail(who)` keep `who`'s name.
 pub(super) const TAIL_SILENCE_MS: u64 = 400;
 pub(super) const CONTINUOUS_GAP_MS: u64 = SPAN_GAP_MS;
-/// How sure Hex must be before it names a stretch. Stricter settings trade
+/// How sure Voinc must be before it names a stretch. Stricter settings trade
 /// names for fewer wrong ones; none removes the wrong names that speaking
 /// over someone causes.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

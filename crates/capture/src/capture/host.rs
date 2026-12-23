@@ -1,4 +1,4 @@
-//! Host callbacks and Hex's own-window policy for screen capture.
+//! Host callbacks and Voinc's own-window policy for screen capture.
 
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};

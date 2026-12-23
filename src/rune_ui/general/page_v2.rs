@@ -1,6 +1,6 @@
 //! Labs › New settings window: General's rows regrouped by job, in the order
 //! a dictation runs: the shortcut, the microphone, transcription, spelling,
-//! what happens while you talk, what Hex keeps, the app itself, then agents.
+//! what happens while you talk, what Voinc keeps, the app itself, then agents.
 //! Rows come from the same builders as the classic page and are placed by
 //! their keys, so a row a lab adds lands in its group without a second copy.
 use super::*;
@@ -211,7 +211,7 @@ pub(in crate::rune_ui) fn search_copy(
         "vocabulary" => (
             key,
             None,
-            Some(tr("Names and terms Hex should spell your way")),
+            Some(tr("Names and terms Voinc should spell your way")),
         ),
         "microphone-mode" => (
             key,
@@ -240,16 +240,16 @@ pub(in crate::rune_ui) fn search_copy(
             key,
             Some(tr("Learn from your fixes")),
             Some(tr(
-                "When you correct a pasted word, Hex adds it to Vocabulary",
+                "When you correct a pasted word, Voinc adds it to Vocabulary",
             )),
         ),
         "while-dictating" => (key, Some(tr("Other audio while dictating")), None),
-        "indicator" => (key, None, Some(tr("The pill that shows Hex is listening"))),
-        "launch-at-login" => (key, Some(tr("Open Hex at login")), None),
+        "indicator" => (key, None, Some(tr("The pill that shows Voinc is listening"))),
+        "launch-at-login" => (key, Some(tr("Open Voinc at login")), None),
         "dock-icon" => (
             key,
             Some(tr("Show in Dock")),
-            Some(tr("Hex always stays in the menu bar")),
+            Some(tr("Voinc always stays in the menu bar")),
         ),
         "sound-set" if title == tr("Sounds") => (
             key,
@@ -273,8 +273,8 @@ pub(in crate::rune_ui) fn search_copy(
         "history-clear-row" => (key, Some(tr("Delete all history")), None),
         _ if key.starts_with("agent-prompt") => (
             crate::rune_ui::agent_card::first_row_key(ui),
-            Some(tr("Use Hex from your coding agent")),
-            Some(tr("Install the hex command and skill")),
+            Some(tr("Use Voinc from your coding agent")),
+            Some(tr("Install the voinc command and skill")),
         ),
         _ => return None,
     })
@@ -414,7 +414,7 @@ pub(super) fn indicator_row(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> CardRow {
         },
         layer,
     );
-    let subtitle = tr("The pill that shows Hex is listening");
+    let subtitle = tr("The pill that shows Voinc is listening");
     icon_row(p, "indicator", &PANEL, title, Some(subtitle), control).into()
 }
 

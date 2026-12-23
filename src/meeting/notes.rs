@@ -56,8 +56,8 @@ const TITLE_RETRY_MS: u64 = 60_000;
 const MAX_TITLE_ATTEMPTS: u8 = 3;
 const TITLE_CHECK_INTERVAL: Duration = Duration::from_secs(10);
 
-pub(super) const NOTES_START: &str = "<!-- hex:notes -->";
-pub(super) const NOTES_END: &str = "<!-- /hex:notes -->";
+pub(super) const NOTES_START: &str = "<!-- voinc:notes -->";
+pub(super) const NOTES_END: &str = "<!-- /voinc:notes -->";
 
 const NOTES_INSTRUCTIONS: &str = "You title and summarize meeting transcripts. Each line starts \
 with a timestamp and a speaker label: You is the person who recorded the meeting, and Them is \
@@ -89,7 +89,7 @@ pub struct MeetingNotes {
     #[serde(default)]
     pub transcript_chars: usize,
     /// The writer, and for OpenCode its `provider/model`. Notes written
-    /// before Hex recorded it have none.
+    /// before Voinc recorded it have none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub written_by: Option<NotesWriter>,
 }
@@ -701,7 +701,7 @@ pub(super) fn provisional_title(
     Ok(title)
 }
 
-/// Rewrites only Hex's parts of the Markdown: the heading when it still
+/// Rewrites only Voinc's parts of the Markdown: the heading when it still
 /// reads `previous_title`, and the notes block between its markers (inserted
 /// above `## Transcript` the first time). Everything else is preserved.
 pub(super) fn apply_notes(
@@ -828,7 +828,7 @@ fn apply_notes_to_export(
 }
 
 /// Rewrites the whole user-facing Markdown copy from the current manifest
-/// and `entries` after transcript lines were deleted. Only a copy Hex still
+/// and `entries` after transcript lines were deleted. Only a copy Voinc still
 /// wrote is touched: a file the user edited, or one with no recorded hash,
 /// is left alone. The transcript edit clears notes and chapters first, so
 /// the new document has none of their old text.
@@ -850,7 +850,7 @@ pub(super) fn rewrite_export_transcript(
     Ok(())
 }
 
-/// Merge only Hex's known sections. The shared writer rechecks observed
+/// Merge only Voinc's known sections. The shared writer rechecks observed
 /// bytes after syncing the temporary, without acquiring edited-file ownership.
 fn rewrite_markdown_file(
     path: &Path,
@@ -1049,7 +1049,7 @@ pub(super) fn publish_notes(
 
 /// Runs the real model on a transcript file without recording anything:
 /// first the provisional title at the point a recording would ask for it,
-/// then the final title and summary. Debug CLI: `hex meeting summarize <path>`.
+/// then the final title and summary. Debug CLI: `voinc meeting summarize <path>`.
 #[cfg(debug_assertions)]
 pub fn summarize_file(path: &Path, excerpt_chars: Option<usize>) -> Result<String> {
     generator::available().map_err(|reason| eyre!("{reason}"))?;
@@ -1143,8 +1143,8 @@ mod tests {
     #[test]
     fn reversed_or_unclosed_markers_never_delete_user_text() {
         for text in [
-            "<!-- /hex:notes -->\n## Transcript\nkeep\n<!-- hex:notes -->\n",
-            "<!-- hex:notes -->\n## Transcript\nkeep\n",
+            "<!-- /voinc:notes -->\n## Transcript\nkeep\n<!-- voinc:notes -->\n",
+            "<!-- voinc:notes -->\n## Transcript\nkeep\n",
         ] {
             let updated = super::apply_notes(text, "Meeting", "Meeting", "new\n");
             assert!(updated.contains("## Transcript\nkeep\n"));
@@ -1154,7 +1154,7 @@ mod tests {
     #[test]
     fn notes_markers_with_whitespace_preserve_transcript() {
         let text =
-            "# Meeting\n<!-- hex:notes -->\nold\n<!-- /hex:notes --> \n## Transcript\nkeep me\n";
+            "# Meeting\n<!-- voinc:notes -->\nold\n<!-- /voinc:notes --> \n## Transcript\nkeep me\n";
         let updated = super::apply_notes(text, "Meeting", "Meeting", "new\n");
         assert!(updated.contains("## Transcript\nkeep me\n"));
         assert!(!updated.contains("old"));
@@ -1317,7 +1317,7 @@ mod tests {
             "Names and terms that may appear: Kubernetes, Ana Ruiz\n\nCalendar event: Q4 launch sync\nAttendees: Ana Ruiz\n\nMeeting transcript:\n\n[00:00] You: Turn 0"
         ));
 
-        // No terms: the prompt is the one Hex sent before.
+        // No terms: the prompt is the one Voinc sent before.
         let mut without = Vec::new();
         summarize_with_calendar(
             &conversation(2),
@@ -1683,7 +1683,7 @@ mod tests {
 
         let without_transcript = "# Notes\n\nSome text";
         let appended = apply_notes(without_transcript, "Other", "Title", &block);
-        assert!(appended.starts_with("# Notes\n\nSome text\n\n<!-- hex:notes -->"));
+        assert!(appended.starts_with("# Notes\n\nSome text\n\n<!-- voinc:notes -->"));
     }
 
     fn manifest() -> MeetingManifest {
@@ -1752,7 +1752,7 @@ mod tests {
     #[test]
     fn notes_files_are_rewritten_in_place_only_when_unchanged() {
         let folder = std::env::temp_dir().join(format!(
-            "hex-meeting-notes-{}-{}",
+            "voinc-meeting-notes-{}-{}",
             std::process::id(),
             now_ms()
         ));
@@ -1778,7 +1778,7 @@ mod tests {
     #[test]
     fn notes_rename_the_export_only_with_descriptive_file_names() {
         let folder = std::env::temp_dir().join(format!(
-            "hex-meeting-notes-name-{}-{}",
+            "voinc-meeting-notes-name-{}-{}",
             std::process::id(),
             now_ms()
         ));

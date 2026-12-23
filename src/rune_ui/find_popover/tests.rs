@@ -252,7 +252,7 @@ fn english_words_find_rows_in_another_interface_language() {
     let rt = runtime("mac-settings");
     crate::desktop::i18n::apply(Some("de"));
     let all = entries(&rt.state);
-    // "Hex Microphone" keeps its name in German, so it reads as a match;
+    // "Voinc Microphone" keeps its name in German, so it reads as a match;
     // the German Mikrofon row follows as the first English hit.
     let mic: Vec<Link> = rank(&all, "mic").iter().take(2).map(|e| e.link).collect();
     assert!(
@@ -302,7 +302,7 @@ fn settings_of_a_feature_that_is_off_lead_to_turning_it_on() {
 
 /// Typing in a Labs text field that is still waiting to be saved.
 fn make_draft(ui: &mut Ui) {
-    ui.lab_store.signature = TextEdit::new("Sent with Hex".to_owned());
+    ui.lab_store.signature = TextEdit::new("Sent with Voinc".to_owned());
     ui.lab_store.signature_synced = true;
     assert!(ui.drafted() != ui.settings);
 }

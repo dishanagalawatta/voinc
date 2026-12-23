@@ -138,7 +138,7 @@ pub(super) fn card(ui: &Ui, p: Paint) -> El {
         "record-microphone",
         tr("Microphone"),
         (mic == 1).then(|| {
-            tr("If audio can’t be added to the video, Hex saves it as a separate WAV file")
+            tr("If audio can’t be added to the video, Voinc saves it as a separate WAV file")
         }),
         segmented(
             p,
@@ -340,7 +340,7 @@ pub(super) fn folder_controls(p: Paint, label: &str, open_at: PathBuf, still: bo
 }
 
 /// The saves-folder chooser, one at a time, starting where shots go now (or
-/// its parent folder before the default `Pictures/Hex` folder has been made).
+/// its parent folder before the default `Pictures/Voinc` folder has been made).
 fn choose_folder(ui: &mut Ui, still: bool) {
     if !ui.live() || folder_state(ui).pending.is_some() {
         return;

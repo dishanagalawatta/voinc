@@ -1,6 +1,6 @@
-//! `hex meetings import <file>` (Labs › Import audio from the command line):
+//! `voinc meetings import <file>` (Labs › Import audio from the command line):
 //! resolves the file and its start time here, where the relative path and
-//! the person's clock make sense, then hands both to the running Hex.
+//! the person's clock make sense, then hands both to the running Voinc.
 
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -45,7 +45,7 @@ fn command(
     })
 }
 
-/// The file's full path, so the running Hex reads the same file whatever
+/// The file's full path, so the running Voinc reads the same file whatever
 /// folder this command ran in, with what it points to. Symlinks are left as
 /// they are, so their name still titles the meeting and their extension
 /// still names the format.
@@ -63,7 +63,7 @@ fn absolute(file: &Path) -> Result<(PathBuf, std::fs::Metadata), ControlReply> {
 
 /// When the file was created (or, where the filesystem keeps no creation
 /// time, last changed), so a recording made elsewhere lands where it was
-/// made in the meetings list. `None` lets Hex use the moment of import.
+/// made in the meetings list. `None` lets Voinc use the moment of import.
 fn created_ms(metadata: &std::fs::Metadata) -> Option<u64> {
     let time = metadata.created().or_else(|_| metadata.modified()).ok()?;
     u64::try_from(time.duration_since(UNIX_EPOCH).ok()?.as_millis()).ok()
@@ -75,7 +75,7 @@ mod tests {
 
     fn scratch(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "hex-cli-meeting-import-{tag}-{}",
+            "voinc-cli-meeting-import-{tag}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

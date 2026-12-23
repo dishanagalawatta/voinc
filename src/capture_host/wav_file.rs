@@ -186,7 +186,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("hex-capture-wav-{name}-{}.wav", std::process::id()))
+        std::env::temp_dir().join(format!("voinc-capture-wav-{name}-{}.wav", std::process::id()))
     }
 
     #[test]

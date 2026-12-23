@@ -59,7 +59,7 @@ const GROUPS: &[&str] = &[
     "Screenshot editor",
     "Paste Last picker",
     "Sending an annotation",
-    "In Hex",
+    "In Voinc",
     "Lists and dialogs",
     "Recording a shortcut",
 ];

@@ -16,7 +16,7 @@ use crate::durable::{lock_contended, sync_directory, sync_file};
 const SAMPLE_RATE: u32 = 16_000;
 /// A recording's first-audio time before any audio has arrived.
 const NO_AUDIO_YET: u64 = u64::MAX;
-/// Beside the manifest of a meeting Hex quit while recording or during its
+/// Beside the manifest of a meeting Voinc quit while recording or during its
 /// final transcription: its audio is
 /// saved and its final transcript runs at the next launch.
 const FINAL_PENDING_FILE: &str = "final.pending";
@@ -142,7 +142,7 @@ pub struct MeetingStart {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TitleSource {
-    /// The app-and-time title Hex made up.
+    /// The app-and-time title Voinc made up.
     #[default]
     Default,
     /// The detected call's own name, such as a browser tab's.
@@ -187,7 +187,7 @@ pub fn toggle_from_shortcut() {
     }
     #[cfg(target_os = "macos")]
     let result = crate::macos_rune::runtime()
-        .ok_or_else(|| "Hex's runtime is not running".to_owned())
+        .ok_or_else(|| "Voinc's runtime is not running".to_owned())
         .and_then(|runtime| runtime.meeting(MeetingRequest::Toggle));
     #[cfg(not(target_os = "macos"))]
     let result = runtime::request(MeetingRequest::Toggle);
@@ -227,7 +227,7 @@ pub enum MeetingRequest {
     /// Regenerate Apple Intelligence notes for a completed meeting.
     Summarize(String),
     /// Import a local audio file as a meeting (macOS; Meetings › Import
-    /// audio…, or `hex meetings import`).
+    /// audio…, or `voinc meetings import`).
     Import(import_request::ImportRequest),
     /// Delete selected lines from a saved meeting's transcript
     /// (Labs › Delete transcript lines).
@@ -235,7 +235,7 @@ pub enum MeetingRequest {
         id: String,
         entries: Vec<TranscriptEntryKey>,
     },
-    /// Leave Hex's microphone out of the recording under way, or put it back
+    /// Leave Voinc's microphone out of the recording under way, or put it back
     /// (macOS; Labs › Mute the microphone while recording).
     SetMicrophoneMuted(bool),
     /// Mute call playback to ears while continuing to record and transcribe,
@@ -298,7 +298,7 @@ pub struct MeetingManifest {
     /// kept 7 days by default. Older meetings stay until then.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub retention_applies: bool,
-    /// SHA-256 of the exported Markdown as Hex last wrote it, so Hex's own
+    /// SHA-256 of the exported Markdown as Voinc last wrote it, so Voinc's own
     /// rewrites know the copy is still the one it wrote.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub export_sha256: Option<String>,
@@ -306,12 +306,12 @@ pub struct MeetingManifest {
     /// wrote one, tracked so renames, Trash, and retention follow it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes_export_path: Option<PathBuf>,
-    /// SHA-256 of the notes file as Hex last wrote it. A later notes
+    /// SHA-256 of the notes file as Voinc last wrote it. A later notes
     /// regeneration rewrites it only while it still matches, so a copy the
     /// user edited stays.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes_export_sha256: Option<String>,
-    /// The tracked notes file was deleted outside Hex. Hex forgets its path
+    /// The tracked notes file was deleted outside Voinc. Voinc forgets its path
     /// and never writes another notes file for this meeting.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub notes_export_removed: bool,
@@ -485,7 +485,7 @@ pub fn record(
     updates: Option<SyncSender<RecordingUpdate>>,
 ) -> Result<MeetingManifest> {
     if crate::desktop::process_exit::quitting() {
-        return Err(eyre!("Hex is quitting"));
+        return Err(eyre!("Voinc is quitting"));
     }
     let (_, transcription_selection) = crate::app_settings::transcription_selection();
     let transcription_model = crate::transcription::models::validate(&transcription_selection)?;
@@ -507,7 +507,7 @@ pub fn record(
     if crate::desktop::process_exit::quitting() {
         drop(_active);
         recovery::discard_refused_start(&meeting_dir);
-        return Err(eyre!("Hex is quitting"));
+        return Err(eyre!("Voinc is quitting"));
     }
     // Held until this recording returns: a quit or a restart to update can
     // see it and wait for the audio to be finalised.
@@ -706,7 +706,7 @@ pub fn record(
             write_manifest(&meeting_dir, &manifest)?;
             tracing::info!(
                 meeting = manifest.id,
-                "Hex quit while recording; the transcript finishes at the next launch"
+                "Voinc quit while recording; the transcript finishes at the next launch"
             );
             return Ok(manifest);
         }
@@ -739,7 +739,7 @@ pub fn record(
                 tracing::info!(
                     meeting = manifest.id,
                     %error,
-                    "Hex quit during final transcription; the transcript finishes at the next launch"
+                    "Voinc quit during final transcription; the transcript finishes at the next launch"
                 );
                 return Ok(manifest);
             }
@@ -1049,7 +1049,7 @@ pub(super) fn publish_transcript_files(
     Ok(())
 }
 
-/// Meetings Hex left with `final.pending` (quit while recording or
+/// Meetings Voinc left with `final.pending` (quit while recording or
 /// importing), oldest first.
 pub fn pending_final_transcripts() -> Vec<String> {
     let Ok(entries) = root().and_then(|root| Ok(fs::read_dir(root)?)) else {
@@ -1237,7 +1237,7 @@ impl RevealTarget {
     }
 }
 
-/// The lowercase hex SHA-256 of a file, `None` when it can't be read.
+/// The lowercase voinc SHA-256 of a file, `None` when it can't be read.
 fn file_sha256(path: &Path) -> Option<String> {
     fs::read(path).ok().map(|bytes| text_sha256(&bytes))
 }

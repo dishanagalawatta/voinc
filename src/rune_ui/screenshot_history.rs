@@ -74,7 +74,7 @@ struct Panel {
 }
 
 pub(crate) fn install<S: 'static>(app: &mut rune::App<S>) {
-    let spec = OverlaySpec::new("Hex screenshot history", SIZE, view::panel)
+    let spec = OverlaySpec::new("Voinc screenshot history", SIZE, view::panel)
         .options(OverlayOptions {
             keys: KeyPolicy::OnDemand,
             input: OverlayInput::All,
@@ -148,7 +148,7 @@ pub(crate) fn toggle() {
 fn worker(handle: &'static OverlayHandle<Panel>, epoch: u64) -> Option<SyncSender<(u64, Action)>> {
     let (send, receive) = sync_channel::<(u64, Action)>(1);
     std::thread::Builder::new()
-        .name("hex-screenshot-history".into())
+        .name("voinc-screenshot-history".into())
         .spawn(move || {
             let mut previous = Listing::Loading;
             loop {

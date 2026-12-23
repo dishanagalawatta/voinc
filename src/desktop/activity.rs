@@ -130,13 +130,13 @@ pub(crate) fn failure_explanation(message: &str) -> String {
 /// One line describing `event` for the Activity pane.
 pub(crate) fn event_summary(event: &VoiceEvent) -> String {
     match event {
-        VoiceEvent::SessionStarted { .. } => "Hex session started".into(),
+        VoiceEvent::SessionStarted { .. } => "Voinc session started".into(),
         VoiceEvent::State { state, device, .. } => match state {
             VoiceState::Sleeping => "Voice commands went to sleep".into(),
             VoiceState::Listening => format!("Voice commands resumed on {device}"),
             VoiceState::Dictating => format!("Dictation started on {device}"),
             VoiceState::Transcribing => "Dictation is being transcribed".into(),
-            VoiceState::Stopping => "Hex is stopping".into(),
+            VoiceState::Stopping => "Voinc is stopping".into(),
         },
         VoiceEvent::Transcript {
             phase,
@@ -162,7 +162,7 @@ pub(crate) fn event_summary(event: &VoiceEvent) -> String {
             let heard = if heard.is_empty() { "speech" } else { heard };
             match outcome {
                 CommandOutcome::Ignored => format!("Ignored \"{heard}\""),
-                CommandOutcome::Woke => format!("\"{heard}\" woke Hex"),
+                CommandOutcome::Woke => format!("\"{heard}\" woke Voinc"),
                 CommandOutcome::Slept => format!("\"{heard}\" put voice commands to sleep"),
                 CommandOutcome::Submitted => format!("Sent {command} for \"{heard}\""),
                 CommandOutcome::Executed => format!("Ran {command} for \"{heard}\""),
@@ -415,7 +415,7 @@ mod tests {
         assert_eq!(
             failure_explanation(crate::paste::POST_EVENT_REFUSED),
             crate::desktop::i18n::tr(crate::paste::POST_EVENT_REFUSED),
-            "a refused paste names the pane to add Hex to"
+            "a refused paste names the pane to add Voinc to"
         );
         assert_eq!(
             failure_explanation(crate::paste::WINDOWS_PASTE_BLOCKED),

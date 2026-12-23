@@ -48,7 +48,7 @@ pub(super) fn disarm_call_stop_unless_watching(
 
 /// Whether a recording watches its browser's page for another call (Stop
 /// when the call ends) instead of dropping the page while it records:
-/// only one Hex started on its own, for a call whose page named its code, in
+/// only one Voinc started on its own, for a call whose page named its code, in
 /// a browser, and that has not been told to stop yet. Every other recording
 /// keeps the browser watch reset, offered and by-hand ones included: the lab
 /// stops those on their call app leaving the microphone alone.

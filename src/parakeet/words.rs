@@ -71,7 +71,7 @@ pub fn transcribe_with_words(
 #[cfg(hex_capture)]
 fn wait_for_dictation_idle() -> Result<()> {
     if !wait_for_dictation_transcription(WORD_DICTATION_WAIT) {
-        return Err(eyre!("Hex is quitting"));
+        return Err(eyre!("Voinc is quitting"));
     }
     Ok(())
 }

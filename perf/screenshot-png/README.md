@@ -9,7 +9,7 @@ cargo run --release --locked --manifest-path perf/screenshot-png/Cargo.toml
 It generates a 2560 × 1440 opaque RGBA UI-like fixture (panels and text-shaped
 marks), includes Retina pHYs metadata, warms each setting once, then interleaves
 nine samples. It never captures the screen or reads user images. This small
-workspace builds only the encoder, not Hex's native transcription dependencies.
+workspace builds only the encoder, not Voinc's native transcription dependencies.
 
 Measured on Apple Silicon, optimized build, png 0.18.1:
 
@@ -52,7 +52,7 @@ From a terminal with Screen Recording access, put a test document on the
 display under the pointer. Run from the repo root:
 
 ```sh
-HEX_NO_AUDIO=1 cargo nextest run --locked --bin hex --run-ignored ignored-only --no-capture screenshot_hardware_round_trip
+VOINC_NO_AUDIO=1 cargo nextest run --locked --bin voinc --run-ignored ignored-only --no-capture screenshot_hardware_round_trip
 ```
 
 This opt-in test captures that display five times in memory, crops its center,

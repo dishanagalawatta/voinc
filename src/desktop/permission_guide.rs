@@ -1,7 +1,7 @@
 //! The floating guide beside System Settings' Privacy & Security pane: it
-//! opens the pane for one permission, clears retired Hex identities' stale TCC
-//! rows in the background, and offers Hex as a drag tile (or, for a refused
-//! microphone, asks to switch Hex on), closing once it is granted.
+//! opens the pane for one permission, clears retired Voinc identities' stale TCC
+//! rows in the background, and offers Voinc as a drag tile (or, for a refused
+//! microphone, asks to switch Voinc on), closing once it is granted.
 
 use std::ffi::CStr;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -62,7 +62,7 @@ pub(crate) fn active(kind: PermissionKind) -> bool {
     MainThreadMarker::new().is_some() && unsafe { hex_permission_guide_active(code(kind)) }
 }
 
-/// Dismisses the native guide for `kind` once Hex has what it asked for.
+/// Dismisses the native guide for `kind` once Voinc has what it asked for.
 /// Main thread only.
 pub(crate) fn close(kind: PermissionKind) {
     if MainThreadMarker::new().is_some() {
@@ -83,7 +83,7 @@ pub(crate) fn list_name(kind: PermissionKind) -> &'static str {
     name.to_str().unwrap_or("Accessibility")
 }
 
-/// Whether Hex's guide can offer a tile to drag into `kind`'s list.
+/// Whether Voinc's guide can offer a tile to drag into `kind`'s list.
 ///
 /// macOS 27.3's System & App Protection Override rejects dropped tiles: it
 /// asks for a click on the Privacy & Security notification instead, and apps
@@ -102,18 +102,18 @@ pub(crate) fn split_accessibility() -> bool {
 
 /// Whether macOS lets this process post key events: the privilege behind ⌘V,
 /// Return, and typed text. On macOS 27.3 it is granted through System & App
-/// Protection Override, apart from the Accessibility (AX) trust that lets Hex
+/// Protection Override, apart from the Accessibility (AX) trust that lets Voinc
 /// read the focused app. The answer keeps its launch-time value, so a grant
-/// made while Hex runs shows only after Hex restarts.
+/// made while Voinc runs shows only after Voinc restarts.
 pub(crate) fn post_event_access() -> bool {
     CGPreflightPostEventAccess()
 }
 
 /// Asks macOS to allow this process to post key events, and shows its request
-/// (on macOS 27.3 the Privacy & Security notification that adds Hex to System
+/// (on macOS 27.3 the Privacy & Security notification that adds Voinc to System
 /// & App Protection Override). Below 27.3 the Accessibility grant already
 /// covers posting, so nothing is asked. The answer is logged: a fresh grant
-/// can read as refused until Hex restarts, so no caller can act on it.
+/// can read as refused until Voinc restarts, so no caller can act on it.
 pub(crate) fn request_post_event_access() {
     if !split_accessibility() {
         return;
@@ -126,7 +126,7 @@ pub(crate) fn request_post_event_access() {
 }
 
 /// Whether System Settings has an open window, whether it is frontmost, and
-/// whether Hex is active. Main thread only.
+/// whether Voinc is active. Main thread only.
 pub(crate) fn settings_focus() -> SettingsFocus {
     if MainThreadMarker::new().is_none() {
         return SettingsFocus::default();
@@ -146,7 +146,7 @@ pub(crate) fn prompt_accessibility_trust() -> bool {
 }
 
 /// The running `.app` bundle's `CFBundleIdentifier`, or the build's default
-/// Hex identifier (`anomaly.hex` / `anomaly.hex.test`) outside a bundle.
+/// Voinc identifier (`io.voinc.voinc` / `io.voinc.voinc.test`) outside a bundle.
 pub(crate) fn running_bundle_id() -> String {
     let mut buf = [0u8; 256];
     let len = unsafe { hex_running_app_bundle_id(buf.as_mut_ptr(), buf.len()) };
@@ -155,7 +155,7 @@ pub(crate) fn running_bundle_id() -> String {
     {
         return id.to_owned();
     }
-    default_mac_bundle_id(option_env!("HEX_TEST_BUILD")).to_owned()
+    default_mac_bundle_id(option_env!("VOINC_TEST_BUILD")).to_owned()
 }
 
 fn tccutil_allowed() -> bool {
@@ -204,9 +204,9 @@ fn reset_bundle_service(service: &str, bundle_id: &str) {
     }
 }
 
-/// Clears retired Hex bundle IDs (`com.kitlangton.hex2`, `com.kitlangton.Hex`,
+/// Clears retired Voinc bundle IDs (`com.kitlangton.hex2`, `com.kitlangton.Hex`,
 /// `com.kitlangton.Hex.debug`) once per process for `kind`'s TCC services off
-/// the UI thread, so System Settings never lists duplicate Hex rows.
+/// the UI thread, so System Settings never lists duplicate Voinc rows.
 pub(crate) fn clear_legacy_entries_async(kind: PermissionKind) {
     static ACCESSIBILITY_CLEARED: AtomicBool = AtomicBool::new(false);
     static SCREEN_AUDIO_CLEARED: AtomicBool = AtomicBool::new(false);
@@ -224,7 +224,7 @@ pub(crate) fn clear_legacy_entries_async(kind: PermissionKind) {
         return;
     }
     if let Err(error) = std::thread::Builder::new()
-        .name("hex-tcc-legacy".into())
+        .name("voinc-tcc-legacy".into())
         .spawn(move || {
             for service in services {
                 for bundle_id in LEGACY_MAC_BUNDLE_IDS {
@@ -238,7 +238,7 @@ pub(crate) fn clear_legacy_entries_async(kind: PermissionKind) {
     }
 }
 
-/// Resets the running bundle ID plus retired Hex bundle IDs for `kind` off the
+/// Resets the running bundle ID plus retired Voinc bundle IDs for `kind` off the
 /// UI thread, then calls `done` so the main thread can re-prompt and reopen
 /// System Settings.
 pub(crate) fn reset_and_reopen_async(
@@ -253,7 +253,7 @@ pub(crate) fn reset_and_reopen_async(
     }
     let bundle_id = running_bundle_id();
     if let Err(error) = std::thread::Builder::new()
-        .name("hex-tcc-reset".into())
+        .name("voinc-tcc-reset".into())
         .spawn(move || {
             for service in own_services {
                 reset_bundle_service(service, &bundle_id);
@@ -277,7 +277,7 @@ mod tests {
     use super::*;
     use crate::capture_host::ScreenAccess;
 
-    /// A grant Hex can use now, or one it can use only after a restart, both
+    /// A grant Voinc can use now, or one it can use only after a restart, both
     /// answer the Screen Recording guide; only an Off read leaves it up.
     #[test]
     fn a_screen_recording_grant_in_either_form_dismisses_the_guide() {

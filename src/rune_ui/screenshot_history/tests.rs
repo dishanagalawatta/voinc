@@ -153,7 +153,7 @@ fn screenshot_history_snapshots() {
     use crate::rune_ui::offscreen;
     use rune::render::{Gpu, write_png};
 
-    let Some(dir) = std::env::var_os("HEX_SCREENSHOT_HISTORY_SNAPS").filter(|v| !v.is_empty())
+    let Some(dir) = std::env::var_os("VOINC_SCREENSHOT_HISTORY_SNAPS").filter(|v| !v.is_empty())
     else {
         return;
     };

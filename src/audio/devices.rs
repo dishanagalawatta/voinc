@@ -8,7 +8,7 @@ use super::open::{InputTarget, current_route, default_input_of, input_devices_of
 use super::routes::watch_input_devices;
 use super::transport::{Transport, transport};
 
-/// The inputs Settings offers, without Hex Microphone, and what System
+/// The inputs Settings offers, without Voinc Microphone, and what System
 /// default currently resolves to.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InputDevices {
@@ -16,7 +16,7 @@ pub struct InputDevices {
     /// The input System default captures from. Linux's ALSA default has no
     /// useful name, so it is `None` there.
     pub system_default: Option<String>,
-    /// The OS default is Hex Microphone, so `system_default` stands in.
+    /// The OS default is Voinc Microphone, so `system_default` stands in.
     pub default_is_hex_microphone: bool,
     /// The internal microphone, listed but off because the lid is closed. A
     /// headphone-jack microphone stays usable and is never named here.
@@ -30,7 +30,7 @@ pub struct InputDevices {
     /// Linux, ALSA's devices while the sound server's microphones are
     /// listed instead, so one saved before stays chosen, not "not connected".
     pub also_opens: Vec<String>,
-    /// Linux: ALSA's default device, which Hex records through, goes to a
+    /// Linux: ALSA's default device, which Voinc records through, goes to a
     /// sound card directly instead of the sound server whose microphones
     /// are listed (no `pipewire-alsa`), so neither a pick nor System default
     /// reaches the microphone named (#3970).

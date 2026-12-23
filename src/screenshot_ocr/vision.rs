@@ -177,7 +177,7 @@ pub(crate) fn prewarm() {
     START.call_once(|| {
         gate().start_prewarm(Instant::now());
         let spawned = thread::Builder::new()
-            .name("hex-vision-prewarm".into())
+            .name("voinc-vision-prewarm".into())
             .spawn(|| {
                 let _done = WarmDone;
                 if gate().prewarm_open(Instant::now())

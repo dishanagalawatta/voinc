@@ -1,4 +1,4 @@
-//! The overlay dock: where Hex's floating surfaces sit when two of them want
+//! The overlay dock: where Voinc's floating surfaces sit when two of them want
 //! the same edge of the same display.
 //!
 //! Every surface that rests on a screen edge (the meeting capsules, Annotate's

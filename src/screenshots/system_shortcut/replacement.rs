@@ -1,12 +1,12 @@
-//! Opt-in replacement of macOS's three screenshot shortcuts with Hex's.
+//! Opt-in replacement of macOS's three screenshot shortcuts with Voinc's.
 //!
 //! A person can confirm replacing macOS's ⇧⌘3 (full screen), ⇧⌘4 (direct
-//! area), and ⇧⌘5 (capture toolbar) with Hex's matching actions. The macOS
+//! area), and ⇧⌘5 (capture toolbar) with Voinc's matching actions. The macOS
 //! symbolic hot keys live in the user-scoped `com.apple.symbolichotkeys`
 //! preferences; only matching enabled screenshot entries are disabled, and
-//! only the three corresponding Hex bindings are changed through `save`.
+//! only the three corresponding Voinc bindings are changed through `save`.
 //! A durable owner-only backup records the exact previous macOS entries
-//! (including absent and custom fields) and Hex bindings (including Off)
+//! (including absent and custom fields) and Voinc bindings (including Off)
 //! before anything changes. `restore` puts each item back only if it still
 //! has the value this replacement wrote, so later user edits are preserved.
 
@@ -190,7 +190,7 @@ impl Backup {
         );
         let targets = Targets::new();
         for slot in SLOTS {
-            let change = self.hex.change(slot);
+            let change = self.voinc.change(slot);
             let expected_after = Some(targets.for_slot(slot).clone());
             ensure!(
                 change.after == expected_after,
@@ -267,7 +267,7 @@ fn preflight_conflicts(current: &AppSettings, next: &AppSettings, targets: &Targ
     for slot in SLOTS {
         if next.hotkey_in_use(slot.hotkey_slot(), targets.for_slot(slot)) {
             bail!(
-                "Hex's {} shortcut ({}) is already in use by another shortcut; change or turn that shortcut off first",
+                "Voinc's {} shortcut ({}) is already in use by another shortcut; change or turn that shortcut off first",
                 slot.name(),
                 slot.chord_label()
             );
@@ -277,7 +277,7 @@ fn preflight_conflicts(current: &AppSettings, next: &AppSettings, targets: &Targ
         for slot in SLOTS {
             if text.overlaps(targets.for_slot(slot)) {
                 bail!(
-                    "Hex's text shortcut is already using {}; change or turn it off first",
+                    "Voinc's text shortcut is already using {}; change or turn it off first",
                     slot.chord_label()
                 );
             }
@@ -540,7 +540,7 @@ fn replace_with(
     );
     let entries = read_all(platform, &TARGET_IDS)?;
     let os = plan_disable(&entries)?;
-    let hex = HexBackup {
+    let voinc = HexBackup {
         toolbar: BindingChange {
             before: Some(current.screenshots.hotkey.clone()),
             after: Some(targets.toolbar.clone()),
@@ -556,7 +556,7 @@ fn replace_with(
     };
     let backup = Backup {
         version: BACKUP_VERSION,
-        hex,
+        voinc,
         os,
     };
     backup.validate()?;
@@ -583,7 +583,7 @@ fn replace_with(
         let rollback = revert_changes(platform, &rollback_targets, activated);
         return finish_replace_failure(
             backup_path,
-            error.context("could not save Hex's screenshot shortcut settings"),
+            error.context("could not save Voinc's screenshot shortcut settings"),
             rollback,
         );
     }
@@ -624,7 +624,7 @@ fn restore_with(
     let mut next = current.clone();
     let mut hex_changed = false;
     for slot in SLOTS {
-        let change = backup.hex.change(slot);
+        let change = backup.voinc.change(slot);
         let current_binding = settings_binding(current, slot).cloned();
         if current_binding == change.after && current_binding != change.before {
             set_settings_binding(&mut next, slot, change.before.clone())?;
@@ -659,11 +659,11 @@ fn restore_with(
         let rollback = revert_changes(platform, &restore_rollback, os_activated);
         return Err(match rollback {
             Ok(()) => error.context(format!(
-                "could not save Hex's restored screenshot shortcuts; backup kept at {}",
+                "could not save Voinc's restored screenshot shortcuts; backup kept at {}",
                 backup_path.display()
             )),
             Err(rollback_error) => error.context(format!(
-                "could not save Hex's restored screenshot shortcuts and could not reapply the replaced shortcuts (backup kept at {}): {rollback_error:#}",
+                "could not save Voinc's restored screenshot shortcuts and could not reapply the replaced shortcuts (backup kept at {}): {rollback_error:#}",
                 backup_path.display()
             )),
         });
@@ -686,10 +686,10 @@ pub(crate) fn has_backup() -> bool {
     }
 }
 
-/// Replaces macOS's ⇧⌘3, ⇧⌘4, and ⇧⌘5 with Hex's full screen, direct area,
-/// and capture toolbar shortcuts, saving Hex's new bindings through `save`.
+/// Replaces macOS's ⇧⌘3, ⇧⌘4, and ⇧⌘5 with Voinc's full screen, direct area,
+/// and capture toolbar shortcuts, saving Voinc's new bindings through `save`.
 /// Does nothing unless this is a developer build on macOS with Labs ›
-/// Screenshots on, the target Hex bindings do not conflict, and no backup
+/// Screenshots on, the target Voinc bindings do not conflict, and no backup
 /// already exists.
 pub(crate) fn replace(
     current: &AppSettings,
@@ -700,7 +700,7 @@ pub(crate) fn replace(
     replace_with(current, save, &mut platform, &path)
 }
 
-/// Restores the macOS screenshot entries and Hex bindings saved by
+/// Restores the macOS screenshot entries and Voinc bindings saved by
 /// `replace`, without overwriting edits made after the replacement.
 pub(crate) fn restore(
     current: &AppSettings,

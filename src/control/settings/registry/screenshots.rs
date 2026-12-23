@@ -62,7 +62,7 @@ pub(in crate::control::settings) const SCREENSHOT_KEYS: &[Key] = &[
     optional(
         "screenshots.folder",
         Kind::Path,
-        "Labs: folder screenshots and screen recordings are saved to; none uses ~/Pictures/Hex \
+        "Labs: folder screenshots and screen recordings are saved to; none uses ~/Pictures/Voinc \
          (macOS, Windows, Linux)",
     ),
     key(

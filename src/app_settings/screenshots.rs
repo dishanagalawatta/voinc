@@ -43,7 +43,7 @@ impl ScreenshotFormat {
         }
     }
 
-    /// The `hex settings` value, and the serde name saved in
+    /// The `voinc settings` value, and the serde name saved in
     /// `settings.json`.
     pub const fn id(self) -> &'static str {
         match self {
@@ -92,8 +92,8 @@ pub struct ScreenshotSettings {
     /// Control-Option-Command-6 by default in macOS dev builds, unbound
     /// otherwise. `None` turns it off.
     pub history_hotkey: Option<HotkeyBinding>,
-    /// Where screenshots are saved; `None` is `<Pictures>/Hex`
-    /// (`~/Pictures/Hex` on macOS).
+    /// Where screenshots are saved; `None` is `<Pictures>/Voinc`
+    /// (`~/Pictures/Voinc` on macOS).
     pub folder: Option<PathBuf>,
     /// What a still screenshot is saved as: PNG by default.
     pub format: ScreenshotFormat,
@@ -295,7 +295,7 @@ impl RecordKind {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Area => "area",
@@ -375,7 +375,7 @@ impl MaxResolution {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Original => "original",
@@ -508,7 +508,7 @@ impl ExportSize {
         }
     }
 
-    /// The `hex settings` value.
+    /// The `voinc settings` value.
     pub const fn id(self) -> &'static str {
         match self {
             Self::Original => "original",
@@ -527,12 +527,12 @@ impl ExportSize {
     }
 }
 
-/// The frame rates Settings and `hex settings` offer for screen recordings.
+/// The frame rates Settings and `voinc settings` offer for screen recordings.
 pub const SCREENSHOT_FRAME_RATES: [u32; 2] = [30, 60];
 
 impl ScreenshotSettings {
     /// The folder screenshots go to: the chosen folder, else
-    /// `<Pictures>/Hex` (`~/Pictures/Hex` on macOS).
+    /// `<Pictures>/Voinc` (`~/Pictures/Voinc` on macOS).
     pub fn folder(&self) -> PathBuf {
         self.folder
             .clone()
@@ -1058,7 +1058,7 @@ mod tests {
         assert_eq!(
             RecordingCodec::ALL.map(|codec| serde_json::to_value(codec).unwrap()),
             ["h264", "hevc"],
-            "the values `hex settings` takes are the saved names"
+            "the values `voinc settings` takes are the saved names"
         );
     }
 
@@ -1119,7 +1119,7 @@ mod tests {
         assert_eq!(
             ScreenshotFormat::ALL.map(|format| serde_json::to_value(format).unwrap()),
             ["png", "jpeg"],
-            "the values `hex settings` takes are the saved names"
+            "the values `voinc settings` takes are the saved names"
         );
         assert_eq!(
             ScreenshotFormat::ALL.map(ScreenshotFormat::id),
@@ -1308,7 +1308,7 @@ mod tests {
         assert_eq!(default_folder, crate::app_paths::screenshots_dir());
         assert_eq!(
             default_folder.file_name().and_then(|n| n.to_str()),
-            Some("Hex")
+            Some("Voinc")
         );
         assert_eq!(
             default_folder

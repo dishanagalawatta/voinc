@@ -243,7 +243,7 @@ fn capture_screen_with_delay(delay: Option<u32>) -> bool {
         move |complete| {
             // Only the fresh permission check may block, never the tap.
             std::thread::Builder::new()
-                .name("hex-screenshot-screen-open".into())
+                .name("voinc-screenshot-screen-open".into())
                 .spawn(move || {
                     let allowed =
                         crate::capture_host::permission_state(CaptureNeed::ScreenRecording, true)

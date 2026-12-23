@@ -1,5 +1,5 @@
 //! What an audio import asks the recorder for: the file, and for
-//! `hex meetings import` (Labs › Import audio from the command line) the
+//! `voinc meetings import` (Labs › Import audio from the command line) the
 //! meeting's id, title, and start time. The Meetings pane's Import audio…
 //! sends the file alone. Shared by every OS so the control host can plan an
 //! import before it reaches the macOS-only decoder.
@@ -15,17 +15,17 @@ pub const EXTENSIONS: &[&str] = &["wav", "m4a", "mp3", "aiff", "aif", "caf"];
 #[derive(Clone, Debug)]
 pub struct ImportRequest {
     pub path: PathBuf,
-    /// The meeting's id, chosen up front so `hex meetings import --json` can
+    /// The meeting's id, chosen up front so `voinc meetings import --json` can
     /// print it before the decode finishes; `None` makes one at import time.
     pub id: Option<String>,
     /// Names the meeting instead of the file's name, as a title typed in
-    /// Hex would (notes never rename it).
+    /// Voinc would (notes never rename it).
     pub title: Option<String>,
     /// Where the meeting sits in the list; `None` is the moment of import.
     /// Retention still counts from the import, so an old recording never
     /// expires the moment it arrives.
     pub started_at_ms: Option<u64>,
-    /// The one-import-at-a-time claim `hex meetings import` took before
+    /// The one-import-at-a-time claim `voinc meetings import` took before
     /// sending; the pane's button sends none and the recorder claims one.
     pub claim: Option<Arc<ImportClaim>>,
 }

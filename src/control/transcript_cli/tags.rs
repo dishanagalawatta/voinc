@@ -1,4 +1,4 @@
-//! `hex meetings tags`: Labs › Meeting tags from the command line, with the
+//! `voinc meetings tags`: Labs › Meeting tags from the command line, with the
 //! Meetings pane's rules: a tag is reused whatever its case, other tags stay
 //! as they are, and the exported Markdown's frontmatter follows.
 
@@ -51,7 +51,7 @@ pub(super) fn require_tags(on: bool) -> Result<()> {
         Ok(())
     } else {
         Err(eyre!(
-            "Meeting tags are a Labs feature and are off. Turn them on with `hex labs on meeting-tags` or in Settings › Labs."
+            "Meeting tags are a Labs feature and are off. Turn them on with `voinc labs on meeting-tags` or in Settings › Labs."
         ))
     }
 }

@@ -84,7 +84,7 @@ fn apply(ui: &mut Ui, action: Action) -> Result<()> {
         Action::Replace => replacement::replace(&current, save),
         Action::Restore => replacement::restore(&current, save),
     };
-    // A final system or backup operation can fail after Hex was saved.
+    // A final system or backup operation can fail after Voinc was saved.
     if let Some(settings) = saved {
         ui.adopt(settings);
     }
@@ -150,13 +150,13 @@ pub(super) fn rows(ui: &Ui, p: Paint) -> Vec<El> {
         let (message, label) = match action {
             Action::Replace => (
                 tr(
-                    "Hex will use ⇧⌘3 for full screen, ⇧⌘4 for area selection and ⇧⌘5 for the toolbar. This turns off these macOS shortcuts system-wide, even after you quit Hex. You can restore both sets of shortcuts here anytime.",
+                    "Voinc will use ⇧⌘3 for full screen, ⇧⌘4 for area selection and ⇧⌘5 for the toolbar. This turns off these macOS shortcuts system-wide, even after you quit Voinc. You can restore both sets of shortcuts here anytime.",
                 ),
                 tr("Replace"),
             ),
             Action::Restore => (
                 tr(
-                    "Restore the previous Hex and macOS screenshot shortcuts, including shortcuts that were off?",
+                    "Restore the previous Voinc and macOS screenshot shortcuts, including shortcuts that were off?",
                 ),
                 tr("Restore"),
             ),
@@ -182,7 +182,7 @@ pub(super) fn rows(ui: &Ui, p: Paint) -> Vec<El> {
     if state.failed {
         rows.push(note(
             "system-shortcuts-error",
-            tr("Couldn’t finish changing shortcuts. Check for conflicts in Hex and in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then try again."),
+            tr("Couldn’t finish changing shortcuts. Check for conflicts in Voinc and in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then try again."),
             p.danger(),
         ));
     }

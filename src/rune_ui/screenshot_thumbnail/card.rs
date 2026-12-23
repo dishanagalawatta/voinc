@@ -16,7 +16,7 @@ use crate::rune_ui::glass;
 use rune_theme_opencode::icons;
 
 static PIN: rune::Icon = rune::Icon {
-    name: "hex-pin",
+    name: "voinc-pin",
     view: 16.,
     body: r#"<path d="M9 1.5 14.5 7M10 2.5 6 6.5 3.5 6 2 7.5 8.5 14 10 12.5 9.5 10 13.5 6M5.25 10.75 1.5 14.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>"#,
 };

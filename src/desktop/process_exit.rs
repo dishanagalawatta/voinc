@@ -1,12 +1,12 @@
 //! How a desktop app process ends.
 //!
 //! `exit` (what `-[NSApplication terminate:]` and returning from `main` call)
-//! runs C++ static destructors and `atexit` handlers while threads Hex does
+//! runs C++ static destructors and `atexit` handlers while threads Voinc does
 //! not join are still running: CoreAudio's IO threads or ggml's residency-set
 //! keep-alive. Those destructors tear down native globals under them; ggml's
 //! Metal device list aborts in `ggml_metal_rsets_free` unless every Metal
-//! buffer was already freed. So Hex drains its own work first, then ends with
-//! `_exit`, which runs none of them. Nothing Hex keeps relies on them: the
+//! buffer was already freed. So Voinc drains its own work first, then ends with
+//! `_exit`, which runs none of them. Nothing Voinc keeps relies on them: the
 //! drain flushes the event log, and settings, history, and meetings are saved
 //! atomically when they change. A meeting recording at quit keeps its audio
 //! and finishes its transcript at the next launch.
@@ -116,7 +116,7 @@ fn finish_within(drain: &Drain, deadline: Duration, code: i32) -> ! {
     QUITTING.store(true, Ordering::Release);
     let started = std::time::Instant::now();
     let _ = std::thread::Builder::new()
-        .name("hex-exit-deadline".into())
+        .name("voinc-exit-deadline".into())
         .spawn(move || {
             std::thread::sleep(deadline);
             // A recording in flight may have started just before quitting was
@@ -143,11 +143,11 @@ fn finish_within(drain: &Drain, deadline: Duration, code: i32) -> ! {
                     std::thread::sleep(grace);
                 }
             }
-            tracing::warn!("Hex stopped before its workers finished");
+            tracing::warn!("Voinc stopped before its workers finished");
             end_process(code);
         });
     drain.run();
-    tracing::info!("Hex stopped");
+    tracing::info!("Voinc stopped");
     end_process(code)
 }
 
@@ -204,7 +204,7 @@ pub(crate) fn arm_deadline() {
     static ARMED: Once = Once::new();
     ARMED.call_once(|| {
         if let Err(error) = run_deadline(STOP_DEADLINE, false, pending_work, || end_process(0)) {
-            tracing::warn!(%error, "could not arm Hex's exit deadline");
+            tracing::warn!(%error, "could not arm Voinc's exit deadline");
         }
     });
 }
@@ -241,7 +241,7 @@ fn drain_linux() {
     begin_quitting();
     arm_deadline();
     LINUX_DRAIN.run();
-    tracing::info!("Hex stopped");
+    tracing::info!("Voinc stopped");
     let _ = std::io::stdout().flush();
     let _ = std::io::stderr().flush();
 }
@@ -268,7 +268,7 @@ pub(crate) fn arm_windows_deadline(code: i32) {
             || "the runtime, meetings, local API, or tray",
             move || end_process(code),
         ) {
-            tracing::warn!(%error, "could not arm Hex's exit deadline");
+            tracing::warn!(%error, "could not arm Voinc's exit deadline");
         }
     });
 }
@@ -285,7 +285,7 @@ fn run_deadline(
     exit: impl FnOnce() + Send + 'static,
 ) -> std::io::Result<()> {
     std::thread::Builder::new()
-        .name("hex-exit-deadline".into())
+        .name("voinc-exit-deadline".into())
         .spawn(move || {
             let started = std::time::Instant::now();
             std::thread::sleep(deadline);
@@ -302,7 +302,7 @@ fn run_deadline(
             }
             tracing::warn!(
                 pending = pending(),
-                "Hex's shutdown did not finish before its exit deadline"
+                "Voinc's shutdown did not finish before its exit deadline"
             );
             exit();
         })
@@ -328,7 +328,7 @@ mod tests {
         assert_eq!(runs.load(Ordering::SeqCst), 1);
     }
 
-    const CHILD: &str = "HEX_PROCESS_EXIT_CHILD";
+    const CHILD: &str = "VOINC_PROCESS_EXIT_CHILD";
 
     /// The child half of `finishing_stops_the_listener_and_skips_static_destructors`.
     #[test]

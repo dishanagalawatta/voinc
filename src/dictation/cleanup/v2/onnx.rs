@@ -4,7 +4,7 @@
 //! Reads `cleanup_tagger_v2.int8.onnx` (preferred, 32.5 MB) or
 //! `cleanup_tagger_v2.onnx` (fp32 fallback) alongside `tokenizer.json` and
 //! optional `runtime.json` from an explicit schema-2 folder (
-//! `HEX_CLEANUP_V2_DIR`). If the model or tokenizer is missing, loading
+//! `VOINC_CLEANUP_V2_DIR`). If the model or tokenizer is missing, loading
 //! returns `Skip::NotInstalled` so dictations paste as heard without error.
 //!
 //! Dynamically quantized exports (`cleanup_tagger_v2.int8.onnx`) store INT8

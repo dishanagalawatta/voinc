@@ -66,7 +66,7 @@ pub use crate::transcription::transcript::{Transcript, TranscriptSegment};
 /// (issue 657: sentences lost their full stop or question mark).
 pub(crate) const UNIFIED_ENGLISH_TRAILING_SILENCE_SAMPLES: usize = 6_400;
 
-/// Where a loaded speech model runs, for `hex status` and Settings.
+/// Where a loaded speech model runs, for `voinc status` and Settings.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct SpeechBackend {
     /// The backend that runs it: `cpu`, `vulkan`, `cuda`, `rocm`, `metal`, or
@@ -118,7 +118,7 @@ impl Transcriber {
     }
 
     /// Brings an idle GGUF model's weights back before audio arrives (see
-    /// [`Parakeet::prewarm`]). Apple Speech has no weights of Hex's to warm.
+    /// [`Parakeet::prewarm`]). Apple Speech has no weights of Voinc's to warm.
     pub fn prewarm(&mut self) -> Result<()> {
         match self {
             Self::Gguf(model) => model.prewarm(),
@@ -127,7 +127,7 @@ impl Transcriber {
     }
 
     /// Transcribe normalized 16 kHz audio. Backend padding is applied once here,
-    /// before GGUF chunking or any hex retranscription.
+    /// before GGUF chunking or any voinc retranscription.
     pub fn transcribe(&mut self, samples: Vec<f32>) -> Result<String> {
         self.transcribe_with_language(samples)
             .map(|heard| heard.text)
@@ -427,7 +427,7 @@ mod closing_mark_tests {
             TranscriptionModelId::ParakeetV2
         )));
         assert!(!requires_closing_mark(Some(TranscriptionModelId::Custom(
-            CustomModelId::parse("custom-0123456789abcdef").expect("16 hex digits")
+            CustomModelId::parse("custom-0123456789abcdef").expect("16 voinc digits")
         ))));
     }
 }

@@ -89,7 +89,7 @@ private func voiceProcessingDeviceID(_ uid: String) throws -> AudioDeviceID {
         )
     }
     guard status == noErr, deviceID != kAudioObjectUnknown else {
-        throw VoiceProcessingError("Hex couldn't find the microphone (\(status)).")
+        throw VoiceProcessingError("Voinc couldn't find the microphone (\(status)).")
     }
     return deviceID
 }
@@ -100,7 +100,7 @@ private func voiceProcessingSelect(
     on input: AVAudioInputNode
 ) throws {
     guard let audioUnit = input.audioUnit else {
-        throw VoiceProcessingError("Hex couldn't reach the microphone's audio unit.")
+        throw VoiceProcessingError("Voinc couldn't reach the microphone's audio unit.")
     }
     var device = deviceID
     let status = AudioUnitSetProperty(
@@ -112,14 +112,14 @@ private func voiceProcessingSelect(
         UInt32(MemoryLayout<AudioDeviceID>.size)
     )
     guard status == noErr else {
-        throw VoiceProcessingError("Hex couldn't select the microphone (\(status)).")
+        throw VoiceProcessingError("Voinc couldn't select the microphone (\(status)).")
     }
 }
 
 /// The CoreAudio device the input node's audio unit records from now.
 private func voiceProcessingSelected(_ input: AVAudioInputNode) throws -> AudioDeviceID {
     guard let audioUnit = input.audioUnit else {
-        throw VoiceProcessingError("Hex couldn't reach the microphone's audio unit.")
+        throw VoiceProcessingError("Voinc couldn't reach the microphone's audio unit.")
     }
     var device = AudioDeviceID(kAudioObjectUnknown)
     var size = UInt32(MemoryLayout<AudioDeviceID>.size)
@@ -132,7 +132,7 @@ private func voiceProcessingSelected(_ input: AVAudioInputNode) throws -> AudioD
         &size
     )
     guard status == noErr, device != kAudioObjectUnknown else {
-        throw VoiceProcessingError("Hex couldn't read which microphone voice processing uses (\(status)).")
+        throw VoiceProcessingError("Voinc couldn't read which microphone voice processing uses (\(status)).")
     }
     return device
 }
@@ -201,7 +201,7 @@ private func makeVoiceProcessingGraph(
                 interleaved: false
             )
         else {
-            throw VoiceProcessingError("Hex couldn't make a tap format for the microphone.")
+            throw VoiceProcessingError("Voinc couldn't make a tap format for the microphone.")
         }
         let rate = inputOutput.sampleRate
         input.installTap(onBus: 0, bufferSize: 1024, format: tapFormat) { buffer, when in
@@ -223,7 +223,7 @@ private func makeVoiceProcessingGraph(
         )
     }
     guard let graph else {
-        throw VoiceProcessingError("Hex couldn't build the voice-processing graph.")
+        throw VoiceProcessingError("Voinc couldn't build the voice-processing graph.")
     }
     return graph
 }
@@ -288,7 +288,7 @@ final class VoiceProcessingCapture {
             engine.prepare()
             try engine.start()
             // The engine may have moved to another device while it started;
-            // Hex records from the chosen one or not at all.
+            // Voinc records from the chosen one or not at all.
             let selected = try voiceProcessingSelected(engine.inputNode)
             guard selected == deviceID else {
                 throw VoiceProcessingError(
@@ -362,7 +362,7 @@ public func hexVoiceProcessingStart(
 ) -> UnsafeMutableRawPointer? {
     guard let deviceUID, let callback, let errorCallback, let context else {
         writeVoiceProcessingError(
-            "Hex's voice isolation received no microphone, callback, or context.",
+            "Voinc's voice isolation received no microphone, callback, or context.",
             to: errorOutput
         )
         return nil
@@ -394,7 +394,7 @@ public func hexVoiceProcessingBegin(
     _ errorOutput: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
 ) -> Int32 {
     guard let handle else {
-        writeVoiceProcessingError("Hex lost the voice isolation engine.", to: errorOutput)
+        writeVoiceProcessingError("Voinc lost the voice isolation engine.", to: errorOutput)
         return 1
     }
     do {

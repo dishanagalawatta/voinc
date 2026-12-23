@@ -20,10 +20,10 @@ impl CallbackState {
         // is a chord meant for another application. Its press takes the hold
         // away in the hold's first moments: past the chord window recording
         // goes on, as on macOS (#3481), unless the modifiers now held start
-        // another Hex shortcut such as Paste Last's Ctrl+Alt+V. Labs › Hold
+        // another Voinc shortcut such as Paste Last's Ctrl+Alt+V. Labs › Hold
         // through other keys keeps it too, as for keys. Alt's release then
-        // passes through unmasked, since Hex swallowed
-        // nothing the app would read as Alt alone — unless Hex later swallows
+        // passes through unmasked, since Voinc swallowed
+        // nothing the app would read as Alt alone — unless Voinc later swallows
         // a key of this chord (Paste Last's V re-arms the mask).
         let joining_modifier =
             is_down && self.trigger_vk.is_none() && !self.binding.names_modifier(vk);
@@ -96,7 +96,7 @@ impl CallbackState {
         }
     }
 
-    /// Whether the modifiers held now are another Hex shortcut's, so a
+    /// Whether the modifiers held now are another Voinc shortcut's, so a
     /// modifier joining the dictation hands the hold over to it.
     fn holds_another_shortcut(&self) -> bool {
         [

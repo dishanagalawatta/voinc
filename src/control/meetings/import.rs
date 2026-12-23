@@ -1,5 +1,5 @@
-//! `hex meetings import` (Labs › Import audio from the command line): what
-//! the running Hex checks before an import reaches the recorder, so a
+//! `voinc meetings import` (Labs › Import audio from the command line): what
+//! the running Voinc checks before an import reaches the recorder, so a
 //! refused command answers with an exit code instead of opening the
 //! Meetings window with an error.
 
@@ -10,7 +10,7 @@ use crate::meeting::MeetingRequest;
 use crate::meeting::import_request::{ImportClaim, ImportRequest, is_supported, unused_meeting_id};
 use crate::meeting::watcher::MeetingMenuState;
 
-/// What turns `hex meetings import` away before it reaches the recorder.
+/// What turns `voinc meetings import` away before it reaches the recorder.
 #[derive(Clone, Debug)]
 pub(crate) struct ImportGates {
     /// Labs › Import audio from the command line.
@@ -21,7 +21,7 @@ pub(crate) struct ImportGates {
 }
 
 impl ImportGates {
-    /// The gates as the running Hex reads them now.
+    /// The gates as the running Voinc reads them now.
     pub(crate) fn current() -> Self {
         Self {
             lab: crate::labs::meeting_import_cli(),
@@ -41,13 +41,13 @@ fn selected_model_installed() -> Result<(), String> {
         Ok(())
     } else {
         Err(format!(
-            "{} is not installed; install it in Hex or with `hex model install`",
+            "{} is not installed; install it in Voinc or with `voinc model install`",
             model.name
         ))
     }
 }
 
-/// The recorder request `hex meetings import` sends, with the reply naming
+/// The recorder request `voinc meetings import` sends, with the reply naming
 /// the new meeting's id, or the refusal.
 ///
 /// `claim` is the one-import-at-a-time claim the caller just tried to take
@@ -136,7 +136,7 @@ pub(crate) fn plan_import(
         |name| name.to_string_lossy().into_owned(),
     );
     let message = format!(
-        "Importing {file}; Meetings shows it once it is transcribed, and `hex meetings show {id}` reads it"
+        "Importing {file}; Meetings shows it once it is transcribed, and `voinc meetings show {id}` reads it"
     );
     let request = ImportRequest {
         id: Some(id.clone()),
@@ -183,7 +183,7 @@ mod tests {
     /// A fresh scratch folder holding the test's audio file.
     fn import_dir(tag: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("hex-control-import-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-control-import-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

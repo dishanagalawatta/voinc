@@ -171,7 +171,7 @@ fn deliver(
 fn copy_only_delivers_a_native_crop_or_one_x_image_without_a_file() {
     use crate::app_settings::ScreenshotSettings;
     use objc2_app_kit::{NSPasteboard, NSPasteboardTypeFileURL, NSPasteboardTypePNG};
-    let folder = std::env::temp_dir().join(format!("hex-copy-only-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("voinc-copy-only-{}", std::process::id()));
     assert!(!folder.exists());
     let board = NSPasteboard::pasteboardWithUniqueName();
     let frame = capture_core::Image {
@@ -457,8 +457,8 @@ fn source_on(
     })
 }
 
-/// Hex's own overlays (every window of Hex's above the normal layer) and
-/// the picker, left out of the shot. Hex's settings window stays in. Silent
+/// Voinc's own overlays (every window of Voinc's above the normal layer) and
+/// the picker, left out of the shot. Voinc's settings window stays in. Silent
 /// dictation context ([`super::quiet`]) leaves them out too.
 pub(super) fn exclusions() -> capture_core::Exclusions {
     let pid = std::process::id() as i32;

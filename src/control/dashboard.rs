@@ -574,7 +574,7 @@ mod tests {
     #[test]
     fn dashboard_meetings_caches_library_on_two_second_cadence() {
         let dir = std::env::temp_dir().join(format!(
-            "hex-dashboard-cache-{}-{}",
+            "voinc-dashboard-cache-{}-{}",
             std::process::id(),
             crate::desktop::events::now_ms()
         ));

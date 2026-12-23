@@ -1,5 +1,5 @@
 //! A screenshot's file and clipboard: a still named as macOS names its own
-//! (`Hex Screenshot 2026-11-04 at 14.03.22.png`, or `.jpg` when the still
+//! (`Voinc Screenshot 2026-11-04 at 14.03.22.png`, or `.jpg` when the still
 //! settings choose JPEG), saved to the folder and put on the clipboard as
 //! the image and the file.
 
@@ -54,7 +54,7 @@ impl Stamp {
 /// A shot's file name, as [`name_as`] names it.
 #[cfg(test)]
 pub(crate) fn file_name(at: Stamp, copy: u32) -> String {
-    name_as("Hex Screenshot", "png", at, copy)
+    name_as("Voinc Screenshot", "png", at, copy)
 }
 
 /// `<stem> 2026-11-04 at 14.03.22.<extension>`, then ` (2)`, ` (3)`… for
@@ -79,25 +79,25 @@ fn name_as(stem: &str, extension: &str, at: Stamp, copy: u32) -> String {
 /// A path in `folder` no file holds yet: a still in `extension`, with
 /// `(2)`, `(3)`… when shots share a second.
 pub(crate) fn free_path(folder: &Path, at: Stamp, extension: &str) -> PathBuf {
-    free_path_as(folder, at, "Hex Screenshot", extension)
+    free_path_as(folder, at, "Voinc Screenshot", extension)
 }
 
 /// A path in `folder` no file holds yet for a recording:
-/// `Hex Recording 2026-11-04 at 14.03.22.mp4`.
+/// `Voinc Recording 2026-11-04 at 14.03.22.mp4`.
 pub(crate) fn recording_path(folder: &Path) -> PathBuf {
-    free_path_as(folder, Stamp::now(), "Hex Recording", "mp4")
+    free_path_as(folder, Stamp::now(), "Voinc Recording", "mp4")
 }
 
 /// The friendly name of a private temporary movie, as the user sees it when
 /// its file URL is pasted.
 pub(crate) fn recording_name(at: Stamp) -> String {
-    name_as("Hex Recording", "mp4", at, 1)
+    name_as("Voinc Recording", "mp4", at, 1)
 }
 
 /// The friendly name of a private temporary still in its encoded format.
 pub(crate) fn still_name(bytes: &[u8], at: Stamp) -> String {
     name_as(
-        "Hex Screenshot",
+        "Voinc Screenshot",
         if is_jpeg(bytes) { "jpg" } else { "png" },
         at,
         1,
@@ -284,7 +284,7 @@ pub(crate) fn copy_recording(folder: &Path, source: &Path) -> anyhow::Result<Pat
     std::fs::create_dir_all(folder)?;
     let (partial, file) = loop {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = folder.join(format!(".hex-rec-{}-{n}.partial", std::process::id()));
+        let path = folder.join(format!(".voinc-rec-{}-{n}.partial", std::process::id()));
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -300,7 +300,7 @@ pub(crate) fn copy_recording(folder: &Path, source: &Path) -> anyhow::Result<Pat
         std::fs::copy(source, &partial)?;
         let at = Stamp::now();
         for copy in 1.. {
-            let path = folder.join(name_as("Hex Recording", "mp4", at, copy));
+            let path = folder.join(name_as("Voinc Recording", "mp4", at, copy));
             match publish(&partial, &path) {
                 Ok(()) => return Ok(path),
                 Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
@@ -335,7 +335,7 @@ fn write_at(folder: &Path, bytes: &[u8], at: Stamp, extension: &str) -> anyhow::
     // unlike exists() + write(), even shots in the same second are safe.
     let (partial, file) = loop {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = folder.join(format!(".hex-shot-{}-{n}.partial", std::process::id()));
+        let path = folder.join(format!(".voinc-shot-{}-{n}.partial", std::process::id()));
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -351,7 +351,7 @@ fn write_at(folder: &Path, bytes: &[u8], at: Stamp, extension: &str) -> anyhow::
         // No fsync here: publication needs complete bytes, not a durability
         // barrier. The history writer owns its own durable index separately.
         for copy in 1.. {
-            let path = folder.join(name_as("Hex Screenshot", extension, at, copy));
+            let path = folder.join(name_as("Voinc Screenshot", extension, at, copy));
             match publish(&partial, &path) {
                 Ok(()) => return Ok(path),
                 Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
@@ -514,23 +514,23 @@ mod tests {
     fn a_screenshot_is_named_as_macos_names_its_own() {
         assert_eq!(
             file_name(AT, 1),
-            "Hex Screenshot 2026-11-04 at 14.03.22.png"
+            "Voinc Screenshot 2026-11-04 at 14.03.22.png"
         );
         assert_eq!(
             file_name(AT, 2),
-            "Hex Screenshot 2026-11-04 at 14.03.22 (2).png"
+            "Voinc Screenshot 2026-11-04 at 14.03.22 (2).png"
         );
     }
 
     #[test]
     fn a_second_screenshot_in_the_same_second_gets_its_own_file() {
-        let folder = std::env::temp_dir().join(format!("hex-screenshot-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-screenshot-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join(file_name(AT, 1)), b"").unwrap();
         assert_eq!(free_path(&folder, AT, "png"), folder.join(file_name(AT, 2)));
         assert_eq!(
             free_path(&folder, AT, "jpg"),
-            folder.join("Hex Screenshot 2026-11-04 at 14.03.22.jpg"),
+            folder.join("Voinc Screenshot 2026-11-04 at 14.03.22.jpg"),
             "a JPEG name is checked as its own"
         );
         std::fs::remove_dir_all(&folder).unwrap();
@@ -538,7 +538,7 @@ mod tests {
 
     #[test]
     fn a_save_replaces_the_file_chosen_and_leaves_nothing_beside_it() {
-        let folder = std::env::temp_dir().join(format!("hex-save-to-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-save-to-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let path = folder.join(file_name(AT, 1));
         std::fs::write(&path, b"before").unwrap();
@@ -575,7 +575,7 @@ mod tests {
 
     #[test]
     fn a_jpeg_still_is_named_jpg_and_flattens_transparency_onto_white() {
-        let folder = std::env::temp_dir().join(format!("hex-jpeg-still-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-jpeg-still-{}", std::process::id()));
         let [width, height] = [16, 4];
         let mut rgba = [255, 0, 0, 255].repeat(width as usize * height as usize);
         for pixel in rgba.as_chunks_mut::<4>().0.iter_mut().skip(8) {
@@ -598,7 +598,7 @@ mod tests {
         let mut jpeg = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&bytes)).unwrap();
         assert_eq!(jpeg.icc_profile().unwrap().as_deref(), Some(srgb_profile()));
         let name = path.file_name().unwrap().to_string_lossy();
-        assert!(name.starts_with("Hex Screenshot "), "{name}");
+        assert!(name.starts_with("Voinc Screenshot "), "{name}");
         assert!(name.ends_with(".jpg"), "{name}");
         let bytes = std::fs::read(&path).unwrap();
         // The JFIF header keeps the shot's pixels a point.
@@ -623,7 +623,7 @@ mod tests {
 
     #[test]
     fn a_png_still_keeps_the_lossless_bytes_and_a_png_name() {
-        let folder = std::env::temp_dir().join(format!("hex-png-still-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-png-still-{}", std::process::id()));
         let image = capture_core::Image {
             width: 1,
             height: 1,
@@ -645,7 +645,7 @@ mod tests {
 
     #[test]
     fn simultaneous_saves_publish_complete_distinct_files_without_overwriting() {
-        let folder = std::env::temp_dir().join(format!("hex-save-race-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-save-race-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join(file_name(AT, 1)), b"existing").unwrap();
         let barrier = std::sync::Barrier::new(4);

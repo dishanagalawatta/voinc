@@ -13,7 +13,7 @@ use super::JevCheck;
 
 const JEV_ENDPOINT: &str = "https://opencode.ai/inference/systemone/v1/systemone";
 const JEV_MODEL: &str = "jev-1.13";
-const JEV_USER_AGENT: &str = concat!("hex/", env!("CARGO_PKG_VERSION"));
+const JEV_USER_AGENT: &str = concat!("voinc/", env!("CARGO_PKG_VERSION"));
 const JEV_TIMEOUT: Duration = Duration::from_secs(3);
 const JEV_MENTION_THRESHOLD: f64 = 0.78;
 const JEV_CHOICE_THRESHOLD: f64 = 0.60;

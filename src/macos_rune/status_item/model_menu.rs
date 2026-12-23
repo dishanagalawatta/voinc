@@ -107,7 +107,7 @@ mod tests {
     #[test]
     fn imported_models_get_items_and_tags_like_downloads() {
         let imported = TranscriptionModelId::Custom(
-            CustomModelId::parse("custom-0123456789abcdef").expect("16 hex digits"),
+            CustomModelId::parse("custom-0123456789abcdef").expect("16 voinc digits"),
         );
         let catalog = TranscriptionModelId::WhisperLargeV3Turbo;
         let entries = [entry(catalog), entry(imported)];

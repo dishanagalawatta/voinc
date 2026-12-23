@@ -11,7 +11,7 @@ fn executor() -> tract_linalg::multithread::Executor {
     static POOL: std::sync::OnceLock<tract_linalg::multithread::Executor> =
         std::sync::OnceLock::new();
     POOL.get_or_init(|| {
-        tract_linalg::multithread::Executor::multithread_with_name(4, "hex-cleanup")
+        tract_linalg::multithread::Executor::multithread_with_name(4, "voinc-cleanup")
     })
     .clone()
 }

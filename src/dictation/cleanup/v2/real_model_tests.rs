@@ -4,7 +4,7 @@
 //! the model folder, so it runs by hand:
 //!
 //! ```sh
-//! HEX_CLEANUP_V2_DIR=<folder> cargo test --locked --bin hex the_real_v2_model -- --ignored --nocapture
+//! VOINC_CLEANUP_V2_DIR=<folder> cargo test --locked --bin voinc the_real_v2_model -- --ignored --nocapture
 //! ```
 //!
 //! Set an explicit schema-2 override: the live default is now schema 3.
@@ -184,7 +184,7 @@ fn the_real_v2_onnx_model_answers_as_the_reference_recorded() {
 }
 
 /// Release-only timing of the production loader and executor, excluding load
-/// and five warmups. HEX_CLEANUP_V2_DIR names the directory containing the INT8
+/// and five warmups. VOINC_CLEANUP_V2_DIR names the directory containing the INT8
 /// export. Checks all output bits against the single-thread executor first.
 #[test]
 #[ignore = "needs the v2 INT8 export and an idle CPU; run with --release --nocapture"]

@@ -110,7 +110,7 @@ impl TempDir {
     fn new(name: &str) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
-            "hex-screenshot-replacement-{}-{}-{name}",
+            "voinc-screenshot-replacement-{}-{}-{name}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -382,7 +382,7 @@ fn disabled_custom_and_later_edited_entries_are_never_clobbered() {
 
 #[test]
 fn restore_keeps_later_hex_binding_edits_and_restores_untouched_slots() {
-    let dir = TempDir::new("later-hex");
+    let dir = TempDir::new("later-voinc");
     let path = dir.backup();
     let current = settings();
     let mut platform = FakePlatform::empty();
@@ -507,8 +507,8 @@ fn missing_or_corrupt_backup_fails_safely() {
 
     let corrupt_files: [&[u8]; 3] = [
         b"{not json",
-        br#"{"version":1,"hex":{},"os":[]}"#,
-        br#"{"version":99,"hex":{},"os":[]}"#,
+        br#"{"version":1,"voinc":{},"os":[]}"#,
+        br#"{"version":99,"voinc":{},"os":[]}"#,
     ];
     for corrupt in corrupt_files {
         fs::write(&path, corrupt).unwrap();

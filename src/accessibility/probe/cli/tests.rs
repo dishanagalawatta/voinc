@@ -65,7 +65,7 @@ fn pid_request() -> Request {
 
 fn temp_file(name: &str) -> PathBuf {
     let directory =
-        std::env::temp_dir().join(format!("hex-call-window-{}-{name}", std::process::id()));
+        std::env::temp_dir().join(format!("voinc-call-window-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     directory.join("out.json")
 }
@@ -143,7 +143,7 @@ fn a_target_and_a_file_are_required_and_the_flag_is_never_implied() {
 
 #[test]
 fn a_stable_build_refuses_the_command_as_an_unknown_one() {
-    let top_level = || clap::Command::new("hex");
+    let top_level = || clap::Command::new("voinc");
     assert!(refusal(true, top_level).is_none());
     let refused = refusal(false, top_level).expect("a stable build refuses");
     assert_eq!(refused.kind(), clap::error::ErrorKind::InvalidSubcommand);
@@ -379,7 +379,7 @@ fn a_watch_whose_first_read_is_refused_ends_with_the_reason() {
     let mut ask = |_: &Request| {
         Ok(Reply::Error {
             code: "not-trusted".into(),
-            message: "the running Hex isn't allowed to use Accessibility".into(),
+            message: "the running Voinc isn't allowed to use Accessibility".into(),
         })
     };
     let mut out = Vec::new();
@@ -441,7 +441,7 @@ fn the_command_is_listed_in_dev_builds_only_and_its_help_warns() {
             help.contains("never clicks, focuses, raises or types"),
             "{help}"
         );
-        assert!(help.contains("running Hex"), "{help}");
+        assert!(help.contains("running Voinc"), "{help}");
     }
     {
         let _stable = crate::dev_build::pretend_stable();
@@ -449,7 +449,7 @@ fn the_command_is_listed_in_dev_builds_only_and_its_help_warns() {
     }
     assert!(matches!(
         crate::Cli::try_parse_from([
-            "hex",
+            "voinc",
             "dev",
             "call-window",
             "dump",

@@ -86,7 +86,7 @@ pub fn obeyed(to: &Scored) -> bool {
 
 /// Whether a send rests on something set down ahead of time: a page that names its session, or
 /// a `routing.sites`, `routing.apps` or `routing.terminals` rule the person saved (an "Always
-/// send … here" among them). Hex sends only these without asking.
+/// send … here" among them). Voinc sends only these without asking.
 pub fn explicit(to: &Scored) -> bool {
     matches!(
         to.lead().map(|r| r.basis),
@@ -938,7 +938,7 @@ mod tests {
             "ai.opencode",
             "com.kitlangton.opencode",
             "anomaly.opencode",
-            "anomaly.hex",
+            "io.voinc.voinc",
             "myopencode.exe",
             "rune.exe",
             "",
@@ -989,8 +989,8 @@ mod tests {
         );
         // A bundle ID still wins for a bundled app, and a general app never saves a rule.
         assert_eq!(
-            rule_key_with_dev_build(None, None, Some("anomaly.hex"), Some(&checkout)),
-            Some((RuleKind::App, "anomaly.hex".to_owned()))
+            rule_key_with_dev_build(None, None, Some("io.voinc.voinc"), Some(&checkout)),
+            Some((RuleKind::App, "io.voinc.voinc".to_owned()))
         );
         assert_eq!(
             rule_key_with_dev_build(None, None, Some("com.mitchellh.ghostty"), Some(&checkout)),
@@ -1124,10 +1124,10 @@ mod tests {
         assert_eq!(
             rule_key(
                 None,
-                Some(Path::new("/code/hex")),
+                Some(Path::new("/code/voinc")),
                 Some("com.mitchellh.ghostty")
             ),
-            Some((RuleKind::Terminal, "/code/hex".to_owned()))
+            Some((RuleKind::Terminal, "/code/voinc".to_owned()))
         );
         // A terminal in the home folder or `/` says nothing yet.
         let home = crate::user_dirs::home_dir().unwrap();
@@ -1148,12 +1148,12 @@ mod tests {
             (
                 "127.0.0.1:5295",
                 "http://127.0.0.1:5295/deep/path",
-                "http://127.0.0.1:5295/hex/annotate/",
+                "http://127.0.0.1:5295/voinc/annotate/",
                 "http://127.0.0.1:4325/",
             ),
             (
                 "localhost:4325",
-                "http://localhost:4325/hex/annotate/",
+                "http://localhost:4325/voinc/annotate/",
                 "https://localhost:4325/",
                 "http://localhost:5295/",
             ),
@@ -1202,7 +1202,7 @@ mod tests {
         add_rule(
             &mut routing,
             RuleKind::Site,
-            "localhost:4325/hex/",
+            "localhost:4325/voinc/",
             "ses_hex",
         )
         .unwrap();
@@ -1213,9 +1213,9 @@ mod tests {
             .map(|(key, target)| (key.clone(), PathBuf::from(target.as_str().unwrap())))
             .collect();
         assert_eq!(
-            crate::routing::site_rule("http://localhost:4325/hex/annotate/", &sites)
+            crate::routing::site_rule("http://localhost:4325/voinc/annotate/", &sites)
                 .map(|(key, _)| key),
-            Some("localhost:4325/hex/".to_owned())
+            Some("localhost:4325/voinc/".to_owned())
         );
         assert_eq!(
             crate::routing::site_rule("http://localhost:4325/other/", &sites),
@@ -1227,19 +1227,19 @@ mod tests {
     fn a_terminal_rule_covers_its_folder_and_below() {
         let rules = vec![
             ("/code".to_owned(), PathBuf::from("ses_code")),
-            ("/code/hex".to_owned(), PathBuf::from("ses_hex")),
+            ("/code/voinc".to_owned(), PathBuf::from("ses_hex")),
             ("/".to_owned(), PathBuf::from("ses_root")),
         ];
         let rule = |folder: &str| terminal_rule(Path::new(folder), &rules).map(|(k, _)| k);
-        assert_eq!(rule("/code/hex/src").as_deref(), Some("/code/hex"));
-        assert_eq!(rule("/code/hex").as_deref(), Some("/code/hex"));
+        assert_eq!(rule("/code/voinc/src").as_deref(), Some("/code/voinc"));
+        assert_eq!(rule("/code/voinc").as_deref(), Some("/code/voinc"));
         assert_eq!(rule("/code/hexagon").as_deref(), Some("/code"));
         assert_eq!(rule("/elsewhere"), None, "never the rule for /");
         let home = crate::user_dirs::home_dir().unwrap();
-        assert!(rule_target(RuleKind::Terminal, "/code/hex", "ses_hex").is_ok());
+        assert!(rule_target(RuleKind::Terminal, "/code/voinc", "ses_hex").is_ok());
         assert!(rule_target(RuleKind::Terminal, &home.display().to_string(), "ses_hex").is_err());
         assert!(rule_target(RuleKind::Terminal, "/", "ses_hex").is_err());
-        assert!(rule_target(RuleKind::Terminal, "code/hex", "ses_hex").is_err());
+        assert!(rule_target(RuleKind::Terminal, "code/voinc", "ses_hex").is_err());
     }
 
     #[test]

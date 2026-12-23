@@ -361,7 +361,7 @@ fn panel_style(p: Paint, docked: bool) -> Style {
     }
 }
 
-// A Rune group has one representative key, but Hex repeats these controls
+// A Rune group has one representative key, but Voinc repeats these controls
 // throughout the scroll view. Pick the drawn instance, including its children.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Part {
@@ -637,9 +637,9 @@ pub(super) fn root(ui: &Ui, p: Paint, width: f32, window: El, layers: Vec<El>) -
         return rune_kit::root(window, layers);
     }
     let groups = groups(p.rows_v2);
-    // A settings sheet traps input in Hex, leaving the inspector interactive.
+    // A settings sheet traps input in Voinc, leaving the inspector interactive.
     let page = rune_kit::root(window, layers).key("knobs-content");
-    // Dock only when Hex still fits at its minimum width. Keep the threshold
+    // Dock only when Voinc still fits at its minimum width. Keep the threshold
     // independent of the splitter so dragging it can't detach its own panel.
     let docked = width >= super::MIN_WINDOW_SIZE.0 + rune_knobs::SIDE_W;
     let style = panel_style(p, docked);

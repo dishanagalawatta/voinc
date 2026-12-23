@@ -1,13 +1,13 @@
-//! Shortcuts that work while the Hex window is active.
+//! Shortcuts that work while the Voinc window is active.
 
 use super::super::{Entry, Ui};
 use super::keys;
 
-const GROUP: &str = "In Hex";
+const GROUP: &str = "In Voinc";
 
 pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
     rows.push(Entry::new(
-        "shortcuts-hex-find-setting",
+        "shortcuts-voinc-find-setting",
         GROUP,
         "Find a setting",
         "",
@@ -15,7 +15,7 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
         "search settings command palette find labs ctrl k",
     ));
     rows.push(Entry::new(
-        "shortcuts-hex-focus-search",
+        "shortcuts-voinc-focus-search",
         GROUP,
         "Focus search",
         "",
@@ -23,7 +23,7 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
         "search labs find from general sidebar search command f ctrl f",
     ));
     rows.push(Entry::new(
-        "shortcuts-hex-open-pane",
+        "shortcuts-voinc-open-pane",
         GROUP,
         "Open a pane by position",
         "",
@@ -32,7 +32,7 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
     ));
     if keys::is_mac(ui) {
         rows.push(Entry::new(
-            "shortcuts-hex-open-settings",
+            "shortcuts-voinc-open-settings",
             GROUP,
             "Open Settings",
             "",
@@ -40,7 +40,7 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
             "preferences settings command comma",
         ));
         rows.push(Entry::new(
-            "shortcuts-hex-close-window",
+            "shortcuts-voinc-close-window",
             GROUP,
             "Close the window",
             "",
@@ -48,7 +48,7 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
             "close window keep running command w",
         ));
         rows.push(Entry::new(
-            "shortcuts-hex-minimize",
+            "shortcuts-voinc-minimize",
             GROUP,
             "Minimize",
             "",
@@ -56,29 +56,29 @@ pub(super) fn append(ui: &Ui, rows: &mut Vec<Entry>) {
             "minimize window command m",
         ));
         rows.push(Entry::new(
-            "shortcuts-hex-hide",
+            "shortcuts-voinc-hide",
             GROUP,
-            "Hide Hex",
+            "Hide Voinc",
             "",
             keys::parts(&["⌘", "H"]),
-            "hide hex window command h",
+            "hide voinc window command h",
         ));
         rows.push(Entry::new(
-            "shortcuts-hex-quit",
+            "shortcuts-voinc-quit",
             GROUP,
-            "Quit Hex",
+            "Quit Voinc",
             "",
             keys::parts(&["⌘", "Q"]),
-            "quit exit hex command q",
+            "quit exit voinc command q",
         ));
     } else if keys::is_linux(ui) {
         rows.push(Entry::new(
-            "shortcuts-hex-quit",
+            "shortcuts-voinc-quit",
             GROUP,
-            "Quit Hex",
+            "Quit Voinc",
             "",
             keys::parts(&["Ctrl", "Q"]),
-            "quit exit hex ctrl q",
+            "quit exit voinc ctrl q",
         ));
     }
 }

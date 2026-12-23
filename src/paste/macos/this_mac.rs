@@ -1,5 +1,5 @@
 //! Universal Clipboard offers every ordinary clipboard write to the user's
-//! nearby Apple devices (#4087). Hex's transient writes (the paste itself and
+//! nearby Apple devices (#4087). Voinc's transient writes (the paste itself and
 //! Annotate's sheet and summary) are claimed for this Mac only, so they never
 //! reach another device. A restore puts a copy Universal Clipboard brought
 //! from another device back for this Mac only too, so the Mac never offers
@@ -18,7 +18,7 @@ use super::{ClipboardSnapshot, write_items};
 pub(super) const REMOTE_CLIPBOARD_TYPE: &str = "com.apple.is-remote-clipboard";
 
 /// Empties the clipboard so that what is written next stays on this Mac, and
-/// returns Hex's new change count, as `clearContents` does.
+/// returns Voinc's new change count, as `clearContents` does.
 pub(crate) fn claim(clipboard: &NSPasteboard) -> isize {
     clipboard.prepareForNewContentsWithOptions(NSPasteboardContentsOptions::CurrentHostOnly)
 }

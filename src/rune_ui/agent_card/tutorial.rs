@@ -1,5 +1,5 @@
 //! Labs › New settings window: Agents as a setup you finish. Three steps
-//! (install the hex command and skill, open an agent, ask it something)
+//! (install the voinc command and skill, open an agent, ask it something)
 //! tick themselves off; the first copied prompt finishes it, and the group
 //! folds to the ready status and a prompt to copy, picked from pills.
 use rune::{El, Tx, col, el, row, text};
@@ -29,7 +29,7 @@ pub(in crate::rune_ui) fn rows_v2(ui: &Ui, p: Paint) -> El {
     let (title, rows) = if tutorial_done(ui) {
         (tr("Agents"), done_rows(ui, p))
     } else {
-        (tr("Use Hex from your coding agent"), step_rows(ui, p))
+        (tr("Use Voinc from your coding agent"), step_rows(ui, p))
     };
     let errors = [
         state.cli_error.as_ref().map(|error| {
@@ -70,7 +70,7 @@ fn step_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
                 )),
         ),
         (None, Some(_)) => Some(manage_action(p)),
-        // Another program's hex stands where Hex's would: the sheet says so.
+        // Another program's voinc stands where Voinc's would: the sheet says so.
         (None, None) => Some(row_button(
             p,
             "agent-setup-open",
@@ -86,7 +86,7 @@ fn step_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
             "agent-step-install",
             1,
             true,
-            tr("hex command and skill installed"),
+            tr("voinc command and skill installed"),
             (!ready.is_empty()).then(|| ready.join(", ")),
             None,
             install,
@@ -97,7 +97,7 @@ fn step_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
             "agent-step-install",
             1,
             false,
-            tr("Install the hex command and skill"),
+            tr("Install the voinc command and skill"),
             Some(tr("Lets your agent read history, meetings and settings").to_owned()),
             None,
             install,
@@ -183,7 +183,7 @@ fn done_rows(ui: &Ui, p: Paint) -> Vec<CardRow> {
         "agent-ready",
         &rune_theme_opencode::icons::CHECK,
         &title,
-        Some(tr("hex command and skill installed")),
+        Some(tr("voinc command and skill installed")),
         manage_action(p),
     );
     let pick = state.pick.unwrap_or(match state.copied {
@@ -400,7 +400,7 @@ fn transcript(p: Paint) -> El {
     }
     session.child(line(
         "reply",
-        tr("Here's what Hex can do. Want me to turn on Learn from your fixes?").to_owned(),
+        tr("Here's what Voinc can do. Want me to turn on Learn from your fixes?").to_owned(),
         k.c.text_base,
     ))
 }
@@ -462,7 +462,7 @@ fn ready_agents(state: &AgentCard) -> Vec<&'static str> {
 /// What you'd say, as the lab words it.
 fn lab_title(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex and help me set it up"),
+        Prompt::Teach => tr("Teach me about Voinc and help me set it up"),
         Prompt::Vocabulary => tr("Find misheard words and add them to Vocabulary"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }
@@ -471,7 +471,7 @@ fn lab_title(prompt: Prompt) -> &'static str {
 /// A prompt's pill.
 fn pill_label(prompt: Prompt) -> &'static str {
     match prompt {
-        Prompt::Teach => tr("Teach me about Hex"),
+        Prompt::Teach => tr("Teach me about Voinc"),
         Prompt::Vocabulary => tr("Fix misheard words"),
         Prompt::Meeting => tr("Summarize my last meeting"),
     }
@@ -480,8 +480,8 @@ fn pill_label(prompt: Prompt) -> &'static str {
 /// The commands a prompt has the agent run. Commands are never translated.
 const fn commands(prompt: Prompt) -> &'static [&'static str] {
     match prompt {
-        Prompt::Teach => &["hex status --json", "hex settings list --json"],
-        Prompt::Vocabulary => &["hex history --since 7d", "hex vocabulary add"],
-        Prompt::Meeting => &["hex meetings show latest"],
+        Prompt::Teach => &["voinc status --json", "voinc settings list --json"],
+        Prompt::Vocabulary => &["voinc history --since 7d", "voinc vocabulary add"],
+        Prompt::Meeting => &["voinc meetings show latest"],
     }
 }

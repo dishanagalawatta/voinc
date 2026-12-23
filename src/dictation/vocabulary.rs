@@ -1,4 +1,4 @@
-//! The shared vocabulary: names Hex should know (people, projects,
+//! The shared vocabulary: names Voinc should know (people, projects,
 //! products), each with spellings a transcript may show instead ("sounds
 //! like"). Search uses it to find a term's likely mis-transcriptions,
 //! prompts can read it through [`terms`], Parakeet biases its transcripts
@@ -952,7 +952,7 @@ mod tests {
             serde_json::to_string(&file).unwrap(),
             r#"{"vocabulary":["Rune",{"term":"OpenCode","sounds_like":["open code"]},"Kaffar"]}"#
         );
-        // Replies to `hex vocabulary` keep the object form.
+        // Replies to `voinc vocabulary` keep the object form.
         assert_eq!(
             serde_json::to_string(&entry("Rune", &[])).unwrap(),
             r#"{"term":"Rune"}"#
@@ -1012,7 +1012,7 @@ mod tests {
     #[test]
     fn saved_terms_lead_the_shared_prompt_and_ocr_context_comes_after() {
         let saved = vec![
-            entry("Hex", &[]),
+            entry("Voinc", &[]),
             entry("OpenCode", &["open code"]),
             entry("Rune", &[]),
         ];
@@ -1020,18 +1020,18 @@ mod tests {
         let combined = prioritize_screen(&saved, &screen);
         assert_eq!(&combined[..saved.len()], saved.as_slice());
         let prompt = prompt_for(&combined, 500).unwrap();
-        assert!(prompt.starts_with("Hex, OpenCode, Rune"));
+        assert!(prompt.starts_with("Voinc, OpenCode, Rune"));
         assert!(prompt.contains("ScreenWord0"));
         assert_eq!(
             prompt_chars("qwen3_asr"),
             prompt_chars("whisper"),
             "Qwen3-ASR and Whisper share one prompt budget"
         );
-        let combined = compose_prompt(Some("Hex, OpenCode"), Some("screen text"), 500);
-        assert_eq!(combined.as_deref(), Some("Hex, OpenCode screen text"));
-        let bounded = compose_prompt(Some("Hex"), Some(&"字".repeat(600)), 500).unwrap();
+        let combined = compose_prompt(Some("Voinc, OpenCode"), Some("screen text"), 500);
+        assert_eq!(combined.as_deref(), Some("Voinc, OpenCode screen text"));
+        let bounded = compose_prompt(Some("Voinc"), Some(&"字".repeat(600)), 500).unwrap();
         assert_eq!(bounded.chars().count(), 500);
-        assert!(bounded.starts_with("Hex 字"));
+        assert!(bounded.starts_with("Voinc 字"));
     }
 
     #[test]
@@ -1470,7 +1470,7 @@ mod tests {
 
     #[test]
     fn saved_entries_read_without_loading_settings() {
-        let directory = std::env::temp_dir().join(format!("hex-vocabulary-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("voinc-vocabulary-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("settings.json");
         assert_eq!(read_from(&path).unwrap(), []);

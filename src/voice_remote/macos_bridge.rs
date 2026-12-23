@@ -133,7 +133,7 @@ pub(crate) mod imp {
             return false;
         }
         let _ = std::thread::Builder::new()
-            .name("hex-voice-remote-scroll".into())
+            .name("voinc-voice-remote-scroll".into())
             .spawn(move || {
                 for delta in &frames[1..] {
                     std::thread::sleep(FRAME_INTERVAL);
@@ -186,7 +186,7 @@ pub(crate) mod imp {
         };
 
         // If another external app is frontmost and has a normal window, scroll
-        // it directly; if OpenCode (Rune) is frontmost (or Hex is frontmost over
+        // it directly; if OpenCode (Rune) is frontmost (or Voinc is frontmost over
         // Rune), target Rune's timeline at (mid_x, y + 0.58 * h).
         if let Some(front) = front_pid
             && !rune_pids.contains(&front)

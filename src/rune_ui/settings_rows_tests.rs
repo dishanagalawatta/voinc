@@ -208,7 +208,7 @@ fn search_finds_general_rows_by_the_labs_names_and_groups() {
         ),
         ("Dictation sounds", "General › While dictating", "sound-set"),
         (
-            "Use Hex from your coding agent",
+            "Use Voinc from your coding agent",
             "General › Agents",
             "agent-step-install",
         ),
@@ -537,7 +537,7 @@ fn live_knobs_voice_filter_targets_and_layout() {
     knobs_chord(&mut rt);
     for (key, group) in [
         ("pane-title", "View heading"),
-        ("hex-mic-driver", "Settings rows"),
+        ("voinc-mic-driver", "Settings rows"),
         ("effect/header", "Section headings"),
         ("advanced-toggle", "Section headings"),
         ("fun-demo-record", "Buttons"),
@@ -657,16 +657,16 @@ fn live_knobs_shared_controls_pick_edit_and_reset() {
         ),
         (
             "mac-voice-filter",
-            "hex-mic-driver/controls/uninstall",
+            "voinc-mic-driver/controls/uninstall",
             "Buttons",
-            "hex-mic-driver/controls/uninstall",
+            "voinc-mic-driver/controls/uninstall",
             3,
         ),
         (
             "mac-voice-filter",
-            "hex-mic-driver/copy/description",
+            "voinc-mic-driver/copy/description",
             "Descriptions",
-            "hex-mic-driver/copy/description",
+            "voinc-mic-driver/copy/description",
             1,
         ),
     ] {
@@ -743,13 +743,13 @@ fn live_knobs_pick_view_title_gap_edit_and_reset() {
         (
             "mac-voice-filter",
             false,
-            "fun-hex-microphone",
+            "fun-voinc-microphone",
             "effect/header",
         ),
         (
             "mac-voice-filter",
             true,
-            "fun-hex-microphone",
+            "fun-voinc-microphone",
             "effect/header",
         ),
     ] {
@@ -808,7 +808,7 @@ fn live_knobs_preview_title_gap_drag_in_groups_and_filtered_results() {
             "content/enable",
             "capture-enabled",
         ),
-        ("voice-filter", "", "fun-hex-microphone", "effect/header"),
+        ("voice-filter", "", "fun-voinc-microphone", "effect/header"),
         ("whats-new", "", "header", "card"),
         ("labs", "", "chip-all", "scroll"),
         ("labs", "labs-tab/segment1", "chip-all", "scroll"),

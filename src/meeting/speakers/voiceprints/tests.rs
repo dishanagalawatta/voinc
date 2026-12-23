@@ -1020,7 +1020,7 @@ fn four_hour_merge_voice_attributions_stays_under_fifty_milliseconds() {
 
 #[test]
 fn missing_model_or_wav_falls_back_cleanly_and_writes_zero_files() {
-    let dir = std::env::temp_dir().join(format!("hex-vp-fallback-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("voinc-vp-fallback-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
 
@@ -1504,7 +1504,7 @@ fn central_3s_core_enrolls_speaker_on_4s_plus_dominant_turns_with_edge_spillover
     use crate::meeting::speakers::handoff::resolve_entries;
     use crate::meeting::speakers::names::name_lines;
 
-    let dir = std::env::temp_dir().join(format!("hex-vp-core-enroll-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("voinc-vp-core-enroll-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     let onnx = dir.join("synth.onnx");
@@ -1638,7 +1638,7 @@ fn acoustic_sandwich_bridge_recovers_confirmed_same_speaker_gap_and_blocks_inter
     use crate::meeting::speakers::handoff::resolve_entries;
     use crate::meeting::speakers::names::name_lines;
 
-    let dir = std::env::temp_dir().join(format!("hex-vp-sandwich-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("voinc-vp-sandwich-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     let onnx = dir.join("synth.onnx");
@@ -1874,7 +1874,7 @@ fn floor_wordless_handoff_splits_confirmed_untimed_turn_and_abstains_on_disagree
     use crate::meeting::speakers::handoff::resolve_entries;
     use crate::meeting::speakers::names::name_lines;
 
-    let dir = std::env::temp_dir().join(format!("hex-vp-wordless-handoff-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("voinc-vp-wordless-handoff-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     let onnx = dir.join("synth.onnx");

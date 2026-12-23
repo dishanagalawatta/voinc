@@ -38,7 +38,7 @@ mod tags;
 use detail::*;
 
 pub(super) static MORE_ICON: rune::Icon = rune::Icon {
-    name: "hex-more",
+    name: "voinc-more",
     view: 16.0,
     body: r#"<circle cx="3.5" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor"/>"#,
 };
@@ -88,7 +88,7 @@ pub(super) struct Chapter {
     pub(super) summary: String,
     pub(super) start_ms: u64,
     /// What Copy section copies, from the same transcript lines as the menu
-    /// bar and `hex meetings show --chapter`.
+    /// bar and `voinc meetings show --chapter`.
     pub(super) markdown: String,
 }
 
@@ -762,11 +762,11 @@ fn row_meta(pane: &MeetingsPane, meeting: &Meeting, p: Paint) -> (String, Option
 }
 
 /// The title shown in the list and detail header: drops the trailing
-/// ` — <clock>` from Hex's default title (`"Zoom call — 14:05"` or
+/// ` — <clock>` from Voinc's default title (`"Zoom call — 14:05"` or
 /// `"Meeting — 09:58"`) when `meeting.title_source` is `TitleSource::Default`
 /// and the suffix matches any of the meeting's current, 12-hour, or 24-hour
 /// clock strings, since both the row and the detail meta already show the
-/// time. User-authored titles stay untouched. Hex saves its default and
+/// time. User-authored titles stay untouched. Voinc saves its default and
 /// untitled-event titles in English, so a bare `"Meeting"` is shown in the
 /// interface language.
 fn shown_title(meeting: &Meeting) -> &str {
@@ -798,7 +798,7 @@ fn shown_title(meeting: &Meeting) -> &str {
     }
 }
 
-/// Whether `prefix` is Hex's default `"<app> call"` title for `app`.
+/// Whether `prefix` is Voinc's default `"<app> call"` title for `app`.
 fn is_default_call(prefix: &str, app: &str) -> bool {
     prefix
         .strip_suffix(" call")
@@ -911,7 +911,7 @@ fn recordings(ui: &Ui, p: Paint, layer: &mut Vec<El>, action: El) -> (Vec<El>, E
             |ui: &mut Ui| ui.meetings.edit_error = None,
         ));
     }
-    // Prototype: Hex can't hear the other side until System Audio
+    // Prototype: Voinc can't hear the other side until System Audio
     // Recording is allowed.
     if ui.platform.caps.permissions && !ui.platform.system_audio {
         notices.push(system_audio_notice(p));
@@ -1001,8 +1001,8 @@ fn empty_state(ui: &Ui, p: Paint) -> El {
     use crate::app_settings::MeetingPolicy;
     // Says what happens next, from the answer setup chose.
     let hint = match ui.settings.meetings.default_policy {
-        MeetingPolicy::Ask => tr("Hex offers to record when a call starts."),
-        MeetingPolicy::AlwaysRecord => tr("Hex starts recording when a call starts."),
+        MeetingPolicy::Ask => tr("Voinc offers to record when a call starts."),
+        MeetingPolicy::AlwaysRecord => tr("Voinc starts recording when a call starts."),
         MeetingPolicy::NeverOffer => tr("Record a call to get its transcript and notes here."),
     };
     let badge = 40.0 + tune!(p, badge_delta, 0.0);
@@ -1074,14 +1074,14 @@ fn system_audio_notice(p: Paint) -> El {
                 .shrink()
                 .gap(2.0)
                 .child(
-                    text(tr("Hex can't hear the other participants"))
+                    text(tr("Voinc can't hear the other participants"))
                         .key("title")
                         .font(p.k.ty.ui_medium)
                         .color(c.fg),
                 )
                 .child(
                     text(tr(
-                        "Only your microphone is recorded until Hex is allowed in Screen & System Audio Recording.",
+                        "Only your microphone is recorded until Voinc is allowed in Screen & System Audio Recording.",
                     ))
                     .key("detail")
                     .font(DESCRIPTION)
@@ -1246,12 +1246,12 @@ mod tests {
     fn platform_icons_fall_back_to_a_neutral_one() {
         let pane = MeetingsPane::platforms_fixture();
         let name = |id: &str| platform_icon(pane.meeting(id).unwrap()).name;
-        assert_eq!(name("preview-live"), "hex-provider-zoom");
-        assert_eq!(name("preview-meet"), "hex-provider-meet");
-        assert_eq!(name("preview-teams"), "hex-provider-teams");
-        assert_eq!(name("preview-huddle"), "hex-provider-slack");
-        assert_eq!(name("preview-design"), "hex-provider-call");
-        assert_eq!(name("preview-failed"), "hex-provider-call");
+        assert_eq!(name("preview-live"), "voinc-provider-zoom");
+        assert_eq!(name("preview-meet"), "voinc-provider-meet");
+        assert_eq!(name("preview-teams"), "voinc-provider-teams");
+        assert_eq!(name("preview-huddle"), "voinc-provider-slack");
+        assert_eq!(name("preview-design"), "voinc-provider-call");
+        assert_eq!(name("preview-failed"), "voinc-provider-call");
     }
 
     #[test]

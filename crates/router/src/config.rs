@@ -59,7 +59,7 @@ pub struct RouterConfig {
     /// Weigh the evidence of a capture (`Policy::Weigh`) rather than follow a dev site's port
     /// alone (`Policy::Ladder`). On by default: the ladder drops `LastPick`, terminal, and
     /// window-title clues, so the `Labs › Suggest the last session` and `Repeat the last send`
-    /// switches did nothing. Hex still never auto-sends a weighed clue (its auto-send clamp),
+    /// switches did nothing. Voinc still never auto-sends a weighed clue (its auto-send clamp),
     /// so this only improves what the capsule suggests.
     pub smart_routing: bool,
     /// The `jevRouting` experiment: ask Jev (with `smart_routing`).
@@ -161,7 +161,7 @@ impl RouterConfig {
         self.configured_agent_opencode().unwrap_or("opencode")
     }
 
-    /// Applies `HEX_AGENT_HOST` and `HEX_AGENT_OPENCODE` with highest precedence,
+    /// Applies `VOINC_AGENT_HOST` and `VOINC_AGENT_OPENCODE` with highest precedence,
     /// falling back silently to `SCRAWL_AGENT_HOST` and `SCRAWL_AGENT_OPENCODE`.
     pub fn apply_agent_env(&mut self) {
         self.apply_agent_env_with(|name| std::env::var(name).ok());
@@ -169,11 +169,11 @@ impl RouterConfig {
 
     /// Testable variant of [`RouterConfig::apply_agent_env`].
     pub fn apply_agent_env_with(&mut self, get: impl Fn(&str) -> Option<String>) {
-        if let Some(host) = first_nonempty(&get, &[HEX_AGENT_HOST_ENV, SCRAWL_AGENT_HOST_ENV]) {
+        if let Some(host) = first_nonempty(&get, &[VOINC_AGENT_HOST_ENV, SCRAWL_AGENT_HOST_ENV]) {
             self.agent_host = Some(host);
         }
         if let Some(opencode) =
-            first_nonempty(&get, &[HEX_AGENT_OPENCODE_ENV, SCRAWL_AGENT_OPENCODE_ENV])
+            first_nonempty(&get, &[VOINC_AGENT_OPENCODE_ENV, SCRAWL_AGENT_OPENCODE_ENV])
         {
             self.agent_opencode = Some(opencode);
         }
@@ -253,9 +253,9 @@ impl RouterConfig {
     }
 }
 
-pub const HEX_AGENT_HOST_ENV: &str = "HEX_AGENT_HOST";
+pub const VOINC_AGENT_HOST_ENV: &str = "VOINC_AGENT_HOST";
 pub const SCRAWL_AGENT_HOST_ENV: &str = "SCRAWL_AGENT_HOST";
-pub const HEX_AGENT_OPENCODE_ENV: &str = "HEX_AGENT_OPENCODE";
+pub const VOINC_AGENT_OPENCODE_ENV: &str = "VOINC_AGENT_OPENCODE";
 pub const SCRAWL_AGENT_OPENCODE_ENV: &str = "SCRAWL_AGENT_OPENCODE";
 
 fn first_nonempty(get: &impl Fn(&str) -> Option<String>, names: &[&str]) -> Option<String> {
@@ -266,20 +266,20 @@ fn first_nonempty(get: &impl Fn(&str) -> Option<String>, names: &[&str]) -> Opti
     })
 }
 
-/// `HEX_AGENT_HOST` (or silent fallback `SCRAWL_AGENT_HOST`), validated for `ssh`.
+/// `VOINC_AGENT_HOST` (or silent fallback `SCRAWL_AGENT_HOST`), validated for `ssh`.
 pub fn env_agent_host() -> Option<String> {
     first_nonempty(
         &|name| std::env::var(name).ok(),
-        &[HEX_AGENT_HOST_ENV, SCRAWL_AGENT_HOST_ENV],
+        &[VOINC_AGENT_HOST_ENV, SCRAWL_AGENT_HOST_ENV],
     )
     .filter(|h| safe_word(h) && !h.starts_with('-'))
 }
 
-/// `HEX_AGENT_OPENCODE` (or silent fallback `SCRAWL_AGENT_OPENCODE`), validated for remote exec.
+/// `VOINC_AGENT_OPENCODE` (or silent fallback `SCRAWL_AGENT_OPENCODE`), validated for remote exec.
 pub fn env_agent_opencode() -> Option<String> {
     first_nonempty(
         &|name| std::env::var(name).ok(),
-        &[HEX_AGENT_OPENCODE_ENV, SCRAWL_AGENT_OPENCODE_ENV],
+        &[VOINC_AGENT_OPENCODE_ENV, SCRAWL_AGENT_OPENCODE_ENV],
     )
     .filter(|c| safe_word(c) && !c.starts_with('-'))
 }
@@ -503,7 +503,7 @@ pub struct RouterDirs {
     pub outbox: Option<PathBuf>,
     /// Sends that can be undone (`<delivery_id>.json`, 0600, kept 7 days).
     pub deliveries: Option<PathBuf>,
-    /// Private retry receipts for Hex annotation packages (`<hash>.json`, 0600).
+    /// Private retry receipts for Voinc annotation packages (`<hash>.json`, 0600).
     pub retries: Option<PathBuf>,
     /// Picks counted toward a rule offer (a file, 0600).
     pub learned: Option<PathBuf>,
@@ -599,16 +599,16 @@ mod tests {
     fn terminal_rules_key_on_folders_but_never_home_or_root() {
         let config = parse_scrawl_config(
             r#"{"routing": {"terminals": {
-                "/p/board": "ses_b", "~/code/hex": "~/code/hex", "~": "ses_h", "/": "ses_r"}}}"#,
+                "/p/board": "ses_b", "~/code/voinc": "~/code/voinc", "~": "ses_h", "/": "ses_r"}}}"#,
         );
         assert_eq!(config.terminals.len(), 4, "kept as written");
         let home = crate::user_dirs::home_dir().unwrap();
         let mut rules = config.terminal_rules();
         rules.sort();
-        let hex = home.join("code/hex");
+        let voinc = home.join("code/voinc");
         let mut expected = vec![
             ("/p/board".to_owned(), PathBuf::from("ses_b")),
-            (hex.display().to_string(), hex),
+            (voinc.display().to_string(), voinc),
         ];
         expected.sort();
         assert_eq!(rules, expected);
@@ -652,7 +652,7 @@ mod tests {
         // config.json back must neither drop nor warn about it.
         let (config, warnings) = parse_scrawl_config_with_warnings(
             r#"{"routing": {"sites": {
-                "127.0.0.1:5295": "ses_hex", "localhost:4325": "~/code/hex",
+                "127.0.0.1:5295": "ses_hex", "localhost:4325": "~/code/voinc",
                 "[::1]:8080/tasks/": "ses_tasks"}}}"#,
         );
         assert!(warnings.is_empty(), "{warnings:#?}");
@@ -764,14 +764,14 @@ mod tests {
             ..RouterConfig::default()
         };
         config.apply_agent_env_with(|name| match name {
-            "HEX_AGENT_HOST" => Some("hex-host".into()),
+            "VOINC_AGENT_HOST" => Some("voinc-host".into()),
             "SCRAWL_AGENT_HOST" => Some("legacy-host".into()),
-            "HEX_AGENT_OPENCODE" => Some("~/hex/opencode".into()),
+            "VOINC_AGENT_OPENCODE" => Some("~/voinc/opencode".into()),
             "SCRAWL_AGENT_OPENCODE" => Some("~/legacy/opencode".into()),
             _ => None,
         });
-        assert_eq!(config.agent_host(), Some("hex-host"));
-        assert_eq!(config.agent_opencode(), "~/hex/opencode");
+        assert_eq!(config.agent_host(), Some("voinc-host"));
+        assert_eq!(config.agent_opencode(), "~/voinc/opencode");
 
         let mut fallback = RouterConfig {
             agent_host: Some("saved-host".into()),
@@ -779,7 +779,7 @@ mod tests {
             ..RouterConfig::default()
         };
         fallback.apply_agent_env_with(|name| match name {
-            "HEX_AGENT_HOST" => Some("   ".into()),
+            "VOINC_AGENT_HOST" => Some("   ".into()),
             "SCRAWL_AGENT_HOST" => Some("legacy-host".into()),
             "SCRAWL_AGENT_OPENCODE" => Some("~/legacy/opencode".into()),
             _ => None,

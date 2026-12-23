@@ -94,7 +94,7 @@ fn bounded(
 ) -> Opening {
     let (send, receive) = std::sync::mpsc::sync_channel(1);
     let worker = std::thread::Builder::new()
-        .name("hex-screenshot-displays".into())
+        .name("voinc-screenshot-displays".into())
         .spawn(move || {
             let _ = send.send(capture());
         });
@@ -125,7 +125,7 @@ pub(super) fn open(
 ) {
     let deadline = std::time::Instant::now() + OPEN_BUDGET;
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-freeze".into())
+        .name("voinc-screenshot-freeze".into())
         .spawn(move || {
             if !super::front().picker_waiting(id) {
                 return;

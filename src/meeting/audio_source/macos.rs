@@ -6,7 +6,7 @@ use super::SourceEntry;
 /// The applications playing output now, read from Core Audio's process
 /// metadata (never audio). The id is the app's canonical bundle id, which a
 /// meeting's tap matches its processes by; a helper process is named as its
-/// app, once, and Hex itself is never listed.
+/// app, once, and Voinc itself is never listed.
 pub(super) fn playing_apps() -> Vec<SourceEntry> {
     crate::microphone_activity::playing_output_applications()
         .into_iter()

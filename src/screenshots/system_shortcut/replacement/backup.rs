@@ -14,7 +14,7 @@ const FILE_NAME: &str = "screenshot-shortcuts-backup.json";
 
 pub(super) fn path() -> Result<PathBuf> {
     let support = crate::app_paths::support_dir()
-        .map_err(|error| anyhow!("could not locate Hex's support folder: {error}"))?;
+        .map_err(|error| anyhow!("could not locate Voinc's support folder: {error}"))?;
     Ok(support.join(FILE_NAME))
 }
 

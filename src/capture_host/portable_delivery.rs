@@ -91,7 +91,7 @@ impl DeliveryReport {
 pub(super) fn written(bundle: PathBuf) {
     let live = super::staging::DeliveryLive::protect(bundle.clone());
     let spawned = std::thread::Builder::new()
-        .name("hex-recording-portable".into())
+        .name("voinc-recording-portable".into())
         .spawn(move || {
             let report = {
                 let _live = live;
@@ -584,7 +584,7 @@ fn copy_to_partial(source: &Path, folder: &Path, label: &str) -> io::Result<Path
     let (path, mut target) = loop {
         let n = NEXT_PARTIAL.fetch_add(1, Ordering::Relaxed);
         let path = folder.join(format!(
-            ".hex-recording-{}-{label}-{n}.partial",
+            ".voinc-recording-{}-{label}-{n}.partial",
             std::process::id()
         ));
         match OpenOptions::new().write(true).create_new(true).open(&path) {
@@ -611,7 +611,7 @@ fn copy_to_partial(source: &Path, folder: &Path, label: &str) -> io::Result<Path
 fn reserve_mux_partial(folder: &Path) -> io::Result<PathBuf> {
     loop {
         let n = NEXT_PARTIAL.fetch_add(1, Ordering::Relaxed);
-        let path = folder.join(format!(".hex-recording-{}-mux-{n}.mp4", std::process::id()));
+        let path = folder.join(format!(".voinc-recording-{}-mux-{n}.mp4", std::process::id()));
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(file) => {
                 drop(file);
@@ -663,7 +663,7 @@ fn recording_stem(now: SystemTime) -> String {
     let of_day = seconds % 86_400;
     let (year, month, day) = civil_from_days(days);
     let (hour, minute, second) = (of_day / 3_600, (of_day % 3_600) / 60, of_day % 60);
-    format!("Hex Recording {year:04}-{month:02}-{day:02} at {hour:02}.{minute:02}.{second:02} UTC")
+    format!("Voinc Recording {year:04}-{month:02}-{day:02} at {hour:02}.{minute:02}.{second:02} UTC")
 }
 
 /// Civil UTC date from days since 1970-01-01 (Howard Hinnant's algorithm).

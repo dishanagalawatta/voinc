@@ -728,7 +728,7 @@ impl SharedBuffer {
         let length_i32 = i32::try_from(length).map_err(|_| oversized("length out of range"))?;
 
         // SAFETY: memfd_create takes a static NUL-terminated name and flags.
-        let raw = unsafe { libc::memfd_create(c"hex-window-capture".as_ptr(), libc::MFD_CLOEXEC) };
+        let raw = unsafe { libc::memfd_create(c"voinc-window-capture".as_ptr(), libc::MFD_CLOEXEC) };
         if raw < 0 {
             return Err(os_failed("buffer", "memfd_create"));
         }

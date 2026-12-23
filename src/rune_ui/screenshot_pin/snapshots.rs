@@ -44,7 +44,7 @@ fn synthetic_still() -> Image {
 
 #[test]
 fn pinned_screenshot_snapshots() {
-    let Some(folder) = std::env::var_os("HEX_SCREENSHOT_PIN_SNAPS").filter(|p| !p.is_empty())
+    let Some(folder) = std::env::var_os("VOINC_SCREENSHOT_PIN_SNAPS").filter(|p| !p.is_empty())
     else {
         return;
     };

@@ -1,7 +1,7 @@
 //! A Screenshots recording once written: the recorded movie and its sound
 //! tracks live in Annotate's staging bundle, separate from the delivery
 //! pipeline's private owner-only backing. The pipeline muxes once into that
-//! backing, exports it as "Hex Recording … .mp4" when asked, copies the movie
+//! backing, exports it as "Voinc Recording … .mp4" when asked, copies the movie
 //! URL, shows a card from the first frame, and opens the video editor when
 //! selected. If muxing or a requested save fails, the staging bundle is kept
 //! as the only recoverable original with audio; when Save is off it is kept
@@ -29,7 +29,7 @@ pub(super) fn cleanup_abandoned_startup() {
 pub(super) fn written(bundle: PathBuf) {
     let live = staging::DeliveryLive::protect(bundle.clone());
     let spawned = std::thread::Builder::new()
-        .name("hex-recording-card".into())
+        .name("voinc-recording-card".into())
         .spawn(move || {
             let _live = live;
             let delivered = show(&bundle);
@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn write_movie_copies_the_silent_source_and_exports_never_overwrite() {
-        let root = std::env::temp_dir().join(format!("hex-recording-save-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-recording-save-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let folder = root.join("exports");
         std::fs::create_dir_all(&root).unwrap();
@@ -378,7 +378,7 @@ mod tests {
         let second = crate::screenshots::save::copy_recording(&folder, &private).unwrap();
         let name = first.file_name().unwrap().to_string_lossy().into_owned();
         assert!(
-            name.starts_with("Hex Recording ") && name.ends_with(".mp4"),
+            name.starts_with("Voinc Recording ") && name.ends_with(".mp4"),
             "{name}"
         );
         assert_ne!(first, second);
@@ -423,7 +423,7 @@ mod tests {
 
     #[test]
     fn computer_audio_under_minus_75_dbfs_is_silence() {
-        let dir = std::env::temp_dir().join(format!("hex-recording-level-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voinc-recording-level-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let level = dir.join("level.wav");
@@ -445,7 +445,7 @@ mod tests {
     #[test]
     fn a_recording_keeps_the_microphone_it_heard_and_the_computer_audio_on_its_clock() {
         let bundle =
-            std::env::temp_dir().join(format!("hex-recording-sound-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-recording-sound-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&bundle);
         std::fs::create_dir_all(&bundle).unwrap();
         std::fs::write(

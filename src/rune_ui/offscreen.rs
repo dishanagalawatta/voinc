@@ -1,4 +1,4 @@
-//! Renders drawn as Hex's windows and overlays draw them, for tests and the
+//! Renders drawn as Voinc's windows and overlays draw them, for tests and the
 //! screenshot editor's export: sRGB blending into a non-sRGB target. Theme
 //! colours resolve for the blend mode when the view is built, so a runtime
 //! turns it on before its first frame.
@@ -99,8 +99,8 @@ mod golden {
 
     /// Compare an offscreen RGBA render against its checked-in PNG golden.
     ///
-    /// - When `HEX_GOLDEN_RENDERS` is set, writes `{name}.png` there too.
-    /// - When `HEX_UPDATE_GOLDENS` is set, writes `golden_path` and returns `Ok(())`.
+    /// - When `VOINC_GOLDEN_RENDERS` is set, writes `{name}.png` there too.
+    /// - When `VOINC_UPDATE_GOLDENS` is set, writes `golden_path` and returns `Ok(())`.
     /// - Otherwise compares against `golden_path` (tolerance `CHANNEL_TOLERANCE`,
     ///   limit `width * height / MISMATCH_DIVISOR`); on missing golden, size change,
     ///   or pixel drift, writes `<temp_dir>/rune-settings-{name}-actual.png` (picked
@@ -113,13 +113,13 @@ mod golden {
         height: u32,
         pixels: &[u8],
     ) -> Result<(), String> {
-        if let Some(folder) = std::env::var_os("HEX_GOLDEN_RENDERS") {
+        if let Some(folder) = std::env::var_os("VOINC_GOLDEN_RENDERS") {
             let folder = PathBuf::from(folder);
             std::fs::create_dir_all(&folder).unwrap();
             rune::render::write_png(&folder.join(format!("{name}.png")), width, height, pixels)
                 .unwrap();
         }
-        if std::env::var_os("HEX_UPDATE_GOLDENS").is_some() {
+        if std::env::var_os("VOINC_UPDATE_GOLDENS").is_some() {
             if let Some(parent) = golden_path.parent() {
                 std::fs::create_dir_all(parent).unwrap();
             }
@@ -141,7 +141,7 @@ mod golden {
         if !golden_path.exists() {
             rune::render::write_png(actual_path, width, height, pixels).unwrap();
             return Err(format!(
-                "{} is missing; run with HEX_UPDATE_GOLDENS=1 (render at {})",
+                "{} is missing; run with VOINC_UPDATE_GOLDENS=1 (render at {})",
                 golden_path.display(),
                 actual_path.display()
             ));
@@ -197,7 +197,7 @@ mod golden {
         #[test]
         fn compare_enforces_tolerance_limit_size_and_missing_golden() {
             let dir = TempDir(
-                std::env::temp_dir().join(format!("hex-golden-test-{}", std::process::id())),
+                std::env::temp_dir().join(format!("voinc-golden-test-{}", std::process::id())),
             );
             let _ = std::fs::remove_dir_all(&dir.0);
             std::fs::create_dir_all(&dir.0).unwrap();

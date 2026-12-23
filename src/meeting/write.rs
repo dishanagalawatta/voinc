@@ -83,7 +83,7 @@ pub(super) fn rename(
             heading_updated = false;
         }
         // A failed heading update keeps the old name, as notes do. The
-        // separate notes file follows independently while still Hex-owned.
+        // separate notes file follows independently while still Voinc-owned.
         if heading_updated {
             super::export_name::rename_to_title(manifest, &next, descriptive_filenames);
         }

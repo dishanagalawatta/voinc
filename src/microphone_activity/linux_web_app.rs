@@ -25,7 +25,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 /// The call services a web app may be, by the start of its name (lowercase,
-/// a whole word), and the name Hex shows for each: a desktop entry's own
+/// a whole word), and the name Voinc shows for each: a desktop entry's own
 /// name may carry a suffix such as "(PWA)".
 const CALL_WEB_APPS: &[(&str, &str)] = &[
     ("microsoft teams", "Microsoft Teams"),
@@ -158,7 +158,7 @@ fn entry_name(contents: &str) -> Option<String> {
     None
 }
 
-/// The call service a web app named `name` is, by the name Hex shows for
+/// The call service a web app named `name` is, by the name Voinc shows for
 /// it: the web app's name starts with the service's, as a whole word.
 fn call_service(name: &str) -> Option<String> {
     let lowercase = name.to_lowercase();
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn the_entry_is_found_by_its_app_id() {
-        let directory = std::env::temp_dir().join(format!("hex-web-apps-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("voinc-web-apps-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             directory.join(format!("chrome-{ID}-Default.desktop")),

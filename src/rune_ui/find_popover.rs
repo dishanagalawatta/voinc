@@ -310,7 +310,7 @@ fn reveal(ui: &mut Ui, tx: &mut Tx, link: Link) -> bool {
 /// Why a result didn't open, while typing elsewhere waits to be saved.
 fn blocked_note(p: Paint) -> El {
     text(tr(
-        "Hex is still saving what you typed. Try again in a moment.",
+        "Voinc is still saving what you typed. Try again in a moment.",
     ))
     .key("find-blocked")
     .font(p.k.ty.small)

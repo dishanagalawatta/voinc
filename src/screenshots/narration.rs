@@ -52,7 +52,7 @@ pub(crate) fn claim() -> Option<PrintReply> {
     let (reply, printed) = PrintReply::channel();
     let receiving = request.clone();
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-narration".into())
+        .name("voinc-screenshot-narration".into())
         .spawn(move || {
             let words = match printed.recv_timeout(crate::control::PRINT_WAIT) {
                 Ok(PrintedTranscript::Text(words)) => Some(words),
@@ -75,7 +75,7 @@ pub(crate) fn claim() -> Option<PrintReply> {
 }
 
 /// Escape while a dictation talks over the shot: cancel it through the
-/// listener as `hex dictation` goes, so nothing is transcribed or sent.
+/// listener as `voinc dictation` goes, so nothing is transcribed or sent.
 pub(crate) fn cancel() {
     ARMED.store(false, Ordering::Release);
     let Some(runtime) = crate::macos_rune::runtime() else {

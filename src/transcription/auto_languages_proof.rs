@@ -4,7 +4,7 @@
 //! released capture. Each clip runs with the lab off, then on with
 //! {en, es}; the log line each limited run writes is printed too.
 //!
-//! `HEX_AUTO_LANGUAGES_PROOF="<model>=<clip.wav>;…" cargo test --bin hex
+//! `VOINC_AUTO_LANGUAGES_PROOF="<model>=<clip.wav>;…" cargo test --bin voinc
 //! auto_languages::proof -- --ignored --nocapture`, with the models
 //! downloaded and 16 kHz mono WAV clips.
 
@@ -66,7 +66,7 @@ fn dictate(
 }
 
 #[test]
-#[ignore = "loads downloaded models; set HEX_AUTO_LANGUAGES_PROOF"]
+#[ignore = "loads downloaded models; set VOINC_AUTO_LANGUAGES_PROOF"]
 fn a_dictation_on_auto_stays_in_the_chosen_languages() {
     let log = Log::default();
     let writer = log.clone();
@@ -78,7 +78,7 @@ fn a_dictation_on_auto_stays_in_the_chosen_languages() {
     )
     .unwrap();
     let engine = TranscriptionEngine::start(WarmTranscriber::default()).unwrap();
-    let cases = std::env::var("HEX_AUTO_LANGUAGES_PROOF").unwrap();
+    let cases = std::env::var("VOINC_AUTO_LANGUAGES_PROOF").unwrap();
     for case in cases.split(';').filter(|case| !case.is_empty()) {
         let (model, path) = case.split_once('=').unwrap();
         let selection = TranscriptionSelection {

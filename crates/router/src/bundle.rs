@@ -133,7 +133,7 @@ fn and_decode(dir: &Path, name: &str, bytes: &[u8]) -> Result<ScrawlBundle> {
         let p: Package<ScrawlBundle> = serde_json::from_slice(bytes)?;
         ensure!(
             p.format_version == 1,
-            "Unsupported Hex Annotation version {}",
+            "Unsupported Voinc Annotation version {}",
             p.format_version
         );
         p.annotation

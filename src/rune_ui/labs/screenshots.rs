@@ -202,7 +202,7 @@ fn stable_card(ui: &Ui, p: Paint) -> El {
 
 fn capture_control(ui: &Ui, p: Paint) -> El {
     let shortcut = keys_button(ui, p, ShortcutTarget::Screenshot);
-    // Another Hex action may have claimed the chord while the Lab was off.
+    // Another Voinc action may have claimed the chord while the Lab was off.
     if ui.settings.labs.screenshots && ui.settings.active_screenshot_hotkey().is_none() {
         row()
             .key("control")
@@ -805,7 +805,7 @@ fn dev_lab_opens_the_screenshots_pane_and_auto_close_lives_there() {
 
     // A link made before the cards were folded still lands on their owner.
     for name in ["screenshot-auto-close", "unified-capture"] {
-        let link = deep_link::parse(&format!("hex://labs/{name}"), "hex")
+        let link = deep_link::parse(&format!("voinc://labs/{name}"), "voinc")
             .unwrap()
             .unwrap();
         dev.update(|ui, tx| deep_link::open(ui, link, tx));

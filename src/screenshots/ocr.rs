@@ -204,7 +204,7 @@ fn schedule_expiry(entry: &Arc<Mutex<Option<RecoveryEntry>>>, expires_at: Instan
     if timer.is_none() {
         let (sender, receiver) = mpsc::channel::<Expiry>();
         let spawned = thread::Builder::new()
-            .name("hex-ocr-recovery-expiry".into())
+            .name("voinc-ocr-recovery-expiry".into())
             .spawn(move || run_expiry(receiver));
         if spawned.is_ok() {
             *timer = Some(sender);
@@ -626,7 +626,7 @@ impl Runtime {
         let deadline = started + self.config.request_timeout;
         let (send, receive) = mpsc::sync_channel::<JobDone>(1);
         let worker = thread::Builder::new()
-            .name("hex-screenshot-text-work".into())
+            .name("voinc-screenshot-text-work".into())
             .spawn(move || {
                 let _slot = slot;
                 let job = run_job(capture, recognize, deadline);
@@ -737,7 +737,7 @@ pub(super) fn copy_text(target: CaptureTarget, frozen: Option<FrozenDisplay>) {
     let coordinator_runtime = Arc::clone(&RUNTIME);
     let fallback_runtime = Arc::clone(&RUNTIME);
     let spawned = thread::Builder::new()
-        .name("hex-screenshot-text".into())
+        .name("voinc-screenshot-text".into())
         .spawn(move || {
             let clipboard = SystemClipboard;
             let notify: fn(Message) = show;
@@ -788,7 +788,7 @@ pub(crate) fn recover_if_pending() -> bool {
 }
 
 /// Invalidates an active request and discards any recovery text, such as when
-/// the Screenshots Lab is turned off or Hex quits.
+/// the Screenshots Lab is turned off or Voinc quits.
 pub(crate) fn cancel_pending() {
     RUNTIME.cancel();
 }

@@ -401,7 +401,7 @@ fn direct_picker_hides_the_toolbar_without_hit_regions() {
     }
 }
 
-/// Additional stills for the existing HEX_UNIFIED_PICKER_SNAPS fixture.
+/// Additional stills for the existing VOINC_UNIFIED_PICKER_SNAPS fixture.
 pub(super) fn control_stills() -> [(&'static str, super::Aim, super::unified::Bar); 4] {
     let mut bottom = sample_bar(Purpose::Record, true);
     bottom.options_open = true;

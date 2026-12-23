@@ -19,7 +19,7 @@ pub(super) fn shot(size: [u32; 2]) -> Shot {
     );
     image.wait().unwrap();
     Shot {
-        path: PathBuf::from("/tmp/Hex Screenshot.png"),
+        path: PathBuf::from("/tmp/Voinc Screenshot.png"),
         image,
         size,
         full_size: Some(size),
@@ -56,7 +56,7 @@ fn desktop(size: [u32; 2], hue: u8) -> Shot {
         std::thread::yield_now();
     }
     Shot {
-        path: PathBuf::from("/tmp/Hex Screenshot.png"),
+        path: PathBuf::from("/tmp/Voinc Screenshot.png"),
         image,
         size,
         full_size: Some(size),
@@ -124,7 +124,7 @@ fn render(gpu: &rune::render::Gpu, cards: Cards, dark: bool) -> (u32, u32, Vec<u
 
 /// A card at rest, under the pointer, holding a recording's length, and
 /// three stacked, against `tests/golden/screenshot-thumbnail-*.png`;
-/// `HEX_UPDATE_GOLDENS=1` rewrites them and `HEX_GOLDEN_RENDERS` also
+/// `VOINC_UPDATE_GOLDENS=1` rewrites them and `VOINC_GOLDEN_RENDERS` also
 /// writes them there. Without a GPU adapter it skips. Checked on Linux
 /// only, like every golden.
 #[test]
@@ -164,7 +164,7 @@ fn thumbnail_goldens() {
     assert!(misses.is_empty(), "{}", misses.join("\n"));
 }
 
-/// `HEX_SCREENSHOT_FRAMES=<folder>` writes, at 60 fps and dark, a card
+/// `VOINC_SCREENSHOT_FRAMES=<folder>` writes, at 60 fps and dark, a card
 /// growing in from a window shot's rectangle and leaving (`thumbnail/`),
 /// and three captures landing one after another, the older cards making
 /// room, then the middle one closing (`stack/`), and a card dragged to the
@@ -172,7 +172,7 @@ fn thumbnail_goldens() {
 /// GPU adapter it does nothing.
 #[test]
 fn thumbnail_frames() {
-    let Some(folder) = std::env::var_os("HEX_SCREENSHOT_FRAMES") else {
+    let Some(folder) = std::env::var_os("VOINC_SCREENSHOT_FRAMES") else {
         return;
     };
     let Ok(gpu) = rune::render::Gpu::try_new(rune::render::Gpu::instance(), None) else {
@@ -433,7 +433,7 @@ fn a_key_goes_to_the_card_under_the_pointer_only() {
 
 #[test]
 fn restore_brings_back_the_card_closed_last_but_never_a_trashed_one() {
-    let file = std::env::temp_dir().join(format!("hex-card-{}.png", std::process::id()));
+    let file = std::env::temp_dir().join(format!("voinc-card-{}.png", std::process::id()));
     std::fs::write(&file, b"png").unwrap();
     let on_disk = || {
         let mut shot = shot([800, 600]);

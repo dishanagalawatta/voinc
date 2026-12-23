@@ -13,7 +13,7 @@ const MANIFEST: &[u8] = include_bytes!("../../../tests/fixtures/annotations/mark
 fn temp_base(name: &str) -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let base = std::env::temp_dir().join(format!(
-        "hex-portable-delivery-{name}-{}-{}",
+        "voinc-portable-delivery-{name}-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -115,7 +115,7 @@ fn saves_playable_movie_and_audio_sidecar_and_cleans_staging() {
     assert_eq!(fs::read(&audio).unwrap(), expected_audio);
     let movie_name = movie.file_name().unwrap().to_string_lossy();
     let audio_name = audio.file_name().unwrap().to_string_lossy();
-    assert!(movie_name.starts_with("Hex Recording "));
+    assert!(movie_name.starts_with("Voinc Recording "));
     assert!(movie_name.ends_with(".mp4"));
     assert_eq!(audio_name, movie_name.replace(".mp4", ".wav"));
     assert!(report.notes.contains(&NOTE_AUDIO_SIDECAR_ONLY));
@@ -356,7 +356,7 @@ fn non_staging_bundles_and_exports_inside_staging_are_never_deleted() {
 fn recording_stem_formats_utc() {
     assert_eq!(
         recording_stem(fixed_now()),
-        "Hex Recording 2023-11-14 at 22.13.20 UTC"
+        "Voinc Recording 2023-11-14 at 22.13.20 UTC"
     );
 }
 
@@ -543,13 +543,13 @@ fn linux_mux_stream_copies_video_and_encodes_aac_with_offsets() {
 }
 
 /// Opt-in real ffmpeg/ffprobe check:
-/// `HEX_TEST_PORTABLE_MUX=1 cargo nextest run ... capture_host::portable_delivery`.
+/// `VOINC_TEST_PORTABLE_MUX=1 cargo nextest run ... capture_host::portable_delivery`.
 #[cfg(target_os = "linux")]
 #[test]
 fn real_linux_ffmpeg_mux_embeds_aac_and_syncs_streams() {
     use std::process::Stdio;
 
-    if std::env::var("HEX_TEST_PORTABLE_MUX").ok().as_deref() != Some("1") {
+    if std::env::var("VOINC_TEST_PORTABLE_MUX").ok().as_deref() != Some("1") {
         return;
     }
     let base = temp_base("real-linux-mux");
@@ -592,7 +592,7 @@ fn real_linux_ffmpeg_mux_embeds_aac_and_syncs_streams() {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .output()
-        .expect("ffprobe must run when HEX_TEST_PORTABLE_MUX=1");
+        .expect("ffprobe must run when VOINC_TEST_PORTABLE_MUX=1");
     assert!(output.status.success(), "ffprobe failed on muxed movie");
     let probe: serde_json::Value = serde_json::from_slice(&output.stdout).expect("ffprobe JSON");
     let streams = probe["streams"].as_array().expect("streams");

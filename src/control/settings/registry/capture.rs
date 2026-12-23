@@ -27,12 +27,12 @@ pub const CAPTURE_KEYS: &[Key] = &[
     key(
         "capture.transcriber",
         Kind::Choice(&["parakeet", "apple"]),
-        "What transcribes a capture's narration: Hex's loaded model or Apple's",
+        "What transcribes a capture's narration: Voinc's loaded model or Apple's",
     ),
     optional(
         "capture.folder",
         Kind::Path,
-        "Folder for new captures; none uses the annotations folder in Hex's application data",
+        "Folder for new captures; none uses the annotations folder in Voinc's application data",
     ),
     optional(
         "capture.media_days",
@@ -62,7 +62,7 @@ pub const CAPTURE_KEYS: &[Key] = &[
     key(
         "capture.show_overlays_in_recordings",
         Kind::Bool,
-        "Let screen recordings, captures included, show Hex's capsules, ink, and HUD (for demos)",
+        "Let screen recordings, captures included, show Voinc's capsules, ink, and HUD (for demos)",
     ),
 ];
 #[cfg(not(hex_capture))]

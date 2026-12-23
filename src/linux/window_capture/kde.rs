@@ -5,9 +5,9 @@
 //! writes one raw QImage to a caller-supplied pipe. No portal, picker, flash,
 //! file, clipboard, or log is involved.
 //!
-//! KWin 6.7 and older require Hex's desktop entry to declare
+//! KWin 6.7 and older require Voinc's desktop entry to declare
 //! X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2. Without it the
-//! call fails with NoAuthorized, mapped to PermissionDenied; Hex does not
+//! call fails with NoAuthorized, mapped to PermissionDenied; Voinc does not
 //! bypass the check. KWin 6.8 removed that check upstream. Older releases
 //! return Format_ARGB32_Premultiplied; 6.8 returns
 //! Format_RGBA8888_Premultiplied. Both are decoded explicitly.
@@ -70,7 +70,7 @@ fn capture(long_edge: u32) -> CaptureResult<ImageAttachment> {
     let deadline = Instant::now() + IO_TIMEOUT;
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(1)
-        .thread_name("hex-kwin-window-capture")
+        .thread_name("voinc-kwin-window-capture")
         .enable_all()
         .build()
         .map_err(|_| CaptureError::Failed)?;

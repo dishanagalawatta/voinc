@@ -243,7 +243,7 @@ fn ears(window_point: vec2f, island_shape: f32) -> vec4f {
     }
 
     // Trailing: the level bars, at rest with light running through them
-    // while Hex works.
+    // while Voinc works.
     let trail = (window_point - vec2f(inset, middle_y)) / s;
     let profile = array<f32, 5>(0.5, 0.8, 1.0, 0.75, 0.55);
     let rate = array<f32, 5>(1.7, 2.3, 1.9, 2.6, 2.1);
@@ -527,7 +527,7 @@ fn classic_indicator_fragment(in: Varyings) -> @location(0) vec4f {
     let inner_edge_strength = mix(0.48, 0.07, processing);
     composite(&result, accent, inner_edge * inner_edge_strength);
 
-    // Match the original Hex recording stack: a padded red fill, a nearly
+    // Match the original Voinc recording stack: a padded red fill, a nearly
     // full-width white beam, and a broad peak-driven red glow.
     let beam_point = point - vec2f(0.0, -0.5);
     let red_fill_distance = rounded_box(beam_point, vec2f(22.0, 2.0), 2.0);

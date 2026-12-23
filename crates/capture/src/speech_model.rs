@@ -51,7 +51,7 @@ const RETRY_AFTER: [Duration; 3] = [
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum State {
-    /// Not checked yet (or the configured transcriber is Hex).
+    /// Not checked yet (or the configured transcriber is Voinc).
     #[default]
     Unknown,
     Checking,
@@ -173,7 +173,7 @@ pub fn current() -> Status {
 }
 
 /// Checks the model in the background and installs it if it's missing, unless the transcriber
-/// is Hex (whose users don't need it) or a check is already running. Cheap to call again.
+/// is Voinc (whose users don't need it) or a check is already running. Cheap to call again.
 pub fn ensure() {
     start(false);
 }
@@ -184,7 +184,7 @@ pub fn restart() {
 }
 
 fn start(restart: bool) {
-    let enabled = crate::transcribe::Engine::configured() != crate::transcribe::Engine::Hex;
+    let enabled = crate::transcribe::Engine::configured() != crate::transcribe::Engine::Voinc;
     if !restart && !enabled {
         return;
     }
@@ -286,13 +286,13 @@ pub fn missing(why: &str, locale: &str, error: Option<&str>) -> MissingTranscrip
     match why {
         "downloading" => MissingTranscript {
             reason: format!(
-                "{model} was still downloading. The audio is saved, and Hex adds the \
+                "{model} was still downloading. The audio is saved, and Voinc adds the \
                  transcript to this bundle when the download finishes."
             ),
             retry: true,
         },
         "permission" => MissingTranscript {
-            reason: "Speech Recognition is off for Hex. The audio is saved, and Hex adds \
+            reason: "Speech Recognition is off for Voinc. The audio is saved, and Voinc adds \
                      the transcript to this bundle once it's on (System Settings › Privacy & \
                      Security › Speech Recognition)."
                 .to_owned(),
@@ -300,21 +300,21 @@ pub fn missing(why: &str, locale: &str, error: Option<&str>) -> MissingTranscrip
         },
         "dictation" => MissingTranscript {
             reason: "Dictation's on-device model isn't on this Mac. Turn on Dictation in System \
-                     Settings › Keyboard, and Hex adds the transcript to this bundle once it's \
+                     Settings › Keyboard, and Voinc adds the transcript to this bundle once it's \
                      there."
                 .to_owned(),
             retry: true,
         },
         "unsupported" => MissingTranscript {
             reason: format!(
-                "this Mac has no Apple speech model for {locale}. Hex's dictation model can \
-                 transcribe instead (Hex Settings › Annotate)."
+                "this Mac has no Apple speech model for {locale}. Voinc's dictation model can \
+                 transcribe instead (Voinc Settings › Annotate)."
             ),
             retry: false,
         },
         _ => MissingTranscript {
             reason: format!(
-                "{model} couldn't be installed{}. The audio is saved, and Hex adds the \
+                "{model} couldn't be installed{}. The audio is saved, and Voinc adds the \
                  transcript to this bundle if a later try works.",
                 error.map(|e| format!(" ({e})")).unwrap_or_default()
             ),
@@ -333,7 +333,7 @@ pub fn mark_pending(bundle_dir: &Path) {
     }
 }
 
-/// Every marked Hex annotation package in `captures`. Legacy `.scrawl`
+/// Every marked Voinc annotation package in `captures`. Legacy `.scrawl`
 /// packages stay read-only even in a shared folder.
 pub fn transcribe_pending(captures: &Path) {
     let Ok(entries) = std::fs::read_dir(captures) else {
@@ -528,7 +528,7 @@ mod tests {
         assert!(dictation.retry && dictation.reason.contains("Turn on Dictation"));
         // macOS 15 without Speech Recognition: transcribed again once it's allowed.
         let off = missing("permission", "en_US", Some("Speech Recognition is off"));
-        assert!(off.retry && off.reason.starts_with("Speech Recognition is off for Hex."));
+        assert!(off.retry && off.reason.starts_with("Speech Recognition is off for Voinc."));
         for reason in [
             &downloading.reason,
             &unsupported.reason,
@@ -537,7 +537,7 @@ mod tests {
             &off.reason,
         ] {
             assert!(!reason.contains("Scrawl"), "{reason}");
-            assert!(reason.contains("Hex"), "{reason}");
+            assert!(reason.contains("Voinc"), "{reason}");
         }
     }
 

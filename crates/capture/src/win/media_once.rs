@@ -40,8 +40,8 @@ use windows::core::Interface;
 use crate::model::RgbaFrame;
 
 /// How long the one-shot waits for its first frame, which is all this covers:
-/// the device and session are created before it, and Hex's JPEG encode happens
-/// after it. Hex's local OCR capture starts this on a thread at the dictation
+/// the device and session are created before it, and Voinc's JPEG encode happens
+/// after it. Voinc's local OCR capture starts this on a thread at the dictation
 /// shortcut's press, so that setup and encode run while the person speaks.
 const FRAME_WAIT: Duration = Duration::from_millis(1_200);
 /// How often the waiting thread asks the frame pool again.

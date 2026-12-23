@@ -20,7 +20,7 @@ pub(crate) const RECOVERY_WINDOW: Duration = Duration::from_secs(24 * 60 * 60);
 /// Background sweep cadence while any staging bundle remains.
 const SWEEP_INTERVAL: Duration = Duration::from_secs(60 * 60);
 
-/// Bundles currently being delivered on a `hex-recording-card` worker.
+/// Bundles currently being delivered on a `voinc-recording-card` worker.
 static DELIVERING: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// Keeps a staging bundle protected from the sweeper until delivery ends.
@@ -80,7 +80,7 @@ pub(crate) fn ensure_sweeper() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-recording-staging-sweep".into())
+        .name("voinc-recording-staging-sweep".into())
         .spawn(move || {
             loop {
                 let removed = sweep_root(&root, SystemTime::now(), &live_bundles());
@@ -323,7 +323,7 @@ mod tests {
 
     fn temp_root(name: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "hex-recording-staging-{name}-{}-{}",
+            "voinc-recording-staging-{name}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -393,7 +393,7 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         let export_dir = base.join("exports");
         fs::create_dir_all(&export_dir).unwrap();
-        let export = export_dir.join("Hex Recording.mp4");
+        let export = export_dir.join("Voinc Recording.mp4");
         fs::write(&export, b"export").unwrap();
 
         let old = bundle(&root, 1_700_000_000_000);
@@ -499,7 +499,7 @@ mod tests {
     #[test]
     fn scanning_a_missing_staging_root_creates_nothing() {
         let base = std::env::temp_dir().join(format!(
-            "hex-recording-scan-{}-{}",
+            "voinc-recording-scan-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)

@@ -79,11 +79,11 @@ pub(super) fn entries(ui: &Ui) -> Vec<Entry> {
     screenshots(ui, &mut c);
     if Pane::VoiceFilter.shown(ui) {
         let key = if ui.platform.caps.hex_microphone {
-            "hex-mic-driver"
+            "voinc-mic-driver"
         } else {
-            "hex-mic-source"
+            "voinc-mic-source"
         };
-        c.add(Pane::VoiceFilter, key, None, tr_both("Hex Microphone"))
+        c.add(Pane::VoiceFilter, key, None, tr_both("Voinc Microphone"))
             .keywords("virtual microphone driver voice filter effect call");
     }
     for pane in labs::main_panes(ui) {
@@ -261,7 +261,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             Some(tr("Without processing")),
             tr_both("Dictate without processing"),
         )
-        .about(tr("Pastes your words as Hex heard them"))
+        .about(tr("Pastes your words as Voinc heard them"))
         .keywords("raw plain verbatim hotkey keybind skip");
     }
     c.add(g, "transcription-language", None, tr_both("Language"))
@@ -326,7 +326,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             audio,
             tr_both("Screen & System Audio Recording"),
         )
-        .about(tr("Lets Hex hear whether a tab is playing"))
+        .about(tr("Lets Voinc hear whether a tab is playing"))
         .keywords("permission browser tab pause media system audio");
     }
     let dictation = Some(tr("Dictation"));
@@ -349,13 +349,13 @@ fn general(ui: &Ui, c: &mut Catalog) {
             tr_both("Words on screen"),
         )
         .about(tr(
-            "Names in the window you're dictating into help Hex spell them. Never saved",
+            "Names in the window you're dictating into help Voinc spell them. Never saved",
         ))
         .keywords("context names spelling window screen vocabulary");
     }
     if caps.learn_from_corrections {
         c.add(g, "learn-from-corrections", dictation, tr_both("Learn from corrections"))
-            .about(tr("When you fix a name in text Hex just pasted, Hex adds the corrected spelling to Vocabulary"))
+            .about(tr("When you fix a name in text Voinc just pasted, Voinc adds the corrected spelling to Vocabulary"))
             .keywords("fix spelling vocabulary auto learn");
     }
     #[cfg(any(target_os = "windows", target_os = "linux"))]
@@ -397,7 +397,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             g,
             "enable-on-launch",
             application,
-            tr_both("Start listening when Hex opens"),
+            tr_both("Start listening when Voinc opens"),
         )
         .about(tr("Enable on launch"))
         .keywords("startup launch listen enable");
@@ -416,7 +416,7 @@ fn general(ui: &Ui, c: &mut Catalog) {
             .keywords("dock menu bar app icon hide");
     }
     c.add(g, "sound-set", application, tr_both("Sounds"))
-        .about(tr("Preview the tones Hex plays when you dictate."))
+        .about(tr("Preview the tones Voinc plays when you dictate."))
         .keywords("sound volume tones beeps audio feedback chime");
     c.add(
         g,
@@ -743,7 +743,7 @@ fn annotate(ui: &Ui, c: &mut Catalog) {
             a,
             "capture-show-in-recordings",
             recording,
-            tr_both("Show Hex in screen recordings"),
+            tr_both("Show Voinc in screen recordings"),
         )
         .about(tr("Include the capsule, ink, and HUD"))
         .keywords("screen recording capsule ink hud visible");
@@ -766,7 +766,7 @@ fn annotate(ui: &Ui, c: &mut Catalog) {
             agents,
             tr_both("Install with the skills CLI"),
         )
-        .keywords("agent skill install hex-annotate");
+        .keywords("agent skill install voinc-annotate");
         c.add(a, "agents-cli", agents, tr_both("Command-line tool"))
             .keywords("cli terminal command path");
     }

@@ -91,7 +91,7 @@ impl Writer {
     fn start(mut run: impl FnMut(Job) + Send + 'static) -> std::io::Result<Self> {
         let (send, receive) = sync_channel::<Work>(32);
         std::thread::Builder::new()
-            .name("hex-capture-history".into())
+            .name("voinc-capture-history".into())
             .spawn(move || {
                 for work in receive {
                     if work.shown.recv().is_ok() {
@@ -198,7 +198,7 @@ mod tests {
 
     #[test]
     fn history_waits_for_show_and_immediate_editor_words_follow_registration_fifo() {
-        let folder = std::env::temp_dir().join(format!("hex-history-fifo-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("voinc-history-fifo-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let file = folder.join("shot.png");
         std::fs::write(&file, b"saved").unwrap();
@@ -274,7 +274,7 @@ mod tests {
     #[test]
     fn private_archive_jobs_run_without_a_card_gate_and_store_original_and_preview() {
         let folder =
-            std::env::temp_dir().join(format!("hex-history-private-{}", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-history-private-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         let store = Arc::new(Mutex::new(captures::ArchiveStore::open(
             folder.join("private"),

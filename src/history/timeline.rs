@@ -130,7 +130,7 @@ mod tests {
     use crate::history::{HistoryRetention, HistoryStore, now_ms};
     #[test]
     fn recovery_is_text_only_and_clear_or_retention_changes_reject_late_results() {
-        let root = std::env::temp_dir().join(format!("hex-recovery-fence-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("voinc-recovery-fence-{}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         let history = History::new(HistoryStore::open(
             root.join("history.json"),
@@ -184,7 +184,7 @@ mod tests {
     fn paste_last_stays_bounded_and_finds_uncancelled_entry_past_eight_cancels() {
         use crate::history::{HistoryDraft, HistoryKind};
         let root = std::env::temp_dir().join(format!(
-            "hex-timeline-bound-{}-{}",
+            "voinc-timeline-bound-{}-{}",
             std::process::id(),
             now_ms()
         ));

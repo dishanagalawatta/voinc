@@ -1,7 +1,7 @@
 //! The pump's timer and wakes: every frame (16 ms) while the HUD animates,
 //! 250 ms while a meeting timer, open menu/window, or restart/waiter is active,
 //! and 2 s when idle. Whatever sends the pump work wakes it at once
-//! ([`wake_pump`]), so an idle Hex barely wakes its main thread (#1378).
+//! ([`wake_pump`]), so an idle Voinc barely wakes its main thread (#1378).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};

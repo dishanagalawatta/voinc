@@ -283,12 +283,12 @@ pub(super) fn deliver(out: &Out, bytes: &[u8], words: &str) -> anyhow::Result<()
 pub(super) fn deliver(out: &Out, bytes: &[u8], _: &str) -> anyhow::Result<()> {
     match out {
         Out::Preview => {
-            let folder = std::env::temp_dir().join("hex-screenshots");
+            let folder = std::env::temp_dir().join("voinc-screenshots");
             std::fs::create_dir_all(&folder)?;
             let stamp = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_millis());
-            let path = folder.join(format!("hex-preview-{stamp}.png"));
+            let path = folder.join(format!("voinc-preview-{stamp}.png"));
             std::fs::write(&path, bytes)?;
             crate::rune_ui::screenshot_thumbnail::files::open_in_preview_sync(&path)
         }
@@ -472,7 +472,7 @@ impl ClipExport {
 /// Scratch space for edited previews and clipboard copies.
 #[cfg(target_os = "macos")]
 fn scratch() -> std::path::PathBuf {
-    std::env::temp_dir().join("hex-screenshots")
+    std::env::temp_dir().join("voinc-screenshots")
 }
 
 /// What a sent recording says: its words, then where its movie is.
@@ -496,7 +496,7 @@ pub(super) fn load_sessions(overlay: Option<OverlayHandle<Editor>>) {
         return;
     };
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-sessions".into())
+        .name("voinc-screenshot-sessions".into())
         .spawn(move || {
             let sessions = match recent_sessions() {
                 Ok(dests) => Sessions::Ready(dests),
@@ -608,7 +608,7 @@ mod tests {
     /// Writes `jpeg` to a temp file and opens it as the editor does.
     fn open_jpeg(tag: &str, jpeg: &[u8]) -> Shot {
         let path =
-            std::env::temp_dir().join(format!("hex-editor-{tag}-{}.jpg", std::process::id()));
+            std::env::temp_dir().join(format!("voinc-editor-{tag}-{}.jpg", std::process::id()));
         std::fs::write(&path, jpeg).unwrap();
         let shot = decode(&path).unwrap();
         std::fs::remove_file(&path).unwrap();

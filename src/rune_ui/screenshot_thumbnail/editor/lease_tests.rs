@@ -75,7 +75,7 @@ impl Drop for PrivateMovieLease {
 #[cfg(target_os = "macos")]
 #[test]
 fn send_persists_a_durable_movie_before_the_private_lease_is_released() {
-    let base = std::env::temp_dir().join(format!("hex-editor-send-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("voinc-editor-send-{}", std::process::id()));
     let source_dir = base.join("private");
     let export_dir = base.join("exports");
     std::fs::create_dir_all(&source_dir).unwrap();
@@ -135,7 +135,7 @@ fn send_persists_a_durable_movie_before_the_private_lease_is_released() {
 #[cfg(target_os = "macos")]
 #[test]
 fn send_reuses_a_movie_saved_from_the_editor_and_save_keeps_its_path() {
-    let base = std::env::temp_dir().join(format!("hex-editor-saved-send-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("voinc-editor-saved-send-{}", std::process::id()));
     let source_dir = base.join("source");
     let save_dir = base.join("saved");
     let export_dir = base.join("exports");
@@ -164,7 +164,7 @@ fn send_reuses_a_movie_saved_from_the_editor_and_save_keeps_its_path() {
 #[cfg(target_os = "macos")]
 #[test]
 fn send_reuses_a_durable_export_for_the_same_edited_state() {
-    let base = std::env::temp_dir().join(format!("hex-editor-reuse-send-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("voinc-editor-reuse-send-{}", std::process::id()));
     let export_dir = base.join("exports");
     std::fs::create_dir_all(&export_dir).unwrap();
     let source = base.join("already-saved.mp4");

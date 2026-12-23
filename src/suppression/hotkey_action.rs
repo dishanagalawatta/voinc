@@ -11,7 +11,7 @@ pub enum HotkeyAction {
     /// for no release tail. A held key's release still sends [`Self::Finish`].
     FinishNow,
     Discard(DiscardCause),
-    /// Hex ended the recording: its input was lost or suspended.
+    /// Voinc ended the recording: its input was lost or suspended.
     Cancel,
     /// A cancel shortcut discarded the recording: Toggle's, an extra row's,
     /// or Escape while a Hold capture is held.

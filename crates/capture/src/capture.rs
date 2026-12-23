@@ -349,7 +349,7 @@ pub(crate) struct Sampler {
     pub portal_token: PortalToken,
     #[cfg_attr(any(target_os = "windows", target_os = "linux"), allow(dead_code))]
     pub excluded_window_ids: Arc<Mutex<Vec<u32>>>,
-    /// Excluded even when `own_windows_recorded` shows Hex's overlays.
+    /// Excluded even when `own_windows_recorded` shows Voinc's overlays.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub always_excluded: Arc<Mutex<Vec<u32>>>,
     #[cfg_attr(any(target_os = "windows", target_os = "linux"), allow(dead_code))]

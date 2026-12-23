@@ -285,7 +285,7 @@ fn delete_controls_name_when_confirmation_is_on_or_off() {
 #[test]
 fn replaced_files_and_symlinks_never_reach_trash() {
     let dir = std::env::temp_dir().join(format!(
-        "hex-stack-{}-{}",
+        "voinc-stack-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

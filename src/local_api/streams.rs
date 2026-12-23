@@ -364,7 +364,7 @@ mod tests {
 
     fn start(stream_engine: Option<crate::transcription::stream::EngineSource>) -> LocalApi {
         let directory = std::env::temp_dir().join(format!(
-            "hex-streams-{}-{}",
+            "voinc-streams-{}-{}",
             std::process::id(),
             NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed)
         ));
@@ -509,7 +509,7 @@ mod tests {
     #[test]
     fn a_service_without_the_apps_engine_reports_no_streams_and_refuses_them() {
         let directory = std::env::temp_dir().join(format!(
-            "hex-streams-{}-{}",
+            "voinc-streams-{}-{}",
             std::process::id(),
             NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed)
         ));

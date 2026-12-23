@@ -168,7 +168,7 @@ pub struct LabsSettings {
     /// instead of closing it on media playback or after the 20 s burst window;
     /// headset audio stays in call quality while the microphone is open.
     pub keep_bluetooth_mic_warm: bool,
-    /// `hex dictation start|toggle --mic <name>` records that dictation from
+    /// `voinc dictation start|toggle --mic <name>` records that dictation from
     /// the microphone named, leaving the saved one as it is (macOS; Labs ›
     /// Pick the microphone from the CLI).
     pub dictation_mic: bool,
@@ -186,7 +186,7 @@ pub struct LabsSettings {
     /// microphone).
     pub airpods_direct_capture: bool,
     /// Keep supported AirPods in 48 kHz stereo with faster microphone startup
-    /// while Hex uses them to dictate on macOS 26 or later, instead of
+    /// while Voinc uses them to dictate on macOS 26 or later, instead of
     /// switching to call-quality mono (Labs › Keep AirPods in stereo).
     pub airpods_stereo: bool,
     /// A pasted dictation stays on the clipboard, not the previous one (macOS and Windows, issue 200).
@@ -276,7 +276,7 @@ pub struct LabsSettings {
     /// The picker's "Use model file where it is…" adds a GGUF file without copying it (issue 941).
     pub model_in_place: bool,
     /// An import may use Q6_K, Q5_K, or Q4_K weights, which Metal runs and
-    /// Hex hasn't verified (macOS).
+    /// Voinc hasn't verified (macOS).
     pub k_quant_models: bool,
     /// The picker's All speech models view offers "Only downloaded models" (issue 1018).
     pub picker_downloaded: bool,
@@ -300,7 +300,7 @@ pub struct LabsSettings {
     /// shown; the menu bar icon opens it (Labs > Start in the menu bar).
     pub start_in_menu_bar: bool,
     /// A Caps Lock press starts and stops dictation, and its light follows
-    /// Hex's recording and processing (macOS).
+    /// Voinc's recording and processing (macOS).
     pub caps_lock_dictation: bool,
     /// Whether that light stays solid or blinks slowly while recording
     /// (macOS).
@@ -337,7 +337,7 @@ pub struct LabsSettings {
     /// button while holding to talk that becomes Submit once hands-free;
     /// processing stays stock (macOS, Labs › Liquid Glass HUD).
     pub liquid_glass_hud: bool,
-    /// The dictation HUD draws Hex's classic slim red recording bar and
+    /// The dictation HUD draws Voinc's classic slim red recording bar and
     /// processing orb instead of Dot scope (Labs › Classic indicator).
     pub classic_indicator: bool,
     /// General › Sounds lists Rise and fall, and a saved choice of it plays
@@ -383,7 +383,7 @@ pub struct LabsSettings {
     /// in place until Resume, so the meeting keeps one transcript (macOS;
     /// Labs › Pause meeting recordings, issue 4161).
     pub meeting_pause: bool,
-    /// `hex meetings import <file>` hands an audio file to the running Hex,
+    /// `voinc meetings import <file>` hands an audio file to the running Voinc,
     /// which imports it as Meetings › Import audio… does (macOS; Labs ›
     /// Import audio from the command line, issue 4169).
     pub meeting_import_cli: bool,
@@ -391,16 +391,16 @@ pub struct LabsSettings {
     /// out of the meeting's track; the call's audio keeps recording (macOS and
     /// Windows; Labs › Leave dictation out of meetings, issues 4036 and 4106).
     pub meeting_exclude_dictation: bool,
-    /// Hide the elapsed-time timer beside Hex's icon in the menu bar while a
+    /// Hide the elapsed-time timer beside Voinc's icon in the menu bar while a
     /// meeting records; the recording icon and the timer inside the menu stay
     /// (macOS; Labs › Hide meeting timer in menu bar).
     pub hide_meeting_menu_bar_timer: bool,
-    /// While a meeting records a call in the installed Google Meet app, Hex
+    /// While a meeting records a call in the installed Google Meet app, Voinc
     /// reads who the app's window shows speaking, as Speaker names does for
     /// Slack, and names remote speakers (Windows; Labs › Google Meet
     /// speaker names).
     pub meet_app_speaker_names: bool,
-    /// The local API names the meeting being recorded in `hex status` and
+    /// The local API names the meeting being recorded in `voinc status` and
     /// streams its start, stop, transcribing, discard, and failure on
     /// `GET /meetings/events?events=lifecycle` (every OS; Labs › Meeting
     /// events for other apps).
@@ -424,7 +424,7 @@ pub struct LabsSettings {
     /// malformed saved value is dropped by the settings loader, so this
     /// reads as all computer audio.
     pub meeting_audio_source_choice: crate::meeting::audio_source::SourceChoice,
-    /// Mute call playback to your ears while Hex keeps recording and
+    /// Mute call playback to your ears while Voinc keeps recording and
     /// transcribing, and alert on watched names or topics in remote speech
     /// (macOS developer builds; Labs › Meeting radar).
     pub meeting_radar: bool,
@@ -497,11 +497,11 @@ pub struct LabsSettings {
     /// codes, for every model; each model reads the ones it supports, and
     /// none of them leaves Auto as it was.
     pub auto_languages: Vec<String>,
-    /// `hex annotate inspect`, `zoom`, `frames`, and `skill` read a capture
+    /// `voinc annotate inspect`, `zoom`, `frames`, and `skill` read a capture
     /// bundle for a coding agent (Labs › Agent tools for captures).
     pub annotate_agent_tools: bool,
-    /// The Annotate pane's Agents section writes the hex-annotate skill into
-    /// coding agents' own folders and, on macOS, links `hex` onto PATH
+    /// The Annotate pane's Agents section writes the voinc-annotate skill into
+    /// coding agents' own folders and, on macOS, links `voinc` onto PATH
     /// (Labs › Install agent skill from Annotate).
     pub annotate_agent_install: bool,
     /// Pressing the Annotate shortcut while a finished capsule shows Paste,
@@ -550,7 +550,7 @@ pub struct LabsSettings {
     /// Calendar invitations the user hasn't answered stay out of upcoming
     /// meetings, reminders, and call matching (macOS, issue 4026).
     pub hide_unanswered_invites: bool,
-    /// The menu bar offers Pause Hex, which makes every capture shortcut
+    /// The menu bar offers Pause Voinc, which makes every capture shortcut
     /// inert until Resume (macOS).
     pub pause_menu: bool,
     /// The menu bar offers Start Dictation (Stop Dictation while one

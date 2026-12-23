@@ -20,9 +20,9 @@ pub(super) enum MeetingHold {
 impl MeetingHold {
     fn reason(self) -> &'static str {
         match self {
-            Self::Recording => tr("Hex is recording a meeting. You can restart once it ends."),
+            Self::Recording => tr("Voinc is recording a meeting. You can restart once it ends."),
             Self::Finishing => {
-                tr("Hex is finishing the recording. You can restart when it’s done.")
+                tr("Voinc is finishing the recording. You can restart when it’s done.")
             }
         }
     }
@@ -117,7 +117,7 @@ pub(super) fn control(ui: &Ui, p: Paint) -> Option<El> {
     )
 }
 
-/// Under Download update on Windows, why this Hex can't update itself and
+/// Under Download update on Windows, why this Voinc can't update itself and
 /// what to do (#1352).
 pub(super) fn blocked(ui: &Ui, p: Paint) -> Option<El> {
     let view = ui.view.as_ref()?;
@@ -379,7 +379,7 @@ mod tests {
         use rune::render::Gpu;
         let Ok(gpu) = Gpu::try_new(Gpu::instance(), None) else {
             assert!(
-                std::env::var_os("HEX_REQUIRE_GPU").is_none(),
+                std::env::var_os("VOINC_REQUIRE_GPU").is_none(),
                 "no GPU adapter"
             );
             return;

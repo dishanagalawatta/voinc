@@ -94,10 +94,10 @@ fn capture_host_needs_either_feature_and_recording_stages_apart() {
         }
         .any()
     );
-    let support = PathBuf::from("/tmp/hex-support");
+    let support = PathBuf::from("/tmp/voinc-support");
     assert_eq!(
         recording_staging_parent(support),
-        PathBuf::from("/tmp/hex-support/screen-recordings/.clip-staging")
+        PathBuf::from("/tmp/voinc-support/screen-recordings/.clip-staging")
     );
 }
 

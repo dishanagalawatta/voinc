@@ -40,10 +40,10 @@ pub(crate) const fn keystroke_refused(split: bool, allowed: bool) -> bool {
 }
 
 /// What a refused paste says: the posting grant is missing, so nothing can
-/// land until Hex is added to System & App Protection Override. It is also
+/// land until Voinc is added to System & App Protection Override. It is also
 /// the HUD notice's English source and its i18n key.
-pub(crate) const POST_EVENT_REFUSED: &str = "macOS isn't letting Hex paste. Add Hex in System Settings > Privacy & Security > \
-     System & App Protection Override, then restart Hex.";
+pub(crate) const POST_EVENT_REFUSED: &str = "macOS isn't letting Voinc paste. Add Voinc in System Settings > Privacy & Security > \
+     System & App Protection Override, then restart Voinc.";
 
 /// Whether `message` is that refusal: a failure the HUD explains, because
 /// nothing else says why the words never landed.
@@ -52,10 +52,10 @@ pub(crate) fn refused_by_macos(message: &str) -> bool {
 }
 
 /// What a Windows paste says when `SendInput` rejects its chord: an elevated
-/// window or security software blocking Hex's simulated input (#2975). The
+/// window or security software blocking Voinc's simulated input (#2975). The
 /// transcript stays on the clipboard. It is also the HUD notice's English
 /// source and its i18n key.
-pub(crate) const WINDOWS_PASTE_BLOCKED: &str = "Windows blocked Hex's paste. Your words are on the clipboard: \
+pub(crate) const WINDOWS_PASTE_BLOCKED: &str = "Windows blocked Voinc's paste. Your words are on the clipboard: \
      press Ctrl+V. Security software or an app running as administrator can cause this.";
 
 /// Whether `message` is that Windows refusal, which, like the macOS one, the

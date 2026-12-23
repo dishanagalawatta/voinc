@@ -10,7 +10,7 @@ use super::*;
 const SCREEN_MARGIN: (f32, f32) = (40.0, 64.0);
 
 /// Tolerance in logical pixels when deciding whether the user manually resized
-/// the window away from Hex's last automatic size.
+/// the window away from Voinc's last automatic size.
 const AUTO_SIZE_EPSILON: f32 = 8.0;
 
 /// Tracks the OS text-scale factor observed in [`view`] so a live window can
@@ -152,7 +152,7 @@ pub(super) fn viewport_size(cx: &Cx<Ui>) -> Option<[f32; 2]> {
 }
 
 /// Closing the window saves pending text edits and stops a shortcut
-/// recording, as leaving a pane does. Hex keeps running.
+/// recording, as leaving a pane does. Voinc keeps running.
 pub(super) fn on_visibility(ui: &mut Ui, visible: bool, tx: &mut Tx) {
     ui.on_screen = visible;
     if visible {
@@ -186,8 +186,8 @@ pub(super) fn on_close(ui: &mut Ui, tx: &mut Tx) {
     let _ = tx;
 }
 
-/// Adopted settings may hide the pane on screen: the Hex Microphone turned off
-/// from `hex settings` hides Voice Filter, and Labs › Modes editor turned off
+/// Adopted settings may hide the pane on screen: the Voinc Microphone turned off
+/// from `voinc settings` hides Voice Filter, and Labs › Modes editor turned off
 /// while the editor shows hides Modes. The window leaves, Output standing in
 /// for the editor it replaced. Returns whether the pane moved.
 pub(super) fn leave_hidden_pane(ui: &mut Ui) -> bool {

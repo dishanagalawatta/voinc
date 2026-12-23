@@ -258,7 +258,7 @@ fn probe_existing_archive() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-screenshot-history-probe".into())
+        .name("voinc-screenshot-history-probe".into())
         .spawn(|| {
             if !private_folder_exists() {
                 return;
@@ -289,7 +289,7 @@ fn scheduler() -> Option<&'static Scheduler> {
         .get_or_init(|| {
             let (wake, woken) = sync_channel::<()>(1);
             let spawned = std::thread::Builder::new()
-                .name("hex-screenshot-history".into())
+                .name("voinc-screenshot-history".into())
                 .spawn(move || cleanup_worker(woken));
             match spawned {
                 Ok(_) => Some(Scheduler { nudge: wake }),
@@ -416,7 +416,7 @@ mod tests {
 
     fn folder(name: &str) -> PathBuf {
         let folder = std::env::temp_dir().join(format!(
-            "hex-private-captures-{}-{name}",
+            "voinc-private-captures-{}-{name}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&folder);
@@ -768,7 +768,7 @@ mod tests {
         let root = folder("legacy");
         let legacy_folder = root.join("captures");
         fs::create_dir_all(&legacy_folder).unwrap();
-        let exported = root.join("Hex Screenshot.png");
+        let exported = root.join("Voinc Screenshot.png");
         fs::write(&exported, b"export").unwrap();
         let mut legacy = super::super::CaptureStore::open(legacy_folder.clone());
         let legacy_id = legacy

@@ -4,7 +4,7 @@ use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use super::{
-    DemoPlaybackTrack, DemoSourceKind, HEX_MICROPHONE_SAMPLE_RATE, TunedFilterConfig,
+    DemoPlaybackTrack, DemoSourceKind, VOINC_MICROPHONE_SAMPLE_RATE, TunedFilterConfig,
     WAVEFORM_BARS, compute_peaks, span_for_source,
 };
 
@@ -23,7 +23,7 @@ impl Clip {
         self.tuning.mode = mode;
         crate::audio::voice_filter::render(
             &self.samples,
-            f64::from(HEX_MICROPHONE_SAMPLE_RATE),
+            f64::from(VOINC_MICROPHONE_SAMPLE_RATE),
             &self.tuning.build_mode_spec(),
             &[span_for_source(self.source, self.samples.len())],
             f64::from(self.tuning.strength),
@@ -123,7 +123,7 @@ fn play(revision: u64, clip: Clip) {
     let peaks = matches!(track, DemoPlaybackTrack::Effect(_))
         .then(|| compute_peaks(&samples, WAVEFORM_BARS));
     let duration =
-        Duration::from_secs_f64(samples.len() as f64 / f64::from(HEX_MICROPHONE_SAMPLE_RATE));
+        Duration::from_secs_f64(samples.len() as f64 / f64::from(VOINC_MICROPHONE_SAMPLE_RATE));
     if crate::audio::audio_output_disabled() {
         return;
     }
@@ -133,7 +133,7 @@ fn play(revision: u64, clip: Clip) {
     sink.log_on_drop(false);
     let buffer = rodio::buffer::SamplesBuffer::new(
         1.try_into().unwrap(),
-        HEX_MICROPHONE_SAMPLE_RATE.try_into().unwrap(),
+        VOINC_MICROPHONE_SAMPLE_RATE.try_into().unwrap(),
         samples,
     );
     let mut state = PLAYER.lock().unwrap();

@@ -163,7 +163,7 @@ mod tests {
             ui.settings.labs.screen_recording = true;
             ui.settings.screenshots.toolbar_position = ScreenshotToolbar::None;
             ui.microphones = Ok(crate::audio::InputDevices {
-                names: vec!["Studio input".into(), "Hex Microphone".into()],
+                names: vec!["Studio input".into(), "Voinc Microphone".into()],
                 ..Default::default()
             });
         });
@@ -182,7 +182,7 @@ mod tests {
         assert!(
             !microphones(&rt.state)
                 .iter()
-                .any(|(id, _)| id == "Hex Microphone")
+                .any(|(id, _)| id == "Voinc Microphone")
         );
         pick(&mut rt, MIC, "Studio input");
         assert_eq!(

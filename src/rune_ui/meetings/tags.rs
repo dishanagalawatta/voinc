@@ -9,7 +9,7 @@ use crate::meeting::tags::{normalize, normalize_tag, same_tag};
 const SUGGESTIONS: usize = 5;
 
 pub(super) static TAG_ICON: rune::Icon = rune::Icon {
-    name: "hex-tag",
+    name: "voinc-tag",
     view: 16.0,
     body: r#"<path d="M2.5 3.5a1 1 0 0 1 1-1h4.1l5.9 5.9a1 1 0 0 1 0 1.4l-3.7 3.7a1 1 0 0 1-1.4 0L2.5 7.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="1.1" fill="currentColor"/>"#,
 };

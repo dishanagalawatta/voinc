@@ -66,7 +66,7 @@ mod background {
     use crate::desktop::process_exit::quitting;
     use crate::net::{self, Download};
 
-    const USER_AGENT: &str = concat!("hex/", env!("HEX_BUILD_VERSION"));
+    const USER_AGENT: &str = concat!("voinc/", env!("VOINC_BUILD_VERSION"));
     const RETRY_COOLDOWN: Duration = Duration::from_secs(60);
     static FETCHING: AtomicBool = AtomicBool::new(false);
     static LAST_FAILURE: Mutex<Option<Instant>> = Mutex::new(None);
@@ -96,7 +96,7 @@ mod background {
             return;
         }
         if thread::Builder::new()
-            .name("hex-speaker-model".into())
+            .name("voinc-speaker-model".into())
             .spawn(move || {
                 let res = install(&CAMPPLUS, &folder, |partial| fetch(&CAMPPLUS, partial));
                 FETCHING.store(false, Ordering::Release);
@@ -193,7 +193,7 @@ mod tests {
 
     fn scratch_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "hex-speaker-model-{tag}-{}-{}",
+            "voinc-speaker-model-{tag}-{}-{}",
             std::process::id(),
             crate::desktop::events::now_ms()
         ));

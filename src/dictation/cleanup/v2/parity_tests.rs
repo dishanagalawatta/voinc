@@ -71,7 +71,7 @@ fn recorded_logits_decode_as_the_reference_does() {
 /// The model folder's tokenizer against the ids Hugging Face gives the
 /// same words, and the ids the model was run on for its fixtures.
 #[test]
-#[ignore = "needs a v2 model folder (HEX_CLEANUP_MODEL_DIR)"]
+#[ignore = "needs a v2 model folder (VOINC_CLEANUP_MODEL_DIR)"]
 fn the_tokenizer_matches_hugging_face() {
     #[derive(Deserialize)]
     struct Cases {

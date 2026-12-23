@@ -1,6 +1,6 @@
-# Hex Design System
+# Voinc Design System
 
-Hex's window, meeting capsules, transcription picker, and onboarding are
+Voinc's window, meeting capsules, transcription picker, and onboarding are
 drawn with [Rune](https://github.com/anomalyco/rune) in OpenCode's design
 language:
 
@@ -10,7 +10,7 @@ language:
   and the rest.
 - **`rune-theme-opencode`** provides every colour, elevation, radius, type
   style, and motion token (`rune_theme_opencode::kit(dark)`), which is
-  `@opencode/ui`'s tokens as data. Hex follows the system appearance, so every
+  `@opencode/ui`'s tokens as data. Voinc follows the system appearance, so every
   view works in light and dark; Labs › Appearance can force the main window
   light or dark. The dictation HUD (including its previews) and the meeting
   recording pill (including its expanded controls and finished summary) always draw dark. Other
@@ -43,7 +43,7 @@ keeps search over the list. Scroll bars rest hidden, whatever the system
 preference, and show while a body scrolls or the pointer is over it, so a
 pointer without a wheel still finds a thumb to drag. The Paste Last picker's
 list is the one exception: its scroll bar rests in view when the list
-overflows, so its length reads while ⌥⇧V is held. Hex keeps its own information, sections, and
+overflows, so its length reads while ⌥⇧V is held. Voinc keeps its own information, sections, and
 copy; the look comes from the kit.
 
 The dictation HUD ([`rune_hud.rs`](../src/rune_hud.rs)) is outside the
@@ -60,7 +60,7 @@ by a Rune overlay's compositor on every OS, hand-tuned in HUD Lab.
    column widths, and gaps. Never write a colour literal outside the theme
    crate.
 2. **Kit components first.** Use a `rune-kit` component when one fits. When
-   Hex needs more, extend the Hex piece below that does the job, or add one
+   Voinc needs more, extend the Voinc piece below that does the job, or add one
    beside it; never keep two helpers for the same job.
 3. **One accent per screen.** The kit's contrast button
    (`ButtonKind::Primary`) marks at most one action per screen: the thing the
@@ -225,7 +225,7 @@ stacks in a column; reserve `ty.mono` for code, paths, and commands only.
 | Panel | 252 wide; header 36; 44 pt rows, radius 8, at inset 6, 2 apart; text rail 16 |
 | Row | 16 pt icon, 8 gap; lead action = `p.strong()` in `text_base`, no rest fill; `p.row_title()` in `text_muted` for the rest; every row fills with `hover` only under the pointer |
 | Title band | `p.strong()` title, `p.tabular(p.meta())` meta 2 below; a 14 pt ↗ trails the title at 0.6, whole on hover; link hover keeps 8 pt clear below |
-| Foot link (open recording) | Under the rows, 2 apart, radius 8: "Open in Hex" in `p.row_title()` `text_muted` on the 16 pt rail with the same ↗, 36 high; once the call has words, their last 3 lines in `p.description()` `text_muted`, anchored to the newest, the oldest fading out (`panel/peek.rs`) |
+| Foot link (open recording) | Under the rows, 2 apart, radius 8: "Open in Voinc" in `p.row_title()` `text_muted` on the 16 pt rail with the same ↗, 36 high; once the call has words, their last 3 lines in `p.description()` `text_muted`, anchored to the newest, the oldest fading out (`panel/peek.rs`) |
 | Icon slot (call ended, recording automatically) | 36 pt slot at inset 10 holding the 26 pt app icon (radius 6); the slot carries the state: an 8 pt `danger` dot ringed 2 pt in `bg_base` on the icon's bottom-right corner = recording live, a ring round the icon = ending |
 | Timer | `p.clock()`, 8 pt `status_dot` 6 before it |
 | ✕ | 28 pt box, `CLOSE_SMALL` in a `GhostMuted` icon button, centred on the icon spine (24) in panels and banners alike; destroys only after confirmation |
@@ -233,7 +233,7 @@ stacks in a column; reserve `ty.mono` for code, paths, and commands only.
 | Countdown | Ring round the control that will act (✕, Undo, app icon); no drain bars |
 | Hint | `p.meta()` in `success` with a 12 pt check ("Copied") |
 
-## Hex pieces
+## Voinc pieces
 
 These live in [`rune_ui/controls.rs`](../src/rune_ui/controls.rs) and
 [`rune_ui/lists.rs`](../src/rune_ui/lists.rs) and compose kit components:
@@ -278,8 +278,8 @@ missing capability omits the row instead of imitating it.
 
 - Sentence case for every label, button, title, and section label:
   "Open settings", "Stop & transcribe", "Permissions needed". Proper nouns keep
-  their capitals: Hex, OpenCode, Apple Intelligence, Finder, Zoom.
-- One product name: "Hex", in copy, comments, and docs alike. `HEX_*`
+  their capitals: Voinc, OpenCode, Apple Intelligence, Finder, Zoom.
+- One product name: "Voinc", in copy, comments, and docs alike. `VOINC_*`
   environment variables are identifiers, not copy.
 - Use "…" (one character) for ellipses, for both progress ("Saving…") and for
   buttons that open a further choice ("Choose a file…").
@@ -306,13 +306,13 @@ and Annotate) available in the sidebar. To run the full app with a
 separate data folder on macOS:
 
 ```sh
-HEX_APPLICATION_SUPPORT_DIR="$HOME/Library/Application Support/hex-dev" cargo run --features live-knobs -- app
+VOINC_APPLICATION_SUPPORT_DIR="$HOME/Library/Application Support/voinc-dev" cargo run --features live-knobs -- app
 ```
 
 In the settings window, press Control+Option+Command+K on macOS or
 Ctrl+Alt+Shift+K on Windows and Linux. At 1,200 pt or wider the panel docks
 on the right. Drag its left edge to resize it. In a narrower window it
-floats over Hex and you can drag its header. Resize Hex to switch between
+floats over Voinc and you can drag its header. Resize Voinc to switch between
 the two without losing edits. Try `--size 1320x760` after the scene name.
 
 Expand a group in the dock or choose one from the floating menu. Click the
@@ -347,27 +347,27 @@ Drag a slider or choose a token. Copy puts the current group’s values on
 the clipboard. Reset restores the group and Undo steps back through edits.
 Escape closes the panel; edits and presets last until the window state is
 discarded. They never write settings or change HUD Lab. Release builds
-and builds stamped with `HEX_BUILD_CHANNEL` omit the inspector.
+and builds stamped with `VOINC_BUILD_CHANNEL` omit the inspector.
 The `live-knobs` feature is opt-in and default CI omits it; run its
 feature-specific tests with
-`HEX_NO_AUDIO=1 cargo nextest run --locked --features live-knobs --bin hex knobs_preview`.
+`VOINC_NO_AUDIO=1 cargo nextest run --locked --features live-knobs --bin voinc knobs_preview`.
 
 ## Verification
 
 ```sh
 # Headless renders of named fixture scenes (`SCENES` in src/rune_ui/scenes.rs):
 cargo run -- app -- --list-scenes
-cargo run -- app -- --snap /tmp/hex-modes.png --scene modes
-cargo run -- app -- --snap /tmp/hex-modes-light.png --scene modes --theme light
-cargo run -- app -- --snap /tmp/hex-mac-settings.png --scene mac-settings
-cargo run -- app -- --snap /tmp/hex-find.png --scene mac-settings-search --size 860x560
-cargo run -- app -- --snap /tmp/hex-sidebar-search.png --scene mac-sidebar-search
+cargo run -- app -- --snap /tmp/voinc-modes.png --scene modes
+cargo run -- app -- --snap /tmp/voinc-modes-light.png --scene modes --theme light
+cargo run -- app -- --snap /tmp/voinc-mac-settings.png --scene mac-settings
+cargo run -- app -- --snap /tmp/voinc-find.png --scene mac-settings-search --size 860x560
+cargo run -- app -- --snap /tmp/voinc-sidebar-search.png --scene mac-sidebar-search
 # Both themes of several scenes into one folder:
-OUT=/tmp/hex-snaps scripts/snap-set.sh modes mac-settings
+OUT=/tmp/voinc-snaps scripts/snap-set.sh modes mac-settings
 # Goldens (light and dark) and pane behavior:
 scripts/check rune_ui
 # After an intended visual change, rewrite the goldens (Linux only):
-HEX_UPDATE_GOLDENS=1 scripts/check rune_ui
+VOINC_UPDATE_GOLDENS=1 scripts/check rune_ui
 ```
 
 On a machine without a GPU, render on lavapipe with

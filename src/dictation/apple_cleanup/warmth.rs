@@ -61,7 +61,7 @@ fn warmer() -> Option<&'static Thread> {
     WARMER
         .get_or_init(|| {
             thread::Builder::new()
-                .name("hex-apple-warmth".into())
+                .name("voinc-apple-warmth".into())
                 .spawn(run)
                 .map(|handle| handle.thread().clone())
                 .inspect_err(|error| {

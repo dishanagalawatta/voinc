@@ -16,7 +16,7 @@ pub(super) fn copy(
     id: u64,
     lease: Option<super::Lease>,
 ) {
-    spawn("hex-card-copy", move || {
+    spawn("voinc-card-copy", move || {
         let _lease = lease;
         #[cfg(target_os = "macos")]
         let copied = crate::screenshots::save::copy_saved(&path, recording);
@@ -111,7 +111,7 @@ pub(crate) fn open_in_preview_sync(path: &Path) -> anyhow::Result<()> {
 
 /// Opens `path` in Preview / the default viewer off the main thread.
 pub(crate) fn open_in_preview(path: PathBuf) {
-    spawn("hex-card-preview", move || {
+    spawn("voinc-card-preview", move || {
         if let Err(error) = open_in_preview_sync(&path) {
             tracing::warn!(%error, path = %path.display(), "could not open the capture in Preview");
         }
@@ -160,7 +160,7 @@ pub(super) fn delete(
     id: u64,
 ) -> bool {
     std::thread::Builder::new()
-        .name("hex-card-trash".into())
+        .name("voinc-card-trash".into())
         .spawn(move || {
             let ok = checked_trash(&path, identity, move_to_trash);
             overlay.update(move |s, tx| s.deleted(id, ok, tx));
@@ -170,7 +170,7 @@ pub(super) fn delete(
 
 /// Legacy history also calls this for annotation bundles.
 pub(crate) fn trash(path: PathBuf) {
-    spawn("hex-card-trash", move || {
+    spawn("voinc-card-trash", move || {
         if !move_to_trash(&path) {
             tracing::warn!("could not trash the capture");
             crate::feedback::play(crate::feedback::Tone::Error);

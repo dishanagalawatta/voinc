@@ -143,7 +143,7 @@ impl Compiled {
 
 fn executor() -> tract_linalg::multithread::Executor {
     static POOL: OnceLock<tract_linalg::multithread::Executor> = OnceLock::new();
-    POOL.get_or_init(|| tract_linalg::multithread::Executor::multithread_with_name(4, "hex-ocr"))
+    POOL.get_or_init(|| tract_linalg::multithread::Executor::multithread_with_name(4, "voinc-ocr"))
         .clone()
 }
 
@@ -313,7 +313,7 @@ pub(crate) fn prepare() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("hex-ocr-model".into())
+        .name("voinc-ocr-model".into())
         .spawn(|| {
             let result = install();
             INSTALLING.store(false, std::sync::atomic::Ordering::Release);
@@ -390,7 +390,7 @@ fn fetch(artifact: &Artifact, partial: &Path) -> Result<(), String> {
     crate::net::download(
         &crate::net::Download {
             url: artifact.url,
-            user_agent: &format!("hex/{}", crate::VERSION),
+            user_agent: &format!("voinc/{}", crate::VERSION),
             size: Some(artifact.bytes),
             canceled: Some(&canceled),
         },
@@ -422,7 +422,7 @@ mod tests {
 
     #[test]
     fn recognizes_a_sample_screenshot_when_test_models_are_available() {
-        let Ok(path) = std::env::var("HEX_OCR_TEST_IMAGE") else {
+        let Ok(path) = std::env::var("VOINC_OCR_TEST_IMAGE") else {
             return;
         };
         let Ok(bytes) = fs::read(path) else {

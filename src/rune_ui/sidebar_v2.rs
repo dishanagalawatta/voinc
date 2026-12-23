@@ -55,36 +55,36 @@ macro_rules! glyph {
     };
 }
 
-glyph!(GENERAL, "hex-sidebar-general", 16.0, "sidebar-general.svg");
-glyph!(OUTPUT, "hex-sidebar-output", 18.0, "sidebar-output.svg");
-glyph!(HISTORY, "hex-sidebar-history", 16.0, "sidebar-history.svg");
-glyph!(CAPTURE, "hex-sidebar-capture", 16.0, "sidebar-capture.svg");
+glyph!(GENERAL, "voinc-sidebar-general", 16.0, "sidebar-general.svg");
+glyph!(OUTPUT, "voinc-sidebar-output", 18.0, "sidebar-output.svg");
+glyph!(HISTORY, "voinc-sidebar-history", 16.0, "sidebar-history.svg");
+glyph!(CAPTURE, "voinc-sidebar-capture", 16.0, "sidebar-capture.svg");
 glyph!(
     WHATS_NEW,
-    "hex-sidebar-whats-new",
+    "voinc-sidebar-whats-new",
     16.0,
     "sidebar-whatsnew.svg"
 );
-glyph!(LABS, "hex-sidebar-labs", 16.0, "sidebar-labs.svg");
+glyph!(LABS, "voinc-sidebar-labs", 16.0, "sidebar-labs.svg");
 glyph!(
     MEETINGS,
-    "hex-sidebar-meetings",
+    "voinc-sidebar-meetings",
     16.0,
     "sidebar-meetings.svg"
 );
-glyph!(MODES, "hex-sidebar-modes", 16.0, "sidebar-modes.svg");
+glyph!(MODES, "voinc-sidebar-modes", 16.0, "sidebar-modes.svg");
 glyph!(
     VOICE_FILTER,
-    "hex-sidebar-voice-filter",
+    "voinc-sidebar-voice-filter",
     16.0,
     "sidebar-voice-filter.svg"
 );
-glyph!(SEARCH, "hex-sidebar-search", 16.0, "sidebar-search.svg");
+glyph!(SEARCH, "voinc-sidebar-search", 16.0, "sidebar-search.svg");
 
 // The update buttons' glyphs in the footer.
-glyph!(pub(super) UPDATE_DOWNLOAD, "hex-update-download", 16.0, "update-download.svg");
-glyph!(pub(super) UPDATE_SWITCH, "hex-update-switch", 16.0, "update-switch.svg");
-glyph!(pub(super) UPDATE_RESTART, "hex-update-restart", 16.0, "update-restart.svg");
+glyph!(pub(super) UPDATE_DOWNLOAD, "voinc-update-download", 16.0, "update-download.svg");
+glyph!(pub(super) UPDATE_SWITCH, "voinc-update-switch", 16.0, "update-switch.svg");
+glyph!(pub(super) UPDATE_RESTART, "voinc-update-restart", 16.0, "update-restart.svg");
 
 /// Search's glyph.
 pub(super) fn search_icon(p: Paint) -> El {

@@ -28,7 +28,7 @@ impl OcrCapture {
         ocr::prepare();
         let (sender, receiver) = mpsc::channel();
         let spawned = std::thread::Builder::new()
-            .name("hex-screen-ocr".into())
+            .name("voinc-screen-ocr".into())
             .spawn(move || {
                 let started = Instant::now();
                 let text = match capture_window_image() {
