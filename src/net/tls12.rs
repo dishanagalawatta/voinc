@@ -16,9 +16,11 @@ use std::sync::{Arc, Mutex};
 
 use native_tls::{HandshakeError, Protocol, TlsConnector, TlsStream};
 use ureq::unversioned::transport::{
-    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, TcpConnector,
-    Transport, TransportAdapter,
+    Buffers, ConnectionDetails, Connector, Either, LazyBuffers, NextTimeout, Transport,
+    TransportAdapter,
 };
+
+use crate::net::RacingTcpConnector;
 
 /// The newest TLS version Voinc's HTTPS asks Schannel for.
 pub const MAX: Protocol = Protocol::Tlsv12;
@@ -27,9 +29,11 @@ pub const MAX: Protocol = Protocol::Tlsv12;
 /// CONNECT proxy when configured (signing in with Windows when it asks and
 /// the lab is on), else TCP, then TLS.
 pub fn agent(config: ureq::config::Config) -> ureq::Agent {
+    // Sign-in proxy first (upstream, #4131), then racing TCP in place of
+    // ureq's budget-splitting `TcpConnector` (see `connect`).
     let connector =
         ().chain(super::proxy_sign_in::SignInProxy::windows())
-            .chain(TcpConnector::default())
+            .chain(RacingTcpConnector)
             .chain(Tls12);
     ureq::Agent::with_parts(config, connector, super::families::Interleaved)
 }

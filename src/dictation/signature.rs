@@ -140,15 +140,15 @@ mod tests {
         let signature = "Voinc";
         assert_eq!(
             append("I love Voinc", signature, true),
-            Some("I love Voinc\nHex".to_owned())
+            Some("I love Voinc\nVoinc".to_owned())
         );
         assert_eq!(
             append("we ship friday, Voinc", signature, true),
-            Some("we ship friday, Voinc\nHex".to_owned())
+            Some("we ship friday, Voinc\nVoinc".to_owned())
         );
         assert_eq!(
             append("Voinc is the best", signature, true),
-            Some("Voinc is the best\nHex".to_owned())
+            Some("Voinc is the best\nVoinc".to_owned())
         );
     }
 
@@ -239,7 +239,7 @@ mod tests {
         );
         assert_eq!(
             append("I love Voinc", "Voinc", true),
-            Some("I love Voinc\nHex".to_owned())
+            Some("I love Voinc\nVoinc".to_owned())
         );
         assert_eq!(
             append_with("we ship friday, Voinc", "Voinc", true, true),
