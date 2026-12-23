@@ -108,48 +108,18 @@ jobs:
       channel: stable
       artifact-prefix: build
 
-  # Voinc.app as the release identity (io.voinc.voinc), ad-hoc signed:
-  # VOINC_RELEASE_UNSIGNED=1, since the fork has no Developer ID yet. There
-  # is no sign-macos job, so publish uploads the zip as built. The upstream
-  # job also copies the DMG background and Finder layout for its
-  # sign-macos.sh; the fork builds no DMG and copies neither.
-  build-macos:
-    needs: plan
-    runs-on: macos-26
-    timeout-minutes: 120
-    env:
-      VOINC_VERSION: ${{ needs.plan.outputs.version }}
-      VOINC_BUILD_CHANNEL: stable
-    outputs:
-      digest: ${{ steps.upload.outputs.digest }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.plan.outputs.sha }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - name: Install the Metal toolchain
-        run: xcrun --sdk macosx metal --version || xcodebuild -downloadComponent MetalToolchain
-      - name: Build Voinc.app
-        run: |
-          scripts/setup.sh
-          scripts/set-crate-version.sh "$PWD" "$VOINC_VERSION"
-          bundle=$(VOINC_RELEASE_UNSIGNED=1 scripts/build-app.sh)
-          mkdir -p "$RUNNER_TEMP/macos"
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$bundle" "$RUNNER_TEMP/macos/Voinc.app.zip"
-      - id: upload
-        uses: ./.github/release/upload
-        with:
-          name: build-macos-arm64
-          path: ${{ runner.temp }}/macos
+  # No macOS build in GitHub Actions for now: this account's macOS runner
+  # quota stopped assigning runners in Dec 2026 (jobs cancelled at 15m with
+  # no runner, on both macos-26 and macos-15; the Blacksmith macOS leg of
+  # compile.yml queues the same way). Releases publish Linux/Windows only
+  # until that changes; restore this job (git history has voinc.1's) when
+  # macOS runners assign again. The upstream notes below about signing
+  # were for the zip this job used to upload.
 
   # ---- Publish: contents: write; artifacts treated as data -------------------
 
   publish:
-    needs: [plan, build, build-macos]
+    needs: [plan, build]
     if: ${{ github.event_name == 'push' || inputs.publish }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -171,7 +141,6 @@ jobs:
             build-linux-aarch64=${{ needs.build.outputs.linux-arm64-digest }}
             build-windows-x86_64=${{ needs.build.outputs.windows-x64-digest }}
             build-windows-aarch64=${{ needs.build.outputs.windows-arm64-digest }}
-            build-macos-arm64=${{ needs.build-macos.outputs.digest }}
       - name: Assemble the release assets
         run: |
           set -euo pipefail
@@ -179,11 +148,9 @@ jobs:
           stage=$RUNNER_TEMP/stage
           mkdir -p "$stage"
           # The bare executables with their .deb and .rpm packages beside
-          # them, and the app bundle under its release name.
+          # them.
           cp "$RUNNER_TEMP"/in/*/voinc-"$version"-linux-* "$stage/"
           cp "$RUNNER_TEMP"/in/*/voinc-"$version"-windows-* "$stage/"
-          mv "$RUNNER_TEMP/in/build-macos-arm64/Voinc.app.zip" \
-            "$stage/voinc-$version-macos-arm64.zip"
           # One SHA256SUMS over every release asset, written outside the
           # staging directory so it cannot hash itself.
           (cd "$stage" && sha256sum * ) > "$RUNNER_TEMP/SHA256SUMS"
@@ -216,7 +183,10 @@ jobs:
           | `voinc-@VERSION@-linux-arm64` (+ `.deb`, `.rpm`) | Linux ARM64 |
           | `voinc-@VERSION@-windows-x64.exe` / `.com` | Windows x86_64 |
           | `voinc-@VERSION@-windows-arm64.exe` / `.com` | Windows ARM64 |
-          | `voinc-@VERSION@-macos-arm64.zip` (Voinc.app) | macOS Apple Silicon |
+
+          No macOS zip in this release: the macOS build is disabled in
+          GitHub Actions for now (runner quota); the assets above are
+          complete.
 
           Verify any download against `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
 
@@ -224,8 +194,6 @@ jobs:
 
           The fork's binaries are not code-signed yet:
 
-          - macOS: Gatekeeper blocks the first launch — right-click Voinc.app,
-            choose Open, or run `xattr -cr /Applications/Voinc.app`.
           - Windows: SmartScreen shows "Windows protected your PC" — choose
             More info > Run anyway.
 
