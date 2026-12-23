@@ -193,6 +193,18 @@ fn general(ui: &Ui, c: &mut Catalog) {
             c.add(g, "annotate", commands, tr_both("Annotate"))
                 .keywords("annotate shortcut hotkey keybind command capture screen");
         }
+        // On GNOME without a shortcuts portal the row below the note
+        // writes the commands into GNOME's own custom shortcuts
+        // (settings.rs); index it like the command rows beside it.
+        if crate::rune_ui::settings::on_gnome() {
+            c.add(
+                g,
+                "gnome-shortcuts",
+                commands,
+                tr_both("GNOME keyboard shortcuts"),
+            )
+            .keywords("gnome linux custom shortcuts keyboard");
+        }
     }
     if ui.records_shortcuts() {
         c.add(g, "dictation-shortcut", None, tr_both("Dictation shortcut"))
