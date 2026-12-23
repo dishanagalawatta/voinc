@@ -103,7 +103,7 @@ jobs:
           # Phase 1: P1..P6 (everything except the post-fmt patches).
           for p in $(printf '%s\n' .voinc/patches/*.patch | sort -V); do
             case "$p" in
-              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*) continue ;;
+              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*|*"/P13-"*) continue ;;
             esac
             git apply --whitespace=nowarn "$p"
           done
@@ -122,7 +122,7 @@ jobs:
           # Phase 2: P9+ were diffed against the formatted tree.
           for p in $(printf '%s\n' .voinc/patches/*.patch | sort -V); do
             case "$p" in
-              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*) ;;
+              *"/P9-"*|*"/P10-"*|*"/P11-"*|*"/P12-"*|*"/P13-"*) ;;
               *) continue ;;
             esac
             git apply --whitespace=nowarn "$p"
