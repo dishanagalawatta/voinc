@@ -16,7 +16,7 @@ goes to Google instead.
 
 ## Downloads
 
-Stable builds are published on the [GitHub releases page](https://github.com/dishanagalawatta/voinc/releases) for macOS (Apple silicon), Windows (x64 and ARM64) and Linux (x64 and ARM64, as executables, `.deb` and `.rpm`).
+Stable builds are published on the [GitHub releases page](https://github.com/dishanagalawatta/voinc/releases) for Windows (x64 and ARM64) and Linux (x64 and ARM64, as executables, `.deb` and `.rpm`). The macOS build is disabled in GitHub Actions for now (this account's macOS runner quota stopped assigning runners in Dec 2026); build `Voinc.app` locally with `scripts/build-app.sh`.
 
 ## Command line
 

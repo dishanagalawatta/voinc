@@ -1,5 +1,7 @@
 # Releasing Voinc
 
+> **VOINC FORK NOTE.** <!-- voinc-fork-note -->This document describes upstream Voinc's release-service pipeline. The fork does not run it: `.github/workflows/release.yml` (P3) builds Linux/Windows and publishes a GitHub release directly, with no macOS build in GitHub Actions for now (runner quota, Dec 2026). Signing, the release service, and the package-manager jobs below are upstream-only.
+
 One run of the **Release** workflow (`.github/workflows/release.yml`)
 builds, signs, and publishes every platform from one commit to the Anomaly
 release service (`anomalyco/release`, `https://anoma.ly/release`). Voinc's

@@ -319,13 +319,30 @@ if [ -f AGENTS.md ] && ! grep -q 'voinc-fork-banner start' AGENTS.md; then
     printf '> `VOINC_UPDATE_GOLDENS=1 cargo test --locked --bin voinc rune_ui` on Linux\n'
     printf '> in the same change. Releases are tagged `v<upstream>-voinc.<n>` on the\n'
     printf '> `voinc` branch and built by `.github/workflows/release.yml` (P3); the\n'
-    printf '> daily sync lives in `sync-upstream.yml` (P2) + `.voinc/patches/`.\n'
+    printf '> daily sync lives in `sync-upstream.yml` (P2) + `.voinc/patches/`. GitHub\n'
+    printf '> macOS builds are disabled for now (runner quota); releases are\n'
+    printf '> Linux/Windows.\n'
     printf '> New or user-requested features land in Labs, off by default.\n'
     printf '<!-- voinc-fork-banner end -->\n\n'
     cat AGENTS.md
   } > "$tmp"
   mv "$tmp" AGENTS.md
   say "== AGENTS.md fork banner added =="
+fi
+
+# Fork note at the top of docs/releasing.md (idempotent, marker-delimited
+# like the banner above): the document describes upstream's release-service
+# pipeline, which the fork does not run (P3 publishes GitHub releases
+# directly, Linux/Windows only while macOS CI builds are disabled).
+if [ -f docs/releasing.md ] && ! grep -q 'voinc-fork-note' docs/releasing.md; then
+  tmp=$(mktemp)
+  {
+    head -1 docs/releasing.md
+    printf '\n> **VOINC FORK NOTE.** <!-- voinc-fork-note -->This document describes upstream Voinc'"'"'s release-service pipeline. The fork does not run it: `.github/workflows/release.yml` (P3) builds Linux/Windows and publishes a GitHub release directly, with no macOS build in GitHub Actions for now (runner quota, Dec 2026). Signing, the release service, and the package-manager jobs below are upstream-only.\n'
+    tail -n +2 docs/releasing.md
+  } > "$tmp"
+  mv "$tmp" docs/releasing.md
+  say "== docs/releasing.md fork note added =="
 fi
 
 # ---------------------------------------------------------------------------

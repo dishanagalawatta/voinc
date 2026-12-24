@@ -14,7 +14,9 @@
 > `VOINC_UPDATE_GOLDENS=1 cargo test --locked --bin voinc rune_ui` on Linux
 > in the same change. Releases are tagged `v<upstream>-voinc.<n>` on the
 > `voinc` branch and built by `.github/workflows/release.yml` (P3); the
-> daily sync lives in `sync-upstream.yml` (P2) + `.voinc/patches/`.
+> daily sync lives in `sync-upstream.yml` (P2) + `.voinc/patches/`. GitHub
+> macOS builds are disabled for now (runner quota); releases are
+> Linux/Windows.
 > New or user-requested features land in Labs, off by default.
 <!-- voinc-fork-banner end -->
 
